@@ -1,0 +1,43 @@
+package fr.altorbe.kestrel
+import org.junit.Assert.*
+import org.junit.Test
+
+class FrenchTest {
+    @Test fun steering() {
+        listOf("Arrête", "ARRÊT !", "Stop", "Kestrel, annule").forEach { assertEquals(Command.Simple.STOP,French.parse(it)) }
+        assertNotEquals(Command.Simple.STOP,French.parse("Arrête le minuteur"))
+        assertEquals(Command.Simple.RESUME, French.parse("Reprends."))
+        assertEquals(Command.Simple.PAUSE, French.parse("Attends"))
+    }
+    @Test fun apps() {
+        assertEquals(Command.Open("Spotify"), French.parse("Peux-tu ouvrir Spotify ?"))
+        assertEquals(Command.Open("Google Maps", Command.Nav.DOWN), French.parse("Ouvre Google Maps puis descends."))
+        assertEquals(Command.Open("Notes", Command.Nav.READ), French.parse("Ouvre Notes, puis lis l’écran"))
+        assertEquals(Command.Nav.UP, French.parse("Fais défiler vers le haut"))
+    }
+    @Test fun drafts() {
+        assertEquals(Command.Message("Léa","J’arrive à Nantes !",false), French.parse("Envoie un message à Léa : J’arrive à Nantes !"))
+        assertEquals(Command.Message("a@example.org","Merci",true), French.parse("Mail à a@example.org : Merci"))
+        assertTrue(French.parse("Envoie le SMS maintenant") is Command.Info)
+    }
+    @Test fun local() {
+        assertEquals(Command.Timer(300),French.parse("Mets un minuteur de cinq minutes"))
+        assertTrue(French.parse("Minuteur de 9999999999 minutes") is Command.Info)
+        assertEquals(Command.Simple.TIME,French.parse("Quelle heure est-il ?"))
+        assertEquals(Command.Simple.DATE,French.parse("Quel jour sommes-nous ?"))
+        assertTrue(French.parse("Supprime les photos") is Command.Info)
+        assertTrue(French.parse("Achète cet article") is Command.Info)
+    }
+    @Test fun restrictedPlans() {
+        assertEquals(Command.Open("Firefox",Command.Nav.DOWN), French.planned("Ouvre Firefox puis descends","Fais défiler dans Firefox"))
+        assertNull(French.planned("Ouvre Terminal", "Fais une recherche sur Nantes"))
+        assertNull(French.planned("Ouvre Firefox puis lis l’écran","Fais ouvrir Firefox"))
+        assertNull(French.planned("Message à Paul : test","Fais un message à Paul"))
+        assertNull(French.planned("Ouvre Firefox\nOuvre Mail","Fais ouvrir Firefox et Mail"))
+    }
+    @Test fun search() {
+        assertEquals(Command.Search("Nantes",Command.Site.MAPS),French.parse("Cherche Nantes sur Google Maps"))
+        assertEquals(Command.Search("la mer",Command.Site.YOUTUBE),French.parse("Cherche sur YouTube la mer"))
+        assertEquals(Command.Ask("Explique la marée"),French.parse("Question : Explique la marée"))
+    }
+}

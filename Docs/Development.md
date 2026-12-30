@@ -1,0 +1,58 @@
+# Development
+
+To install the app on your iPhone, follow [Setup](Setup.md). This page is for changing the code. Internal names such as `MobileDive` and `Flight` stay because the pairing, saved settings and build depend on them.
+
+Use Xcode 27.3 with its iOS SDK, XcodeGen, Rust 1.95.0, Python 3 and a signing team supporting Network Extensions for the app and the route. For a first build on macOS from the repository root, run
+
+```sh
+rustup toolchain install 1.95.0
+rustup target add --toolchain 1.95.0 aarch64-apple-ios
+FLIGHT_FETCH_LOCKED=1 bash Tools/prepare.sh
+open build/TestFlight/src/MobileDive.xcodeproj
+```
+
+The script checks the WebRTC 159 binary download against SHA-256, stages the vendored Rust sources with the pinned lockfile and generates a physical iPhone project. Later builds use the local crate cache. Edit iOS sources, then rerun preparation. Generated files are disposable. Internal Flight type names and existing storage keys remain for compatibility.
+
+For your own copy change the three identifiers in iOS/project.yml. For a release also change them in Tests/Flight/archive.py. Use your own signing team. Do not share signing keys, tokens or pairing material.
+
+## Adding a failure
+
+Give it a new code in `FlightFault.swift`, a title of at most 38 characters, one or two sentences and the steps that fix it. Add the same code and title to `Docs/Troubleshooting.md`. Codes are never reused. `Tests/Flight/receipts.sh` checks both.
+
+## Checks
+
+- `make test` runs isolated input format, session continuity, control response, route and startup tests on macOS in about 20 seconds. Run it before every release. There is no hosted CI, because GitHub often had no free Mac and reported that as a failure.
+- `make ui` creates a disposable iOS 27 simulator and exports screenshots under build/TestFlight. It uses local service doubles and never signs in.
+- `cd Mac && swift test` runs the Mac app's tests. See [Kestrel on a Mac](Mac.md).
+- `make extended` after preparation runs the remaining asset, application name, native preparation and native connection checks. Offline host tests require a populated Cargo cache.
+- `bash Tests/Flight/run.sh --preview fault-31 fault-42` captures any failure screen by its code.
+- Debug builds can check a paired iPhone or iPad from the command line. With the planner selected and Instant commands enabled, `-selfcheck commands` opens Settings, scrolls, checks the General, Battery and Siri pages and opens Calculator. It starts with empty temporary action memory and disables planner fallback. Check every command and the planner turn count in `Documents/selfcheck.json`. `-selfcheck link` measures the port lookup, a silent port, a replaced connection and the full port search. `-selfcheck check` runs Check connection. `-selfcheck tap` runs the one-tap test. `-selfcheck speed` times taps, scrolls, typing, lookups on a heavy web page, and one trip to the Home Screen and back. Results are numbers in `Documents/selfcheck.json`. Release builds don’t contain this code. `-selfcheck pages` times the button list and opens every Settings page Kestrel knows by address. iOS gives it about 30 seconds, so a number at the end picks the page to start from.
+
+  ```sh
+  xcrun devicectl device process launch --terminate-existing --device <device> <bundle id> -- -selfcheck link
+  ```
+
+## Release
+
+Increment CURRENT_PROJECT_VERSION in iOS/project.yml, which all three targets share. Keep MARKETING_VERSION at 1.0 for this beta. Archive the MobileDive scheme with Release and a generic iOS destination. Run `python3 Tests/Flight/archive.py path/to/MobileDive.xcarchive`, export using App Store Connect signing with automatic build renumbering off, and verify the signatures of the app and both extensions. Preserve the camera purpose string for the linked WebRTC SDK even though the app does not request camera access.
+
+Upload only with authorization. Check processing and the account holder’s export declaration before requesting external review. Describe the independent login, device control, local tunnel and developer support flow accurately. An accepted upload does not establish on-device behavior.
+
+### Downloads on GitHub
+
+```sh
+bash Mac/Tools/dmg.sh        # build/Kestrel-Mac.dmg
+bash Windows/build.sh        # build/Kestrel-Windows.zip, needs the .NET 10 SDK
+IPA=1 bash Tools/personal.sh # build/Kestrel.ipa
+bash Tools/release.sh v1.0-alpha.5 # SHA256SUMS.txt and update.json, from the three above
+```
+
+The version comes from `VERSION`. Node.js is pinned in `Tools/node.sh` with its hash and travels with the Mac and Windows apps. `Tools/away.sh` builds `Away`, which gives a computer its internet address, with a Go pinned the same way. The Mac and Windows scripts stop if the result contains your home folder. Attach all five files to one release, as a draft first, and publish only with authorization. Not as a pre-release: the apps ask for the latest release.
+
+`update.json` tells the apps about the new version. They only take one that is signed with `update-key.pem` in `~/Library/Application Support/Kestrel Release` and has a higher build number, so raise `CURRENT_PROJECT_VERSION` every time. **Keep a backup of that folder.** Without the key, no installed copy can update itself again. To try an update before it is out, sign one with `RELEASE_URL=http://127.0.0.1:8000`, serve `build` there and start Kestrel with `KESTREL_UPDATES` set to the address of `update.json`. On a Mac, use `file://` addresses.
+
+## Free Apple account
+
+`TEAM=<team id> DEVICE=<udid> bash Tools/personal.sh` signs and installs a build without the VPN extension, which free accounts can't sign. `CONFIG=Debug` builds faster. The app stops opening after seven days. Run the command again then.
+
+The build borrows any VPN that returns `10.7.0.1` to the phone. Clash Mi can, with [loopback.yaml](loopback.yaml): import it, choose **Built-in - no Overwrite**, and connect. That profile routes one address. Name lookups also go through it, to Cloudflare or Google, while it is connected.

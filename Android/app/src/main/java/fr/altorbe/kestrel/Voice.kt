@@ -1,0 +1,75 @@
+package fr.altorbe.kestrel
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import java.util.Locale
+
+class Voice(private val context: Context) {
+    private var speech: SpeechRecognizer? = null
+    private var tts: TextToSpeech? = null
+    private var ready = false
+    private var run = 0
+    init {
+        tts = TextToSpeech(context) { status ->
+            val engine = tts ?: return@TextToSpeech
+            if (status == TextToSpeech.SUCCESS) {
+                val best = engine.voices.orEmpty().filter { !it.isNetworkConnectionRequired && it.locale.language == "fr"
+                    && !it.features.orEmpty().contains("notInstalled") }
+                    .maxByOrNull { it.quality + (if (it.locale.country == "FR") 1000 else 0) }
+                if (best != null) ready = engine.setVoice(best) == TextToSpeech.SUCCESS
+                engine.setSpeechRate(0.98f)
+            }
+        }
+    }
+    fun say(text: String): Boolean = ready && tts?.speak(text.take(2000), TextToSpeech.QUEUE_FLUSH, null, "kestrel") == TextToSpeech.SUCCESS
+    fun stop() { run++; speech?.destroy(); speech = null; tts?.stop() }
+    fun release() { stop(); tts?.shutdown(); tts = null }
+    fun listen(partial: (String) -> Unit, end: (String?,String?) -> Unit) {
+        stop()
+        if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
+            end(null, "Dictée locale indisponible. Installe le français hors connexion ou utilise le clavier.")
+            return
+        }
+        val ticket = run
+        fun finish(text: String?, error: String?) {
+            if (ticket != run) return
+            stop()
+            end(text, error)
+        }
+        val recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+        speech = recognizer
+        recognizer.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) = Unit
+            override fun onBeginningOfSpeech() = Unit
+            override fun onRmsChanged(rmsdB: Float) = Unit
+            override fun onBufferReceived(buffer: ByteArray?) = Unit
+            override fun onEndOfSpeech() = Unit
+            override fun onEvent(eventType: Int, params: Bundle?) = Unit
+            override fun onError(error: Int) = finish(null, when (error) {
+                SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> "Télécharge la dictée hors connexion en français (France) dans les réglages Android."
+                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Autorise le micro pour dicter."
+                SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Le micro est déjà utilisé."
+                else -> "Je n’ai pas entendu de phrase. Réessaie ou écris ta demande."
+            })
+            private fun words(b: Bundle?) = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+            override fun onResults(results: Bundle?) {
+                val text = words(results)
+                finish(text, if (text.isNullOrBlank()) "Aucune phrase détectée." else null)
+            }
+            override fun onPartialResults(partialResults: Bundle?) {
+                if (ticket == run) words(partialResults)?.let { if (French.parse(it) == Command.Simple.STOP) finish("arrête", null) else partial(it) }
+            }
+        })
+        recognizer.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fr-FR")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+        })
+    }
+}
