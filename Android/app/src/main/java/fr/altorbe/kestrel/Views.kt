@@ -251,7 +251,8 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
                 Text("Préparer ou réessayer")
             }
         }
-        Section("Voix française") {
+        Section("Voix de l’assistant") {
+            AssistantVoice(a)
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text("Lire les réponses",Modifier.weight(1f)); Switch(a.speaking,a::setAudio)
             }
@@ -421,4 +422,58 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
             OutlinedButton(onClick=details,modifier=Modifier.fillMaxWidth()) { Text("Réglages Android de Kestrel") }
         }
     }
+}
+
+private fun frenchTone(id:String) = when(id) {
+    "star16" -> "Féminine · médium grave"
+    "star02" -> "Féminine · médium"
+    "star08" -> "Féminine · grave"
+    "star12" -> "Féminine · médium aigu"
+    "star04" -> "Masculine · médium aigu"
+    "star05" -> "Masculine · grave"
+    "star11" -> "Masculine · jeune"
+    "star13" -> "Masculine · médium"
+    else -> "Français"
+}
+
+@Composable private fun AssistantVoice(a: MainActivity) {
+    val synth=a.voice.synthesis
+    var expanded by remember { mutableStateOf(false) }
+    val idle = !a.busy && !a.handsFree && !a.listening
+    Row(verticalAlignment=Alignment.CenterVertically) {
+        Text("Synthèse générative locale",Modifier.weight(1f))
+        Switch(synth.enabled,{ a.stopAll(); synth.configure(it) },enabled=idle)
+    }
+    if (synth.enabled) {
+        Box {
+            OutlinedButton(onClick={expanded=true},enabled=idle && synth.choices.isNotEmpty(),
+                modifier=Modifier.fillMaxWidth()) {
+                Text(frenchTone(synth.selected)+" · "+synth.selected,Modifier.weight(1f))
+                Icon(Icons.Rounded.ArrowDropDown,"Choisir une voix")
+            }
+            DropdownMenu(expanded=expanded,onDismissRequest={expanded=false}) {
+                synth.choices.forEach { name ->
+                    DropdownMenuItem(text={ Text(frenchTone(name)+" · "+name) },onClick={
+                        expanded=false
+                        a.stopAll()
+                        synth.configure(true,name)
+                    })
+                }
+            }
+        }
+    } else {
+        Text("Vitesse Android · "+String.format(java.util.Locale.FRANCE,"%.2f ×",a.voice.androidRate))
+        Slider(value=a.voice.androidRate,onValueChange={a.voice.setRate(it)},valueRange=0.7f..1.4f,steps=13,enabled=idle)
+    }
+    Text(synth.status,color=Muted)
+    if (synth.enabled && !synth.preparing && !synth.status.startsWith("Voix prête")) {
+        TextButton(onClick={synth.prepare(true)},enabled=idle) { Text("Télécharger ou réessayer") }
+    }
+    Button(onClick={
+        if (a.awaitingSpeech) a.stopAll()
+        else a.voice.say("Bonjour, je suis Kestrel. À pied, le trajet dure quarante-six minutes.")
+    },enabled=idle && !synth.preparing,modifier=Modifier.fillMaxWidth()) {
+        Text(if(a.awaitingSpeech) "Arrêter la lecture" else "Écouter un aperçu")
+    }
+    if (synth.engine.isNotEmpty()) Text("Dernière lecture · "+synth.engine,color=Muted)
 }

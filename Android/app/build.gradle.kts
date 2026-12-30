@@ -33,6 +33,7 @@ kotlin { jvmToolchain(21); compilerOptions { jvmTarget.set(org.jetbrains.kotlin.
 dependencies {
     implementation("com.google.mlkit:genai-prompt:1.0.0")
     implementation("com.google.mlkit:genai-speech-recognition:1.0.0-beta1")
+    implementation("com.google.mlkit:genai-text-to-speech:1.0.0-alpha2")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation(platform("androidx.compose:compose-bom:2024.10.01"))
     implementation("androidx.compose.material3:material3")

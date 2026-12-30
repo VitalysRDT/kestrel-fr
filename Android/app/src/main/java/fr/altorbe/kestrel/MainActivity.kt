@@ -354,6 +354,7 @@ class MainActivity : ComponentActivity() {
         }
         if (photo != null) { result = "Vérifie le texte avant de transmettre l’image."; return }
         stopAll()
+        if (conversation && voice.synthesis.enabled && !test) voice.synthesis.prepare()
         if (conversation || test) {
             if (!notificationsEnabled()) { result = "Autorise la notification d’arrêt, puis relance le micro."; notificationPermission(); return }
             retries = 0

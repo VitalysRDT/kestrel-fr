@@ -11,6 +11,12 @@ Alpha • Kotlin et Jetpack Compose • Android 12 minimum • paquet fr.altorbe
 
 Sur le Pixel testé, AICore demande une application visible. Kestrel revient donc au premier plan pendant le calcul local puis retourne à la fenêtre d’origine. La copie et la compression des captures en pleine résolution ont lieu hors du fil d’interface. L’animation de l’accueil est suspendue pendant l’écoute et les tâches, en mode économie d’énergie ou en cas d’échauffement détecté. Le matériel, la disponibilité des modèles et les restrictions en arrière-plan varient suivant les versions Android.
 
+## Voix de l’assistant
+
+Dans **Réglages → Voix de l’assistant**, active **Synthèse générative locale**, choisis une voix, puis touche **Écouter un aperçu**. La voix préférée est `star16` (français de France, féminine médium grave). Le sélecteur n’affiche que les voix annoncées par le téléphone. Un téléchargement peut être nécessaire. Les huit voix ont été détectées sur le Pixel 11 Pro XL de test.
+
+Le moteur de [synthèse générative ML Kit](https://developers.google.com/ml-kit/genai/text-to-speech/android) lit le texte progressivement à sa vitesse native, indépendamment du modèle qui a répondu. Si la lecture générative ne démarre pas, Kestrel tente une voix Android française hors connexion. Une interruption après le début de la lecture ne déclenche pas de répétition. Désactive la synthèse générative pour choisir la voix système et ajuster sa vitesse. Le champ **Dernière lecture** indique le moteur utilisé.
+
 ## Installation
 
 Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRDT/kestrel-fr/releases/latest). Compare sa somme SHA-256 avec le fichier SHA256SUMS.txt. L’application ne nécessite ni root ni ordinateur pour les commandes locales. Tu peux utiliser le clavier dès le lancement et ajouter la tuile Kestrel FR dans les réglages rapides d’Android.
@@ -20,7 +26,7 @@ Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRD
 | Itinéraire à pied | « Ouvre Maps, cherche le Louvre, puis affiche l’itinéraire à pied depuis la tour Eiffel et lis-moi la durée ». Avec la navigation activée, Kestrel ouvre directement l’aperçu dans Google Maps en français et vérifie les deux lieux et le mode à pied avant de lire la durée. Le guidage ne démarre pas. |
 | Météo Pixel | « Cherche la météo à Paris et lis-la ». Avec la navigation activée, Kestrel cherche le lieu dans Météo Pixel en français et lit les conditions et les prochaines heures. Pour deux villes, précise « à Paris et à Lille ». À l’oral, « Paris et Lille » peut être entendu comme « Paris et lis-la » et privilégie la lecture de Paris. Pour le Web, précise « sur Google ». |
 | Dictée | Appuie sur le micro et prononce une phrase. Il faut que le moteur de reconnaissance local prenne en charge fr-FR. |
-| Voix | Le haut-parleur active ou coupe la lecture. La voix française hors connexion de meilleure qualité disponible est privilégiée. |
+| Voix | Le haut-parleur active ou coupe la lecture. La voix générative sélectionnée est privilégiée. Android assure le secours. |
 | Lancement | « Ouvre Firefox ». En cas d’ambiguïté, choisis une application. |
 | Recherche | « Cherche un café sur Google Maps », « Cherche les marées sur YouTube ». |
 | Navigation facultative | « Retour », « Accueil », « Remonte », « Descends », « Lis l’écran ». La commande vise la fenêtre qui revient au premier plan. |

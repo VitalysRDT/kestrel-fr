@@ -12,6 +12,7 @@
 
 Sur le Pixel 11 Pro XL testé, Android fournit **Gemini Nano 4 Full** avec une fenêtre de 32 768 jetons. Kestrel peut utiliser la reconnaissance vocale avancée de Google en français, répondre sur le téléphone et analyser l’écran avec le modèle local. Le mode ChatGPT reste disponible séparément.
 
+- **Voix française** — [Choisis et écoute une voix générative locale](Android/README.md#voix-de-lassistant). Huit voix détectées sur le Pixel 11 Pro XL de test, avec une voix Android de secours.
 - **Dictée** — Le moteur avancé est préféré sur les appareils compatibles. Le moteur Android standard reste disponible.
 - **Raisonnement** — Choisis Gemini Nano et commence par « Réfléchis » pour les demandes complexes. Le mode approfondi peut être plus lent.
 - **Pilotage visuel** — Essaie « Touche la rubrique du stockage puis indique la taille de l’application ». Les contrôles disponibles dépendent de l’interface Android.

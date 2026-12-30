@@ -22,6 +22,15 @@ class Voice(private val context: Context, private val playback: (Boolean) -> Uni
     private var setup:Job? = null
     private var fallback = false
     private val prefs = context.getSharedPreferences("local",Context.MODE_PRIVATE)
+    val synthesis = FrenchVoice(prefs,scope)
+    private var output: Job? = null
+    var androidRate by mutableFloatStateOf(prefs.getFloat("speech_rate",1f))
+        private set
+    fun setRate(value:Float) {
+        androidRate=value.coerceIn(0.7f,1.4f)
+        prefs.edit().putFloat("speech_rate",androidRate).apply()
+        tts?.setSpeechRate(androidRate)
+    }
     var preferAdvanced by mutableStateOf(prefs.getBoolean("advancedSpeech",true))
         private set
     var status by mutableStateOf("Vérification de la dictée locale…")
@@ -73,7 +82,7 @@ class Voice(private val context: Context, private val playback: (Boolean) -> Uni
                     && !it.features.orEmpty().contains("notInstalled") }
                     .maxByOrNull { it.quality + (if (it.locale.country == "FR") 1000 else 0) }
                 if (best != null) ready = engine.setVoice(best) == TextToSpeech.SUCCESS
-                engine.setSpeechRate(0.98f)
+                engine.setSpeechRate(androidRate)
                 engine.setOnUtteranceProgressListener(object: UtteranceProgressListener() {
                     override fun onStart(id: String?) = Unit
                     override fun onError(id: String?) { handler.post { if (id==currentId) finishAudio() } }
@@ -87,14 +96,42 @@ class Voice(private val context: Context, private val playback: (Boolean) -> Uni
         }
     }
     fun say(text: String): Boolean {
+        stop()
         completed = false
-        currentId = java.util.UUID.randomUUID().toString()
-        val ok = ready && tts?.speak(text.take(2000), TextToSpeech.QUEUE_FLUSH, null, currentId) == TextToSpeech.SUCCESS
-        if (ok) playback(true) else finishAudio()
-        return ok
+        val words = text.take(2000).trim()
+        if (words.isEmpty()) return false
+        val id = java.util.UUID.randomUUID().toString()
+        currentId = id
+        playback(true)
+        output = scope.launch {
+            var started = false
+            val done = try { synthesis.speak(words) { started=true } }
+                catch (e:CancellationException) { throw e }
+                catch (_:Exception) { synthesis.stop(); false }
+            if (currentId!=id) return@launch
+            if (done) {
+                delay(450)
+                if (currentId==id) { completed=true; finishAudio() }
+            } else if (!started) {
+                synthesis.engine = if (synthesis.enabled) "Android · secours" else "Android"
+                val ok = ready && tts?.speak(words,TextToSpeech.QUEUE_FLUSH,null,id)==TextToSpeech.SUCCESS
+                if (!ok) { synthesis.engine="Lecture indisponible"; finishAudio() }
+            } else {
+                // Never repeat a partial message or validate an interrupted confirmation.
+                synthesis.engine="Lecture interrompue"
+                finishAudio()
+            }
+        }
+        return playing
     }
-    fun stop() { finishAudio(); run++; session?.cancel(); session=null; speech?.destroy(); speech = null; tts?.stop() }
-    fun release() { stop(); scope.cancel(); advanced.close(); tts?.shutdown(); tts = null }
+    fun stop() {
+        run++
+        session?.cancel(); session=null
+        speech?.destroy(); speech=null
+        output?.cancel(); output=null
+        if (playing) { synthesis.stop(); tts?.stop(); finishAudio() }
+    }
+    fun release() { stop(); scope.cancel(); synthesis.close(); advanced.close(); tts?.shutdown(); tts = null }
     fun listen(partial: (String) -> Unit, end: (String?,String?) -> Unit) {
         stop()
         activeEngine = "Android"
