@@ -17,6 +17,12 @@ Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRD
 | Brouillon | « Ouvre Horloge puis envoie un SMS à Léa : à demain ». Le SMS doit être la dernière étape. Choisis un numéro via Android ou indique-le dans ta demande. Si Android permet l’envoi direct, accorde la permission SMS puis confirme chaque message avec « Envoyer ce SMS » dans les 30 secondes. Sinon ouvre le brouillon dans Messages. Des frais opérateur sont possibles. |
 | Interruption | Bouton carré pendant une demande ou notification d’arrêt si autorisée. Une action déjà transmise à Android ne peut pas être annulée par Kestrel. |
 
+## Voir l’écran avec ChatGPT
+
+Dans Réglages, choisis ChatGPT puis active **Écran complet avec ChatGPT**. Le service de navigation doit être actif. Pendant une session mains libres, une question adressée au modèle inclut une image de la fenêtre et du reste de l’écran, même si tu ne dis pas « écran ». Les notifications visibles sont incluses. Au clavier, demande « Que vois-tu sur mon écran ? » pour revenir à la dernière application. Un fichier joint reste prioritaire. Les commandes locales et la confirmation de messages restent indépendantes du modèle.
+
+La compilation Android extrait les règles communes de `iOS/App/Planner/PlanPrompt.swift`. Le planificateur reçoit une image, les derniers échanges et un rapport d’exécution. Il peut vérifier une ouverture, une sélection d’onglet ou un défilement explicitement demandé. Chaque changement invalide les étapes calculées sur l’image précédente. Les gestes arbitraires et les actions sensibles ne sont pas exécutés par le modèle.
+
 ## WhatsApp en mains libres
 
 Pour ouvrir une discussion sans préparer de message, dis « Ouvre la conversation avec Léa Martin ». Kestrel utilise le sélecteur WhatsApp et vérifie le titre localement, quel que soit le fournisseur IA sélectionné. Cela peut marquer des messages comme lus.

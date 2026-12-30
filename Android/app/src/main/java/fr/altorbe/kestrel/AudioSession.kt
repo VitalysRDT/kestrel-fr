@@ -21,7 +21,7 @@ class AudioSession : Service() {
         val note = Notification.Builder(this,"control")
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle(if (mic) "Kestrel · Mains libres" else "Kestrel · Lecture audio")
-            .setContentText(if (mic) "Micro actif entre les réponses" else "Réponse vocale en cours")
+            .setContentText(if (mic && owner?.screenEnabled==true && owner.engine==Engine.CHATGPT) "Micro · Écran complet envoyé à ChatGPT à la demande" else if (mic) "Micro actif entre les réponses" else "Réponse vocale en cours")
             .setOngoing(true).setOnlyAlertOnce(true)
             .addAction(Notification.Action.Builder(null,"Arrêter",stop).build()).build()
         try {

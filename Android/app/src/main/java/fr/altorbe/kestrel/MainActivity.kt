@@ -227,6 +227,7 @@ class MainActivity : ComponentActivity() {
                 if (active) audioService(false) else stopAudio()
             }
         }
+        screenEnabled = settings.getBoolean("screen_chatgpt",false)
         speaking = settings.getBoolean("voice", true)
         conversation = speaking && settings.getBoolean("handsFree",false)
         model = vault.model
@@ -520,9 +521,88 @@ class MainActivity : ComponentActivity() {
                     else -> "Connexion impossible. Vérifie le Wi-Fi, le pont Kestrel et le modèle sur le Mac."
                 }
                 }
-                if (page == "settings") bridgeNote = why else result = why
+                if (page == "settings") bridgeNote = why else if (handsFree) answer(why) else result = why
             } finally { if (isActive) { busy = false; client = null; clearNotification() } }
         }
+    }
+    var screenEnabled by mutableStateOf(false)
+        private set
+    var screenConsent by mutableStateOf(false)
+    fun setScreenContext(value:Boolean) {
+        stopAll()
+        screenConsent = false
+        screenEnabled = value
+        settings.edit().putBoolean("screen_chatgpt",value).apply()
+        resetContext()
+    }
+    private suspend fun visualTurn(words:String, previous:String, image:ByteArray?, model:String):String {
+        val service = if (image==null) Hands.active ?: throw AIProblem("Active la navigation de Kestrel pour lire l’écran.") else null
+        if (service!=null && foreground && ScreenPlanner.refersToScreen(words)) {
+            if (!moveTaskToBack(true)) throw AIProblem("Impossible de retrouver la fenêtre précédente.")
+            delay(750)
+        }
+        var pkg = service?.foreground() ?: if (image!=null) "Image jointe" else throw AIProblem("Écran inaccessible.")
+        if (service!=null && pkg==packageName && ScreenPlanner.refersToScreen(words)) throw AIProblem("Ouvre la page et relance ta demande.")
+        val report = mutableListOf<String>()
+        val performed = mutableSetOf<String>()
+        repeat(4) { round ->
+            currentCoroutineContext().ensureActive()
+            if (engine!=Engine.CHATGPT || image==null && !screenEnabled) throw CancellationException()
+            val picture = image ?: requireNotNull(service).frame(pkg)
+            val request = ScreenPlanner.prompt(words,previous,pkg,report.joinToString("\n"))
+            val response = try {
+                direct.ask(Engine.CHATGPT,model,request,picture,false,screen=true)
+            } finally { if (image==null) picture.fill(0) }
+            currentCoroutineContext().ensureActive()
+            service?.checkScreen(pkg)
+            val lines = response.lineSequence().map { it.trim() }.filter { it.isNotBlank() && !it.startsWith("```") }
+            var changed = false
+            for (line in lines) {
+                val step = runCatching { org.json.JSONObject(line) }.getOrNull()
+                    ?: throw AIProblem("Réponse visuelle illisible. Réessaie.")
+                val op = step.optString("do")
+                val text = step.optString("text").trim()
+                when (op) {
+                    "ask","answer","done" -> return text.ifBlank { "Je ne peux pas confirmer ce résultat." }
+                    "say" -> continue
+                    "ignore" -> return ""
+                    "look" -> if (round==0 && service!=null) {
+                        report.add("look: refreshed")
+                        changed = true
+                    }
+                    else -> {
+                        val label = when(op) {
+                            "tap" -> step.optString("on")
+                            "open" -> step.optString("app")
+                            "scroll" -> step.optString("way")
+                            else -> ""
+                        }
+                        if (round>=3 || service==null || !ScreenPlanner.allowedMove(words,op,label) ||
+                            !performed.add("$pkg/$op/$label")) throw AIProblem("Action non autorisée ou déjà tentée. Précise ta demande.")
+                        service.checkScreen(pkg)
+                        val ok = when(op) {
+                            "tap" -> service.selectTab(pkg,key(label))
+                            "scroll" -> service.run(if(label=="down") Command.Nav.DOWN else Command.Nav.UP,pkg)=="Défilement effectué."
+                            "open" -> {
+                                val app = apps.singleOrNull { key(it.label)==key(label) } ?: throw AIProblem("Application ambiguë ou absente.")
+                                service.startActivity(Intent.makeMainActivity(app.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                pkg = app.component.packageName
+                                delay(700)
+                                service.foreground()==pkg
+                            }
+                            else -> false
+                        }
+                        service.checkScreen(pkg)
+                        report.add("$op ${org.json.JSONObject.quote(label)}: " + if (ok) "ok" else "NOT DONE")
+                        changed = true
+                    }
+                }
+                break // Never act on the rest of a plan made for the old picture.
+            }
+            if (!changed) throw AIProblem("L’écran ne permet pas de confirmer la suite.")
+            delay(600)
+        }
+        throw AIProblem("Limite de vérification atteinte. Précise ta demande.")
     }
     fun submit(text: String, fromVoice:Boolean = false) {
         val raw = if (fromVoice) Spoken.command(text) else text.trim()
@@ -535,7 +615,9 @@ class MainActivity : ComponentActivity() {
             sequence(steps)
             return
         }
-        val action = if (photo != null) Command.Ask(raw) else French.parse(raw)
+        val action = if (photo != null || (engine==Engine.CHATGPT && screenEnabled &&
+                key(raw) in setOf("que vois tu","analyse l ecran","analyse cet ecran","regarde mon ecran","resume cet ecran","resume l ecran","resume cette page")))
+            Command.Ask(raw) else French.parse(raw)
         if (fromVoice && handsFree && action is Command.Message && action.chat==Chat.WA) {
             clearAction()
             draft = ""
@@ -624,13 +706,19 @@ class MainActivity : ComponentActivity() {
                 }
                 if (config != null) { draft = action.text; result = config; return }
                 val photoBytes = inputPhoto
+                val visual = provider==Engine.CHATGPT && (photoBytes!=null ||
+                    screenEnabled && (handsFree || ScreenPlanner.refersToScreen(action.text)))
                 removePhoto()
                 result = "Réponse en cours…"
                 val prompt = if (action.plan || history.isEmpty() || photoBytes != null) action.text else
                     history.joinToString("\n") { "Question précédente : " + it.first + "\nRéponse : " + it.second } +
                         "\nNouvelle question : " + action.text
                 task {
-                    val reply = when (provider) {
+                    val reply = if (visual) {
+                        if (chosen.isEmpty()) listChat()
+                        val previous = history.joinToString("\n") { it.first+" → "+it.second }
+                        visualTurn(action.text,previous,photoBytes,chatModel)
+                    } else when (provider) {
                         Engine.MAC -> {
                             val channel = bridge(requireNotNull(target))
                             withContext(Dispatchers.IO) { channel.ask(chosen, prompt, photoBytes, action.plan) }
@@ -642,7 +730,8 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     currentCoroutineContext().ensureActive()
-                    if (!action.plan) {
+                    if (!action.plan || visual) {
+                        if (reply.isBlank()) return@task
                         if (photoBytes == null) {
                             history.addLast(action.text.take(600) to reply.take(850))
                             while (history.size > 3) history.removeFirst()

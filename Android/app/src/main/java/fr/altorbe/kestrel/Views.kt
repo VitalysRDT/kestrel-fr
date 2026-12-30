@@ -52,10 +52,16 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
             text={Text("Choisis une seule application dans le panneau Android. Kestrel prendra une image puis arrêtera le partage. Évite les informations sensibles. Reviens ici pour vérifier l’aperçu et choisir de l’envoyer ou de le supprimer.")},
             confirmButton={Button(onClick=a::captureScreen) {Text("Choisir la fenêtre")}},
             dismissButton={TextButton(onClick={a.askCapture=false}) {Text("Annuler")}})
+        if (a.screenConsent) AlertDialog(
+            onDismissRequest={a.screenConsent=false},
+            title={Text("Partager l’écran complet avec ChatGPT ?")},
+            text={Text("En mains libres, chaque demande à ChatGPT inclura une image complète de l’écran, y compris les messages et notifications visibles. Les demandes sur l’écran au clavier et les vérifications après une action incluent aussi une image. Aucune capture continue. Désactive cette option dans Réglages pour arrêter.")},
+            confirmButton={Button(onClick={a.setScreenContext(true)}) { Text("Activer") }},
+            dismissButton={TextButton(onClick={a.screenConsent=false}) { Text("Annuler") }})
         if (a.showConsent) AlertDialog(
             onDismissRequest = { a.showConsent = false },
             title = { Text("Navigation facultative") },
-            text = { Text("Le service d’accessibilité peut lire le contenu de la fenêtre active. Sur ta demande, il fait défiler, enchaîne les étapes demandées, revient en arrière, lit les libellés, les résume localement ou sélectionne un onglet de navigation demandé (Historique, Favoris, Bibliothèque, Abonnements et onglets de Google Horloge). Le texte reste sur ce téléphone. Après ton accord, Kestrel peut rechercher le destinataire et saisir le texte confirmé dans la messagerie. Aucune surveillance continue. Tu peux le désactiver à tout moment dans Android. Les autres commandes fonctionnent sans lui.") },
+            text = { Text("Le service d’accessibilité peut lire le contenu de la fenêtre active. Sur ta demande, il fait défiler, enchaîne les étapes demandées, revient en arrière, lit les libellés, les résume localement ou sélectionne un onglet de navigation demandé (Historique, Favoris, Bibliothèque, Abonnements et onglets de Google Horloge). La navigation traite les libellés localement. Avec l’option Écran complet, les images de l’écran sont envoyées à ChatGPT sans masquage. Après ton accord, Kestrel peut rechercher le destinataire et saisir le texte confirmé dans la messagerie. Aucune surveillance continue. Tu peux le désactiver à tout moment dans Android. Les autres commandes fonctionnent sans lui.") },
             confirmButton = { TextButton(onClick = { a.showConsent = false; a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) { Text("Ouvrir les réglages") } },
             dismissButton = { TextButton(onClick = { a.showConsent = false }) { Text("Plus tard") } })
         a.pending?.let { d ->
@@ -130,7 +136,7 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
                 Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal=22.dp).padding(top=23.dp,bottom=17.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Box(Modifier.size(9.dp).background(if(a.listening) Color.Red else Color(0xff158765),CircleShape))
-                        Text(if(a.listening) "Écoute en cours" else if(a.awaitingSpeech) "Réponse vocale" else if(a.busy) "En cours" else a.engine.title,Modifier.padding(start=8.dp).weight(1f).clickable { a.page="settings" },color=Muted,fontSize=13.sp)
+                        Text(if(a.listening) "Écoute en cours" else if(a.awaitingSpeech) "Réponse vocale" else if(a.busy) "En cours" else if(a.engine==Engine.CHATGPT && a.screenEnabled) "ChatGPT · écran complet" else a.engine.title,Modifier.padding(start=8.dp).weight(1f).clickable { a.page="settings" },color=Muted,fontSize=13.sp)
                         IconButton(onClick={a.setAudio(!a.speaking)},modifier=Modifier.size(38.dp)) {
                             Icon(if(a.speaking) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,"Lecture audio",tint=Blue)
                         }
@@ -222,6 +228,13 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Header("Réglages",a)
         Permissions(a)
+        if (a.engine==Engine.CHATGPT) Section("Contexte visuel") {
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Text("Écran complet avec ChatGPT",Modifier.weight(1f))
+                Switch(a.screenEnabled,{ if(it) a.screenConsent=true else a.setScreenContext(false) })
+            }
+            Text("Une image sans masquage par demande mains libres et après les actions à vérifier. Messages et notifications visibles inclus.",color=Muted)
+        }
         AiOptions(a)
         Section("Voix française") {
             Row(verticalAlignment=Alignment.CenterVertically) {
@@ -379,7 +392,7 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
                 Text("Navigation par accessibilité", Modifier.weight(1f))
                 TextButton(onClick={a.showConsent=true}) { Text(if(access) "Activée" else "Configurer") }
             }
-            Text("Le micro démarre à ta demande. Chaque SMS exige ta confirmation. Android te demande de choisir la fenêtre à chaque capture et le numéro pour chaque contact.",color=Muted)
+            Text("Le micro démarre à ta demande. Chaque SMS exige ta confirmation. Pour une capture manuelle, Android te demande de choisir la fenêtre. Le mode Écran complet avec ChatGPT fonctionne sans aperçu.",color=Muted)
             OutlinedButton(onClick=details,modifier=Modifier.fillMaxWidth()) { Text("Réglages Android de Kestrel") }
         }
     }

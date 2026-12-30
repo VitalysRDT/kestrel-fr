@@ -43,3 +43,16 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.6.1")
     testImplementation("junit:junit:4.13.2")
 }
+
+// Compile the shared planner contract from the source actually used by iOS.
+// Android exposes only operations its accessibility executor can verify.
+val iosPlanner = layout.projectDirectory.file("../../iOS/App/Planner/PlanPrompt.swift")
+val commonRules = providers.fileContents(iosPlanner).asText.get().lines().map { it.trim() }
+val sharedLines = listOf("The owner speaks French", "Words come from speech", "Add \"expect\"",
+    "Steps run automatically", "- Finish the whole request", "- A new request replaces")
+val actions = listOf("open","scroll","look","say","ask","answer","done","ignore")
+val contract = sharedLines.map { prefix -> commonRules.single { it.startsWith(prefix) } } +
+    actions.map { op -> commonRules.single { it.startsWith("{\"do\":\"$op\"") && it.contains("  ") } }
+val commonText = contract.joinToString("\n").replace("\\(device)", "Android phone")
+    .replace("picture","screen description").replace("\\","\\\\").replace("\"","\\\"").replace("\n","\\n")
+android.defaultConfig.buildConfigField("String","IOS_PLANNER","\"$commonText\"")

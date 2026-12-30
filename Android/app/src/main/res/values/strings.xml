@@ -1,5 +1,5 @@
 <resources>
-    <string name="accessibility_description">Sur ta demande, Kestrel fait défiler la fenêtre active, revient en arrière sélectionne un onglet de navigation nommé ou lit et résume localement les libellés visibles. Pas de surveillance continue, saisie des messages uniquement après confirmation.</string>
+    <string name="accessibility_description">Sur ta demande, Kestrel fait défiler la fenêtre active, revient en arrière sélectionne un onglet de navigation nommé ou lit et résume localement les libellés visibles. Avec l’option écran complet, une capture est transmise à ChatGPT à chaque demande mains libres. Pas de surveillance continue, saisie des messages uniquement après confirmation.</string>
     <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#F5F7FC</item>
         <item name="android:windowLightStatusBar">true</item>
