@@ -259,7 +259,7 @@ final class LocalEars: @unchecked Sendable {
             }
         }
         guard SpeechTranscriber.isAvailable, let known = await SpeechTranscriber.supportedLocale(equivalentTo: locale) else {
-            throw FlightFault.service("Speech on this iPhone doesn’t support your language yet.", by: "Apple")
+            throw FlightFault.service("La reconnaissance vocale française n’est pas disponible sur cet iPhone.", by: "Apple")
         }
         let kind = ModuleKind.speech(known)
         let module = kind.make()

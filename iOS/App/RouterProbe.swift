@@ -33,7 +33,7 @@ enum RouterProbe {
     private static let target = (column: 2, row: 1), columns = 3, rows = 4
 
     static func run(_ setup: RouterSetup) async -> Outcome {
-        guard let key = RouterVault.read() else { return .failed("Connect OpenRouter first.") }
+        guard let key = RouterVault.read() else { return .failed("Connectez d’abord OpenRouter.") }
         guard let image = keypad().cgImage, let photo = ScreenPatch.photo(image, tall: setup.tuning.side ?? 1024) else { return .missed }
         let hands = setup.fitted, size = (Double(photo.width), Double(photo.height))
         var body = setup.body([["role": "user", "content": [
@@ -50,13 +50,13 @@ enum RouterProbe {
         // So the time is the model's and not the first connection's.
         _ = await RouterCatalog.credit()
         let start = ContinuousClock.now
-        guard let (data, response) = try? await http.data(for: request) else { return .failed("No answer in time.") }
+        guard let (data, response) = try? await http.data(for: request) else { return .failed("Délai de réponse dépassé.") }
         let spent = (ContinuousClock.now - start) / .seconds(1)
         let answer = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200, answer?["error"] == nil else {
             // OpenRouter names the setting that didn't fit.
-            if let words = (answer?["error"] as? [String: Any])?["message"] as? String, !words.isEmpty { return .failed("OpenRouter says: " + words.prefix(200)) }
+            if let words = (answer?["error"] as? [String: Any])?["message"] as? String, !words.isEmpty { return .failed("Réponse d’OpenRouter : " + words.prefix(200)) }
             return .failed(RouterCall.Refusal(status: status == 200 ? 500 : status).fault.message)
         }
         let message = (answer?["choices"] as? [[String: Any]])?.first?["message"] as? [String: Any]

@@ -1,6 +1,8 @@
 name: Releases Kestrel FR
 on:
   push:
+    branches: ['**']
+    tags-ignore: ['build-*']
   workflow_dispatch:
 
 permissions:
@@ -100,7 +102,7 @@ jobs:
           done
           xcodebuild -version
           xcrun -sdk macosx metal --version || xcodebuild -downloadComponent MetalToolchain
-          sed -i '' "s/CURRENT_PROJECT_VERSION: .*/CURRENT_PROJECT_VERSION: $((GITHUB_RUN_NUMBER+59))/" iOS/project.yml
+          sed -i '' "s/CURRENT_PROJECT_VERSION: .*/CURRENT_PROJECT_VERSION: $((GITHUB_RUN_NUMBER+58))/" iOS/project.yml
       - name: Préparer iOS
         if: matrix.platform == 'ios'
         run: |
@@ -146,12 +148,12 @@ jobs:
           elif [[ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
             flags+=(--latest=false)
           fi
-          test -s "$apk" && test -s Kestrel-FR-Mac.dmg && test -s Kestrel-FR-iOS.ipa
-          sha256sum "$apk" Kestrel-FR-Mac.dmg Kestrel-FR-iOS.ipa > SHA256SUMS.txt
-          printf 'Version automatique du commit %s.\n\n- Android 12+ : APK signé.\n- Mac Apple Silicon : DMG avec signature ad hoc, sans notarisation Apple.\n- iPhone et iPad : IPA à signer avec votre compte Apple, variante VPN externe.\n\n[Installation et limites](https://github.com/%s/blob/%s/Docs/Installation.md)\n' "$GITHUB_SHA" "$GH_REPO" "$GITHUB_SHA" > "$RUNNER_TEMP/notes"
+          test -s "$apk" && test -s Kestrel-FR-Mac.dmg && test -s Kestrel-FR-iOS.ipa && test -s Kestrel-FR-iOS-VPN.ipa
+          sha256sum "$apk" Kestrel-FR-Mac.dmg Kestrel-FR-iOS.ipa Kestrel-FR-iOS-VPN.ipa > SHA256SUMS.txt
+          printf 'Version automatique du commit %s.\n\n- Android 12+ : APK signé.\n- Mac Apple Silicon : DMG avec signature ad hoc, sans notarisation Apple.\n- iPhone et iPad : IPA à signer avec votre compte Apple. La variante VPN intégrée requiert une équipe autorisée.\n\n[Installation et limites](https://github.com/%s/blob/%s/Docs/Installation.md)\n' "$GITHUB_SHA" "$GH_REPO" "$GITHUB_SHA" > "$RUNNER_TEMP/notes"
           if [[ "$KESTREL_PREVIEW" == true ]]; then echo 'Android : signature de test temporaire, application distincte.' >> "$RUNNER_TEMP/notes"; fi
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release déjà publiée : $tag"
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --title "Kestrel FR · build $GITHUB_RUN_NUMBER" --notes-file "$RUNNER_TEMP/notes" "${flags[@]}" "$apk" Kestrel-FR-Mac.dmg Kestrel-FR-iOS.ipa SHA256SUMS.txt
+            gh release create "$tag" --target "$GITHUB_SHA" --title "Kestrel FR · build $GITHUB_RUN_NUMBER" --notes-file "$RUNNER_TEMP/notes" "${flags[@]}" "$apk" Kestrel-FR-Mac.dmg Kestrel-FR-iOS.ipa Kestrel-FR-iOS-VPN.ipa SHA256SUMS.txt
           fi

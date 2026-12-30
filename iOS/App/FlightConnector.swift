@@ -85,9 +85,9 @@ import Foundation
     func open(_ pairing:Data,allowRecovery:Bool=true) async throws {
         try host.check()
         finding.developerMode=DeveloperMode.enabled()
-        path.fact("Route",route.shared ? "your VPN":"Kestrel Local")
-        if route.displaced {path.fact("Other VPN","was connected")}
-        path.fact("Developer Mode",finding.developerMode.map{$0 ? "on":"off"} ?? "not reported")
+        path.fact("Route",route.shared ? "votre VPN":"Kestrel Local")
+        if route.displaced {path.fact("Autre VPN","était connecté")}
+        path.fact("Mode développeur",finding.developerMode.map{$0 ? "on":"off"} ?? "non indiqué")
 
         let remembered=FlightPort.remembered()
         var attempt:FlightAttempt
@@ -107,7 +107,7 @@ import Foundation
                 attempt=try await knock(remembered,pairing)
                 if attempt.opening == .ready {
                     looking.cancel()
-                    path.fact("Pairing service","remembered")
+                    path.fact("Service de jumelage","remembered")
                 } else if attempt.opening.wrongDoor {
                     let ready=await looking.value
                     try recordHints(ready)
@@ -135,7 +135,7 @@ import Foundation
             attempt=try await again(pairing,after:850)
             if attempt.opening.wrongDoor {attempt=try await again(pairing,after:1000)}
         } else if attempt.opening.wrongDoor {
-            host.say("Looking for iPhone controls…")
+            host.say("Recherche des commandes de l’iPhone…")
             attempt=try await again(pairing,after:850)
         }
         if attempt.opening.wrongDoor {
@@ -145,7 +145,7 @@ import Foundation
         for delay in [1200,3000] where attempt.opening.stalled {
             // The phone was recognized, then went quiet. A new route clears a
             // stuck tunnel listener without touching the saved pairing.
-            host.say("Reconnecting to iPhone controls…")
+            host.say("Reconnexion aux commandes de l’iPhone…")
             try await renew(attempt.port,after:delay)
             attempt=try await knock(attempt.port,pairing)
         }
@@ -158,15 +158,15 @@ import Foundation
         try host.check()
         hints=ready
         finding.localNetworkDenied=hints.denied
-        path.fact("Pairing service",hints.denied ? "Local Network is off" :
-            hints.adverts.contains(where:\.local) ? "advertised":"not advertised")
+        path.fact("Service de jumelage",hints.denied ? "Accès au réseau local désactivé" :
+            hints.adverts.contains(where:\.local) ? "annoncé":"non annoncé")
     }
     private func pollHints(waitMs:Int) async -> FlightPort.Hints? {
         await hintBox.wait(ms:waitMs)
     }
 
     private func fault()->FlightFault {
-        .opening(finding).traced(finding.last.line+(finding.searched ? " · searched":""))
+        .opening(finding).traced(finding.last.line+(finding.searched ? " · recherche effectuée":""))
     }
     private func alive() throws {
         try host.check()
@@ -201,7 +201,7 @@ import Foundation
     }
     private func search(_ pairing:Data) async throws -> FlightAttempt? {
         try alive()
-        host.say("Finding where iOS moved its controls…")
+        host.say("Recherche de la nouvelle adresse des commandes iOS…")
         path.mark("search")
         await route.search(true)
         // Greet the silent ports once more too. The service itself can be slow

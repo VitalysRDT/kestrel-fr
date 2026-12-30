@@ -18,7 +18,7 @@ struct FlightPage<Content: View, Bottom: View>: View {
                 .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Done", systemImage: "xmark", action: close).accessibilityIdentifier(id)
+                        Button("Terminé", systemImage: "xmark", action: close).accessibilityIdentifier(id)
                     }
                 }
         }
@@ -134,7 +134,7 @@ struct FlightDisclosure: DisclosureGroupStyle {
                 }
             }
             .buttonStyle(RowButton())
-            .accessibilityValue(configuration.isExpanded ? "Expanded" : "Collapsed")
+            .accessibilityValue(configuration.isExpanded ? "Développé" : "Réduit")
             if configuration.isExpanded {
                 configuration.content.font(.callout).foregroundStyle(FlightPalette.detail).lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)

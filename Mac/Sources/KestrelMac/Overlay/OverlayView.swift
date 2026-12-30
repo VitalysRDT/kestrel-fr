@@ -42,14 +42,14 @@ struct OverlayView: View {
 
     private var phaseLabel: String {
         switch state.phase {
-        case .idle: "Ready"
-        case .starting: "Starting"
-        case .listening: state.muted ? "Muted" : "Listening"
-        case .thinking: "Thinking"
-        case .acting: "Working"
-        case .paused: "Paused"
-        case .speaking: "Speaking"
-        case .failed: "Stopped"
+        case .idle: "Prêt"
+        case .starting: "Démarrage"
+        case .listening: state.muted ? "Micro coupé" : "Écoute"
+        case .thinking: "Réflexion"
+        case .acting: "En cours"
+        case .paused: "En pause"
+        case .speaking: "Réponse vocale"
+        case .failed: "Arrêté"
         }
     }
 
@@ -66,9 +66,9 @@ struct OverlayView: View {
     private var bodyContent: BodyContent {
         switch state.phase {
         case .failed(let message):
-            return .failed(message.isEmpty ? "Something went wrong." : message)
+            return .failed(message.isEmpty ? "Une erreur est survenue." : message)
         case .paused:
-            return .paused(presentation.tookOver ? "Paused. You have the mouse." : "Paused.")
+            return .paused(presentation.tookOver ? "En pause. Vous avez repris la souris." : "En pause.")
         case .thinking, .acting:
             let step = state.step.trimmingCharacters(in: .whitespacesAndNewlines)
             if !step.isEmpty { return .step(step) }
@@ -171,12 +171,12 @@ struct OverlayView: View {
                     .shadow(color: MacFlightPalette.ink.opacity(0.45), radius: 2, y: 1)
                     .lineLimit(1)
                 if state.phase == .listening && !state.muted && !isExpanded {
-                    Text("Speak or type")
+                    Text("Parlez ou écrivez")
                         .font(.system(size: 11, weight: .regular))
                         .foregroundStyle(.white.opacity(0.80))
                         .lineLimit(1)
                 } else if state.phase == .starting {
-                    Text("Getting ready")
+                    Text("Préparation")
                         .font(.system(size: 11, weight: .regular))
                         .foregroundStyle(.white.opacity(0.80))
                         .lineLimit(1)
@@ -184,32 +184,32 @@ struct OverlayView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("Kestrel status: \(phaseLabel)")
+            .accessibilityLabel("État de Kestrel : \(phaseLabel)")
 
             HStack(spacing: 6) {
                 OverlayIconButton(
                     systemImage: state.muted ? "mic.slash.fill" : "mic.fill",
-                    label: state.muted ? "Unmute microphone" : "Mute microphone",
+                    label: state.muted ? "Réactiver le micro" : "Couper le micro",
                     active: state.muted,
                     disabled: isFailed,
                     action: onToggleMute
                 )
                 OverlayIconButton(
                     systemImage: state.phase == .paused ? "play.fill" : "pause.fill",
-                    label: state.phase == .paused ? "Continue" : "Pause",
+                    label: state.phase == .paused ? "Continuer" : "Pause",
                     active: state.phase == .paused,
                     disabled: isFailed,
                     action: onTogglePause
                 )
                 OverlayIconButton(
                     systemImage: "keyboard",
-                    label: presentation.typing ? "Close text field" : "Type a request",
+                    label: presentation.typing ? "Fermer le champ de saisie" : "Saisir une demande",
                     active: presentation.typing,
                     action: onToggleTyping
                 )
                 OverlayIconButton(
                     systemImage: "xmark",
-                    label: "End call",
+                    label: "Terminer l’appel",
                     destructive: true,
                     action: onEnd
                 )
@@ -231,7 +231,7 @@ struct OverlayView: View {
                 EmptyView()
             case .heard(let text):
                 scrollingCopy(text, font: MacFlightFont.serif(16), italic: false)
-                    .accessibilityLabel("Heard: \(text)")
+                    .accessibilityLabel("Transcription : \(text)")
             case .step(let text):
                 HStack(alignment: .firstTextBaseline, spacing: 7) {
                     Circle()
@@ -240,7 +240,7 @@ struct OverlayView: View {
                         .accessibilityHidden(true)
                     scrollingCopy(text, font: .system(size: 13.5, weight: .medium), italic: false)
                 }
-                .accessibilityLabel("Current step: \(text)")
+                .accessibilityLabel("Étape en cours : \(text)")
             case .paused(let text):
                 HStack(spacing: 10) {
                     Text(verbatim: text)
@@ -248,19 +248,19 @@ struct OverlayView: View {
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Button("Continue", action: onTogglePause)
+                    Button("Continuer", action: onTogglePause)
                         .buttonStyle(OverlayPillButtonStyle())
-                        .accessibilityLabel("Continue")
+                        .accessibilityLabel("Continuer")
                 }
             case .reply(let text):
                 scrollingCopy(text, font: MacFlightFont.serif(16), italic: false)
-                    .accessibilityLabel("Kestrel says: \(text)")
+                    .accessibilityLabel("Réponse de Kestrel : \(text)")
             case .failed(let text):
                 Text(verbatim: text)
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel("Error: \(text)")
+                    .accessibilityLabel("Erreur : \(text)")
             }
         }
         .padding(.horizontal, 16)
@@ -304,7 +304,7 @@ struct OverlayView: View {
                     get: { presentation.draft },
                     set: { presentation.draft = $0 }
                 ),
-                placeholder: "Type a request…",
+                placeholder: "Saisir une demande…",
                 onSubmit: submitDraft,
                 onCancel: onToggleTyping
             )
@@ -320,7 +320,7 @@ struct OverlayView: View {
             .buttonStyle(.plain)
             .disabled(presentation.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .opacity(presentation.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.45 : 1)
-            .accessibilityLabel("Send request")
+            .accessibilityLabel("Envoyer la demande")
         }
         .padding(.leading, 13)
         .padding(.trailing, 6)
@@ -417,7 +417,7 @@ private struct OverlayTextField: NSViewRepresentable {
         )
         field.lineBreakMode = .byTruncatingTail
         field.delegate = context.coordinator
-        field.setAccessibilityLabel("Request text")
+        field.setAccessibilityLabel("Votre demande")
         DispatchQueue.main.async { [weak field] in
             guard let field, let window = field.window else { return }
             window.makeFirstResponder(field)

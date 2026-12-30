@@ -2,7 +2,7 @@
 
 **Un assistant vocal en français pour Android, iPhone, iPad et Mac.** Cette adaptation communautaire d’[afreedy/kestrel-ios](https://github.com/afreedy/kestrel-ios) est développée par Vitalys RDT / Altorbe. Elle est basée sur la version [1.0-alpha.5](https://github.com/afreedy/kestrel-ios/tree/1d98500917889631c32df3e76a6df6c830bd9c5c). Le client Android en Kotlin et Jetpack Compose est nouveau.
 
-[**Télécharger l’APK Android signé**](https://github.com/VitalysRDT/kestrel-fr/releases/tag/v0.1.0-android) · [Android](Android/README.md) · [Voix Apple](Docs/Francais.md) · [Confidentialité](PRIVACY.md) · [Sécurité](SECURITY.md)
+[**Télécharger la dernière release**](https://github.com/VitalysRDT/kestrel-fr/releases/latest) · [Installation](Docs/Installation.md) · [Android](Android/README.md) · [Voix Apple](Docs/Francais.md) · [Confidentialité](PRIVACY.md) · [Sécurité](SECURITY.md)
 
 <img align="right" width="212" src="Docs/Images/android-fr.png" alt="Accueil de Kestrel FR sur Android, avec commandes au clavier et au micro">
 
@@ -26,10 +26,10 @@ La dictée et la synthèse utilisent les voix locales d’Android. Le moteur et 
 | Plateforme | Disponibilité | Particularités |
 |---|---|---|
 | [Android](Android/README.md) | APK et sources · Android 12+ | Commandes locales, navigation limitée, IA via le Mac sur le réseau local |
-| [iPhone et iPad](Docs/Setup.md) | Sources · iOS et iPadOS 27+ | Dictée française en deux passes, voix Siwis et planificateur d’origine |
-| [Mac](Docs/Mac.md#build-it) | Sources · Apple Silicon, macOS 26+ | Raccourci ⌃⌥K, voix Siwis et pont pour les appareils mobiles |
+| [iPhone et iPad](Docs/Setup.md) | IPA à signer et sources · iOS et iPadOS 27+ | Dictée française en deux passes, voix Siwis et planificateur d’origine |
+| [Mac](Docs/Mac.md#build-it) | DMG et sources · Apple Silicon, macOS 26+ | Raccourci ⌃⌥K, voix Siwis et pont pour les appareils mobiles |
 
-Pour la version francophone Apple, compile ce dépôt. Les liens de téléchargement et les instructions d’installation automatique du [README d’origine](README.upstream.md) concernent les versions d’afreedy. Consulte les [instructions de développement](Docs/Development.md) pour la signature et les identifiants de tes propres cibles. Le client Windows amont est conservé sans adaptation française.
+Pour les paquets Apple en français, consulte le [guide d’installation](Docs/Installation.md). Les liens de téléchargement et les instructions d’installation automatique du [README d’origine](README.upstream.md) concernent les versions d’afreedy. Consulte les [instructions de développement](Docs/Development.md) pour la signature et les identifiants de tes propres cibles. Le client Windows amont est conservé sans adaptation française.
 
 ## Ce qui sort de l’appareil
 

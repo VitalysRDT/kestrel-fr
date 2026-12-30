@@ -1,548 +1,443 @@
-# Fix a problem
+# Dépannage de Kestrel FR
 
-Every problem in Kestrel has a code such as **MD-31**. The app shows what happened and what to do. This page has the same steps with more background. Tap **Details** in the app to copy a report.
+Sur iPhone ou iPad, touchez **Détails** pour retrouver le code du problème. N’envoyez jamais de code de connexion, de lien de jumelage ou de capture privée.
 
-## Try these first
+## Conserver votre VPN
 
-1. Join Wi-Fi, keep the iPhone unlocked and stay in Kestrel.
-2. Disconnect other VPNs, or [let Kestrel share yours](#keep-your-own-vpn).
-3. Restart the iPhone and unlock it. This restarts the iOS service Kestrel connects to.
-4. Tap **Check connection**, then **Test one tap**. Both work without a ChatGPT account.
-
-## No Developer Mode
-
-Developer Mode is in Settings → Privacy & Security, near the bottom. If it isn’t there:
-
-1. In Kestrel, tap **Pair this iPhone** on Wi-Fi and leave it waiting.
-2. After about 10 seconds, close Settings from the app switcher and open Privacy & Security again.
-3. Turn on Developer Mode, restart, unlock and confirm. Then pair again.
-
-One other project [reports](https://github.com/barismd/BariStore/blob/main/docs/pairing.md) that waiting to pair makes the switch appear. We haven’t confirmed it on a phone that has never used Xcode. If it doesn’t appear, connecting the iPhone to a Mac with Xcode once is the known way. Tell us which one worked for you.
-
-## Keep your own VPN
-
-iOS runs one VPN at a time. Kestrel Local normally replaces yours until the session ends, and OpenAI is then reached without it.
-
-If your VPN app can return `10.7.0.1` to this iPhone, Kestrel notices, uses it and leaves your VPN connected. You don’t have to change anything in Kestrel. The report then says `Route: your VPN`.
-
-| App | Setting |
-|---|---|
-| sing-box 1.12 or later | Add `"loopback_address": ["10.7.0.1"]` to the `tun` inbound ([documentation](https://sing-box.sagernet.org/configuration/inbound/tun/)) |
-| Clash Mi and other mihomo apps | Add `loopback-address: [10.7.0.1]` under `tun:` ([example](https://github.com/StikDebug/StikDebug/blob/main/loopback.yaml)) |
-| Surge 5.23 or later | In Enhanced Mode, add `10.7.0.1/32` to `tun-included-routes` and `10.7.0.1 = reflect` under `[IP Rewrite]` ([documentation](https://manual.nssurge.com/features/ip-rewrite.html)) |
-| Shadowrocket 2.2.91 to 2.2.93 | Settings → Misc (or Other) → Include Route 10.7.0.1/32, then reconnect. [Missing in 2.2.94](#shadowrocket-2294) |
-
-These settings come from each app’s documentation or from other on-device tools. We haven’t tested every app. Other VPNs, including Tailscale and most commercial ones, don’t offer this and will be replaced during a session.
-
-### Shadowrocket 2.2.94
-
-People report that the Include Route switch is gone in 2.2.94. TUN Included Routes in a configuration doesn’t replace it. [Others found](https://github.com/nikiz24/shadowrocket-sidestore-rules) that the switch is needed either way, and that a list with only `10.7.0.1/32` leaves out the route to the internet. Remove it if you added it.
-
-We don’t know another way in this version. Leave Shadowrocket as it was and Kestrel uses its own VPN during a call. Reconnect Shadowrocket afterward. If you can only reach OpenAI through a VPN, use one of the other apps above.
-
-## Read a report
-
-A report has fixed words and numbers only. It never contains names, addresses, account details, screen contents or anything you typed.
-
-| Line | Meaning |
-|---|---|
-| `Route` | Whether Kestrel Local or your own VPN carried the connection |
-| `Pairing service: advertised` | iOS named the port it is using |
-| `silent · greeting no-answer port 49152` | Something accepted the connection and wasn’t the pairing service |
-| `search-found 8953 ports` | The service had moved, and Kestrel found it |
-| `renew-route` | The connection stalled, so Kestrel opened a new one |
-| `ready · connected ok port 58104` | The secure connection opened |
-| `Screens` | On a phone with two screens: how many, which is lit, its size and how it is turned |
-| `Shared picture` | On a phone with two screens: the size iOS gave for the shared content, the newest frame and the part Kestrel used. Sizes and turns only. `SCStream` with a number is iOS’s own code for why sharing ended |
-| `Call` | How long the call ran, with counts of taps, app switches and errors from Skydive |
-| `skydive-said · limit_exceeded backlog` | Skydive reported an error. The first word is its own name for it, the second is what Kestrel made of it |
-
-Send it with [a new issue](https://github.com/afreedy/kestrel-ios/issues/new). Say what you were doing and whether a restart helped.
-
-## Pairing
+Si vous utilisez votre propre VPN, consultez les [instructions techniques du projet d’origine](https://github.com/afreedy/kestrel-ios/blob/main/Docs/Troubleshooting.md#keep-your-own-vpn). Le VPN local de Kestrel peut interrompre un autre VPN.
 
 ### MD-10
 
-**Allow Local Network**
+**Autoriser le réseau local**
 
-iOS blocked Kestrel from finding this iPhone.
+iOS empêche Kestrel de détecter cet iPhone.
 
-1. Tap Open Settings and turn on Local Network.
-2. If it’s missing, open Settings → Privacy & Security → Local Network and turn on Kestrel.
-3. Come back and try again.
-
-iOS asks for Local Network once. If you tapped Don’t Allow, only Settings can change it.
+1. Touchez « Ouvrir les réglages » et activez Réseau local.
+2. Si cette option manque, ouvrez Réglages → Confidentialité et sécurité → Réseau local et activez Kestrel.
+3. Revenez ici et réessayez.
 
 ### MD-11
 
-**Join Wi-Fi to pair**
+**Wi-Fi requis pour le jumelage**
 
-iOS only pairs over Wi-Fi. The network doesn’t need internet access.
+Le jumelage iOS nécessite le Wi-Fi. Une connexion Internet n’est pas nécessaire.
 
-1. Turn off Airplane Mode and join a Wi-Fi network you trust.
-2. If you’re away from Wi-Fi, another phone’s hotspot works.
-3. Tap Pair again.
+1. Désactivez le mode Avion et rejoignez un réseau Wi-Fi de confiance.
+2. Vous pouvez aussi utiliser le partage de connexion d’un autre téléphone.
+3. Touchez « Répéter le jumelage ».
 
 ### MD-12
 
-**Pairing timed out**
+**Délai de jumelage dépassé**
 
-iOS didn’t get a confirmation before Kestrel had to stop waiting.
+iOS n’a pas confirmé le jumelage dans le délai prévu.
 
-1. Tap Pair again, then go straight to Settings → Privacy & Security → Developer Mode.
-2. If Developer Mode isn’t listed, wait 10 seconds, close Settings from the app switcher and open it again. It can appear while Kestrel is waiting to pair.
-3. Turn on Developer Mode if it’s off. After the restart, unlock, confirm and pair again.
-4. Choose Kestrel and approve.
-
-Kestrel waits four minutes and shows its progress outside the app. If iOS declines that background time, it can wait only about 30 seconds, so open Settings straight away.
+1. Touchez « Répéter le jumelage », puis ouvrez Réglages → Confidentialité et sécurité → Mode développeur.
+2. Si le mode développeur manque, attendez dix secondes, fermez Réglages depuis le sélecteur d’apps et rouvrez-le pendant le jumelage.
+3. Activez le mode développeur. Après le redémarrage, déverrouillez l’appareil, confirmez et recommencez le jumelage.
+4. Choisissez Kestrel et confirmez.
 
 ### MD-13
 
-**Pairing didn’t finish**
+**Jumelage incomplet**
 
-iOS opened the connection but didn’t confirm the pairing.
+iOS a ouvert la connexion sans confirmer le jumelage.
 
-1. Tap Pair again and choose Kestrel in Developer Mode.
-2. If it fails twice, restart your iPhone.
+1. Touchez « Répéter le jumelage » et sélectionnez Kestrel dans Mode développeur.
+2. Après deux échecs, redémarrez votre iPhone.
 
 ### MD-14
 
-**Keep your iPhone unlocked**
+**Gardez votre iPhone déverrouillé**
 
-The phone locked before pairing finished.
+Le téléphone s’est verrouillé avant la fin du jumelage.
 
-1. Unlock your iPhone and tap Pair again.
+1. Déverrouillez votre iPhone et recommencez le jumelage.
 
 ### MD-15
 
-**Pair this iPhone again**
+**Renouvelez le jumelage de cet iPhone**
 
-Kestrel couldn’t read its saved pairing.
+Kestrel ne peut pas lire le jumelage enregistré.
 
-1. Unlock your iPhone and tap Pair again.
+1. Déverrouillez votre iPhone et recommencez le jumelage.
 
 ### MD-16
 
-**Couldn’t start pairing**
+**Impossible de lancer le jumelage**
 
-Kestrel couldn’t open its pairing service.
+Kestrel ne peut pas ouvrir son service de jumelage.
 
-1. Close Kestrel from the app switcher and open it again.
-2. Tap Pair again. If it still fails, restart your iPhone.
-
-## Local VPN
+1. Fermez Kestrel depuis le sélecteur d’apps et rouvrez-le.
+2. Touchez « Répéter le jumelage ». En cas de nouvel échec, redémarrez votre iPhone.
 
 ### MD-20
 
-**Allow the local VPN**
+**Autorisez le VPN local**
 
-iOS needs your approval to add Kestrel Local. It only connects this iPhone to itself.
+iOS demande votre accord pour ajouter Kestrel Local. Ce VPN relie cet iPhone à lui-même.
 
-1. Tap Try again, then Allow, and enter your passcode.
-2. On a work or school iPhone, an administrator may block VPNs.
-
-The profile routes one private address, `10.7.0.1`, back to this iPhone. It has no server and carries no internet traffic.
+1. Touchez « Réessayer », puis « Autoriser », et saisissez votre code.
+2. L’administrateur d’un iPhone professionnel ou scolaire peut bloquer les VPN.
 
 ### MD-21
 
-**The local VPN didn’t start**
+**Échec du démarrage du VPN local**
 
-Another VPN or a VPN rule may be holding the connection.
+Un autre VPN ou une règle de connexion peut bloquer le démarrage.
 
-1. In Settings → General → VPN & Device Management, disconnect other VPNs.
-2. Turn off Connect On Demand for any VPN that keeps coming back.
-3. Tap Try again.
+1. Dans Réglages → Général → VPN et gestion de l’appareil, déconnectez les autres VPN.
+2. Si un VPN se reconnecte, désactivez sa connexion à la demande.
+3. Touchez « Réessayer ».
 
 ### MD-22
 
-**The local VPN stopped**
+**VPN local interrompu**
 
-Something turned off Kestrel Local while it was in use. That’s usually another VPN reconnecting.
+Kestrel Local a été désactivé pendant son utilisation. Un autre VPN s’est probablement reconnecté.
 
-1. Turn off Connect On Demand for your other VPN, or disconnect it for now.
-2. Tap Try again.
-
-To keep your VPN connected instead, see [Keep your own VPN](#keep-your-own-vpn).
+1. Désactivez la connexion à la demande de votre autre VPN ou déconnectez-le provisoirement.
+2. Touchez « Réessayer ».
 
 ### MD-23
 
-**Turn off the local VPN**
+**Désactivez le VPN local**
 
-Kestrel couldn’t confirm that Kestrel Local is off.
+Kestrel n’a pas pu confirmer l’arrêt de Kestrel Local.
 
-1. In Settings → General → VPN & Device Management → VPN, turn off Kestrel Local.
-2. Come back and try again.
+1. Dans Réglages → Général → VPN et gestion de l’appareil → VPN, désactivez Kestrel Local.
+2. Revenez ici et réessayez.
 
 ### MD-24
 
-**Turn on Clash Mi**
+**Activez Clash Mi**
 
-A free Apple account can’t sign Kestrel’s own VPN, so this copy reaches this iPhone through a free app, Clash Mi.
+Un compte Apple gratuit ne permet pas de signer le VPN de Kestrel. Cette version utilise l’app gratuite Clash Mi pour se connecter à cet iPhone.
 
-1. Get Clash Mi from the App Store.
-2. Add Kestrel’s profile and choose Built-in - no Overwrite.
-3. Connect in Clash Mi and allow the VPN.
-4. Come back. Kestrel carries on by itself.
-
-Kestrel shows a button for the first two steps. Clash Mi needs to stay connected while you use Kestrel.
-
-Apple only lets paid developer accounts sign a VPN. [Free Apple account](Development.md#free-apple-account) explains the profile.
-
-## Opening controls
+1. Téléchargez Clash Mi sur l’App Store.
+2. Ajoutez le profil Kestrel et choisissez « Built-in - no Overwrite ».
+3. Connectez-vous dans Clash Mi et autorisez le VPN.
+4. Revenez ici. Kestrel reprendra automatiquement.
 
 ### MD-30
 
-**Start once without cellular**
+**Premier démarrage sans réseau mobile**
 
-iOS refuses new control connections while cellular is the only network. For calls, you can set up [Kestrel Cellular Start](ControlCenter.md#start-a-call-on-cellular) to handle the Airplane Mode switch.
+iOS refuse les nouvelles connexions de commande si seul le réseau mobile est disponible.
 
-1. Join Wi-Fi, or turn on Airplane Mode in Control Center.
-2. Tap Try again and wait for Kestrel to connect.
-3. Turn cellular back on when asked. The session keeps working.
-
-iOS closes its pairing service while cellular is the only network. It is open on Wi-Fi and in Airplane Mode. A connection made then keeps working after cellular returns.
+1. Rejoignez un réseau Wi-Fi ou activez le mode Avion dans le centre de contrôle.
+2. Touchez « Réessayer » et attendez la connexion.
+3. Réactivez les données cellulaires à la demande de Kestrel. La session continuera.
 
 ### MD-31
 
-**Controls aren’t running**
+**Commandes indisponibles**
 
-iOS isn’t offering its control service on this iPhone right now.
+Le service de commande iOS est indisponible sur cet iPhone.
 
-1. Check that Developer Mode is on in Settings → Privacy & Security.
-2. Join Wi-Fi.
-3. Restart your iPhone, unlock it and try again. A restart starts the service again.
-
-Kestrel asked iOS for the service’s port, tried the usual one and then greeted every other high port on this iPhone. None answered as the pairing service.
+1. Vérifiez le mode développeur dans Réglages → Confidentialité et sécurité.
+2. Connectez-vous au Wi-Fi.
+3. Redémarrez votre iPhone pour relancer le service, déverrouillez-le et réessayez.
 
 ### MD-32
 
-**Another VPN is answering**
+**Un autre VPN répond**
 
-Something else replied at the address Kestrel uses to reach this iPhone.
+Un autre service a répondu à l’adresse utilisée par Kestrel pour joindre cet iPhone.
 
-1. Disconnect other VPN, proxy and ad-blocking apps.
-2. Tap Try again. If it still happens, restart your iPhone.
-
-More than 48 ports accepted a connection without answering, which means a proxy or VPN is replying for the whole address.
+1. Déconnectez les autres VPN, les proxys et les bloqueurs de publicité.
+2. Touchez « Réessayer ». Si le problème persiste, redémarrez votre iPhone.
 
 ### MD-33
 
-**Pair this iPhone again**
+**Renouvelez le jumelage de cet iPhone**
 
-iOS no longer recognizes this pairing. That happens after a passcode change, a reset or removing Kestrel in Developer Mode.
+iOS ne reconnaît plus ce jumelage. Cela peut arriver après une modification du code, une réinitialisation ou la suppression de Kestrel dans le mode développeur.
 
-1. Join Wi-Fi and tap Pair again.
-2. Choose Kestrel in Settings → Privacy & Security → Developer Mode.
-
-The old entry stays listed in Developer Mode. You can remove it there.
+1. Connectez-vous au Wi-Fi et touchez « Répéter le jumelage ».
+2. Choisissez Kestrel dans Réglages → Confidentialité et sécurité → Mode développeur.
 
 ### MD-34
 
-**That wasn’t this iPhone**
+**Identité de l’iPhone non confirmée**
 
-The device that answered couldn’t prove it’s the iPhone you paired. Kestrel stopped before sending anything.
+L’appareil qui a répondu n’a pas pu confirmer son identité. Kestrel s’est arrêté sans rien envoyer.
 
-1. Disconnect other VPNs and try again.
-2. If you restored or replaced this iPhone, pair it again.
+1. Déconnectez les autres VPN et réessayez.
+2. Si vous avez restauré ou remplacé cet iPhone, recommencez le jumelage.
 
 ### MD-35
 
-**The pairing check stalled**
+**Vérification du jumelage bloquée**
 
-iOS answered, then stopped before confirming the pairing.
+iOS a cessé de répondre avant de confirmer le jumelage.
 
-1. Keep the phone unlocked and tap Try again.
-2. If it fails twice, restart your iPhone.
-3. Still stuck? Open Settings here and choose Pair again.
+1. Gardez le téléphone déverrouillé et touchez « Réessayer ».
+2. Après deux échecs, redémarrez votre iPhone.
+3. Si nécessaire, ouvrez les réglages de Kestrel et touchez « Répéter le jumelage ».
 
 ### MD-36
 
-**The control connection stalled**
+**Connexion de commande bloquée**
 
-iOS recognized this iPhone but didn’t finish opening its secure control connection. Kestrel already tried again.
+iOS a reconnu cet iPhone sans terminer la connexion sécurisée. Kestrel a déjà réessayé.
 
-1. Restart your iPhone, unlock it and try again.
-2. Disconnect other VPNs.
-3. If it continues, choose Pair again in Settings here.
-
-Other on-device tools report the same stall on iOS 27.2 and 27.2.1. Kestrel opens a new route and tries twice more before showing this.
+1. Redémarrez votre iPhone, déverrouillez-le et réessayez.
+2. Déconnectez les autres VPN.
+3. Si nécessaire, choisissez « Répéter le jumelage » dans les réglages de Kestrel.
 
 ### MD-37
 
-**iOS controls didn’t respond**
+**Les commandes iOS ne répondent pas**
 
-The secure connection opened, but iOS didn’t list its control services.
+La connexion sécurisée est ouverte, mais iOS n’a pas indiqué les services disponibles.
 
-1. Wait a few seconds and tap Try again.
-2. If it fails twice, restart your iPhone.
+1. Patientez quelques secondes et touchez « Réessayer ».
+2. Après deux échecs, redémarrez votre iPhone.
 
 ### MD-38
 
-**Unlock your iPhone**
+**Déverrouillez votre iPhone**
 
-iOS only opens controls while the phone is unlocked.
+iOS autorise les commandes uniquement lorsque le téléphone est déverrouillé.
 
-1. Unlock your iPhone and tap Try again.
+1. Déverrouillez votre iPhone et touchez « Réessayer ».
 
 ### MD-39
 
-**Something went wrong in Kestrel**
+**Erreur dans Kestrel**
 
-The connection couldn’t start inside the app.
+L’app n’a pas pu ouvrir la connexion.
 
-1. Close Kestrel from the app switcher and open it again.
-2. If it keeps happening, tap Details and send the report.
-
-## Setting up controls
+1. Fermez Kestrel depuis le sélecteur d’apps et rouvrez-le.
+2. Si le problème persiste, touchez « Détails » et envoyez le rapport.
 
 ### MD-40
 
-**Turn on Developer Mode**
+**Activez le mode développeur**
 
-iOS only offers these controls while Developer Mode is on.
+iOS exige le mode développeur pour ces commandes.
 
-1. Open Settings → Privacy & Security → Developer Mode and turn it on.
-2. Restart, unlock, tap Turn On and enter your passcode.
-3. Come back and tap Try again.
-
-Developer Mode normally appears after a phone has been used with Xcode. On iOS 27 it can also appear while an app is waiting to pair. See [No Developer Mode](#no-developer-mode).
+1. Activez le mode développeur dans Réglages → Confidentialité et sécurité.
+2. Redémarrez, déverrouillez l’appareil, touchez « Activer » et saisissez votre code.
+3. Revenez ici et touchez « Réessayer ».
 
 ### MD-41
 
-**Join Wi-Fi**
+**Connectez-vous au Wi-Fi**
 
-Setup downloads 20.5 MB and needs Wi-Fi once. You can use cellular afterward.
+La configuration nécessite un téléchargement unique de 20,5 Mo en Wi-Fi. Vous pourrez ensuite utiliser les données cellulaires.
 
-1. Join a Wi-Fi network with internet access.
-2. Tap Try again.
+1. Choisissez un réseau Wi-Fi avec accès à Internet.
+2. Touchez « Réessayer ».
 
 ### MD-42
 
-**The download didn’t finish**
+**Téléchargement incomplet**
 
-Kestrel couldn’t get Apple’s control files from GitHub or its backup, jsDelivr. Finished files are kept.
+Impossible de récupérer les fichiers Apple sur GitHub ou son miroir jsDelivr. Les fichiers déjà téléchargés sont conservés.
 
-1. Check that this Wi-Fi has internet access.
-2. If your network blocks both sites, connect your usual VPN and tap Try again. The download runs before the local VPN starts.
-
-Kestrel tries GitHub, then two jsDelivr addresses, twice each. It continues a partial download instead of starting over and checks each file against a digest built into the app.
+1. Vérifiez que ce réseau Wi-Fi permet d’accéder à Internet.
+2. Si les deux sites sont bloqués, activez votre VPN habituel. Le téléchargement précède le démarrage du VPN local.
 
 ### MD-43
 
-**Free up some space**
+**Libérez de l’espace**
 
-Kestrel couldn’t save the control files. Setup needs about 60 MB.
+Kestrel ne peut pas enregistrer les fichiers. Prévoyez environ 60 Mo.
 
-1. Check Settings → General → iPhone Storage.
-2. Tap Try again.
+1. Consultez Réglages → Général → Stockage iPhone.
+2. Touchez « Réessayer ».
 
 ### MD-44
 
-**The files didn’t match**
+**Fichiers non conformes**
 
-A downloaded file wasn’t the one Kestrel expects, so nothing was installed.
+Un fichier ne correspond pas à celui attendu. Rien n’a été installé.
 
-1. Tap Try again to download a fresh copy.
-2. If it repeats, try another network. Some networks replace downloads.
+1. Touchez « Réessayer » pour télécharger une nouvelle copie.
+2. Si le problème persiste, changez de réseau. Certains réseaux modifient les téléchargements.
 
 ### MD-45
 
-**iOS didn’t give a signing request**
+**Demande de signature indisponible**
 
-The phone stopped before Kestrel could ask Apple to approve the control files.
+Le téléphone s’est arrêté avant la demande de validation des fichiers auprès d’Apple.
 
-1. Keep the phone unlocked and tap Try again.
-2. If it fails twice, restart your iPhone.
+1. Gardez le téléphone déverrouillé et touchez « Réessayer ».
+2. Après deux échecs, redémarrez votre iPhone.
 
 ### MD-46
 
-**Couldn’t reach Apple**
+**Apple est injoignable**
 
-Apple has to approve the control files for this iPhone, and its signing server didn’t answer.
+Le serveur de signature d’Apple n’a pas répondu. Son accord est requis pour cet iPhone.
 
-1. Check that this Wi-Fi has internet access.
-2. Turn off content filters or DNS blockers. They often block gs.apple.com.
-3. Tap Try again.
-
-The request goes to `gs.apple.com` over HTTPS and contains identifiers for this iPhone. It is the same server Xcode uses.
+1. Vérifiez que ce réseau Wi-Fi permet d’accéder à Internet.
+2. Vérifiez si un filtre de contenu ou un bloqueur DNS bloque gs.apple.com.
+3. Touchez « Réessayer ».
 
 ### MD-47
 
-**Apple didn’t approve this version**
+**Version refusée par Apple**
 
-Apple’s signing server declined these control files for this iPhone.
+Le serveur de signature d’Apple a refusé ces fichiers pour cet iPhone.
 
-1. Check TestFlight for a newer Kestrel.
-2. If you’re on an iOS beta, support may arrive after Apple’s next release.
+1. Vérifiez si une mise à jour de Kestrel est disponible.
+2. Si vous utilisez une bêta d’iOS, la prise en charge peut arriver avec la prochaine version d’Apple.
 
 ### MD-48
 
-**iOS didn’t install the controls**
+**Échec de l’installation des commandes**
 
-Apple approved the files, but iOS didn’t confirm the installation. Kestrel won’t repeat it without checking first.
+Apple a validé les fichiers, mais iOS n’a pas confirmé leur installation. Kestrel vérifiera leur état avant de réessayer.
 
-1. Tap Try again to check what’s installed.
-2. If it still isn’t ready, restart your iPhone and check once more.
+1. Touchez « Réessayer » pour vérifier l’installation.
+2. Si nécessaire, redémarrez votre iPhone et vérifiez à nouveau.
 
 ### MD-49
 
-**iOS is still getting ready**
+**Préparation d’iOS en cours**
 
-The controls are installed, and iOS hasn’t started them yet.
+Les commandes sont installées, mais iOS ne les a pas encore démarrées.
 
-1. Wait 30 seconds, then tap Try again.
-2. If it takes longer, restart your iPhone.
+1. Attendez 30 secondes, puis touchez « Réessayer ».
+2. Si le délai se prolonge, redémarrez votre iPhone.
 
 ### MD-50
 
-**Restart your iPhone**
+**Redémarrez votre iPhone**
 
-Apple’s control files are installed, but the controls aren’t running.
+Les fichiers Apple sont installés, mais les commandes ne sont pas actives.
 
-1. Restart your iPhone and unlock it.
-2. Tap Try again.
-3. If you use Xcode with this iPhone, connecting it once also updates the files.
+1. Redémarrez votre iPhone et déverrouillez-le.
+2. Touchez « Réessayer ».
+3. Si vous utilisez Xcode, connecter cet iPhone à Xcode met aussi les fichiers à jour.
 
 ### MD-51
 
-**Couldn’t check what’s installed**
+**Vérification impossible**
 
-iOS didn’t say whether the control files are already there, so Kestrel left everything alone.
+iOS n’a pas indiqué si les fichiers sont déjà installés. Kestrel n’a rien modifié.
 
-1. Keep the phone unlocked, stay on Wi-Fi and tap Try again.
-2. If it fails twice, restart your iPhone.
+1. Gardez le téléphone déverrouillé et connecté au Wi-Fi, puis touchez « Réessayer ».
+2. Après deux échecs, redémarrez votre iPhone.
 
 ### MD-52
 
-**Setup paused**
+**Configuration en pause**
 
-Kestrel left the screen before setup finished.
+Kestrel a quitté le premier plan avant la fin de la configuration.
 
-1. Keep Kestrel open and tap Try again. Finished downloads are kept.
-
-## Screen and network
+1. Gardez Kestrel ouvert et touchez « Réessayer ». Les téléchargements terminés sont conservés.
 
 ### MD-60
 
-**iOS isn’t sharing screen state**
+**Application active inconnue**
 
-Controls opened, but iOS didn’t say which app is in front. Only one device can ask at a time.
+Les commandes sont ouvertes, mais iOS n’indique pas l’application active. Un seul appareil peut l’interroger à la fois.
 
-1. Unplug this iPhone from your Mac, or close Xcode, Device Hub and Accessibility Inspector.
-2. Close other apps that control this iPhone.
-3. Restart your iPhone if it still happens.
-
-iOS answers one accessibility client at a time. A Mac with Xcode, Device Hub or Accessibility Inspector attached can hold that place.
+1. Débranchez cet iPhone du Mac ou fermez Xcode, Device Hub et Accessibility Inspector.
+2. Fermez les autres apps qui contrôlent cet iPhone.
+3. Si le problème persiste, redémarrez votre iPhone.
 
 ### MD-61
 
-**Come back to Kestrel**
+**Revenez dans Kestrel**
 
-A system panel stayed open, so setup stopped.
+Une fenêtre système est restée ouverte. La configuration s’est interrompue.
 
-1. Close the panel, keep Kestrel on screen and tap Try again.
+1. Fermez la fenêtre, gardez Kestrel visible et touchez « Réessayer ».
 
 ### MD-62
 
-**The network didn’t change in time**
+**Changement de réseau trop lent**
 
-Kestrel was waiting for you to change Airplane Mode or Cellular Data.
+Kestrel attendait un changement du mode Avion ou des données cellulaires.
 
-1. Turn cellular back on if you still need it.
-2. Tap Try again when you’re ready.
+1. Réactivez les données cellulaires si nécessaire.
+2. Touchez « Réessayer » lorsque vous êtes prêt.
 
 ### MD-63
 
-**The Home Screen didn’t open**
+**Écran d’accueil inaccessible**
 
-Kestrel couldn’t confirm a safe place to start.
+Kestrel n’a pas pu confirmer un point de départ sûr.
 
-1. Keep the phone unlocked and upright, then start again.
+1. Gardez le téléphone déverrouillé et à la verticale, puis recommencez.
 
 ### MD-64
 
-**Setup took too long**
+**Configuration trop longue**
 
-Kestrel stopped so the local VPN wouldn’t stay on.
+Kestrel s’est arrêté pour éviter de laisser le VPN local activé.
 
-1. Tap Try again.
-2. If it repeats, restart your iPhone.
+1. Touchez « Réessayer ».
+2. Si le problème se reproduit, redémarrez votre iPhone.
 
 ### MD-65
 
-**Turn cellular back on**
+**Réactivez les données cellulaires**
 
-Kestrel stopped while this iPhone was offline.
+Kestrel s’est arrêté alors que cet iPhone était hors ligne.
 
-1. Turn off Airplane Mode, or turn Cellular Data back on in Control Center.
-
-## During a session
+1. Désactivez le mode Avion ou réactivez les données cellulaires dans le centre de contrôle.
 
 ### MD-70
 
-**Session ended**
+**Session terminée**
 
-The message says what ended the call. Start again when you’re ready.
+Terminé.
 
-“Turn your iPhone upright” on an iPhone Duo is a bug up to build 20. It appeared even when the phone was upright. Update to build 21.
 
 ### MD-71
 
-**Microphone is off**
+**Micro désactivé**
 
-Kestrel can’t hear you without the microphone.
+Sans micro, Kestrel ne peut pas vous entendre.
 
-1. Tap Open Settings and turn on Microphone.
+1. Touchez « Ouvrir les réglages » et activez le micro.
 
 ### MD-72
 
-**Kestrel isn’t getting your screen**
+**Partage d’écran interrompu**
 
-The screen or microphone stopped reaching OpenAI.
+Kestrel ne reçoit plus l’écran ou le son du micro.
 
-1. Start again, turn on Microphone and choose Share Entire Screen.
-2. Check your internet connection. If you normally use a VPN, open the guide from Details to keep it connected.
-
-To use a VPN during a call, see [Keep your own VPN](#keep-your-own-vpn).
+1. Recommencez, activez le micro et choisissez « Partager tout l’écran ».
+2. Vérifiez Internet. Pour garder votre VPN habituel, ouvrez le guide depuis « Détails ».
 
 ### MD-73
 
-**Couldn’t reach Skydive**
+**Skydive est injoignable**
 
-Kestrel couldn’t start or keep a session with OpenAI. The app shows the reason.
+Indisponible.
 
-1. Check your internet connection and try again.
-2. If you normally use a VPN, Kestrel Local replaced it for this call. Open the guide from Details to share one VPN instead.
-
-The integration is unofficial, so OpenAI can change it at any time. A declined account is [MD-76](#md-76) from build 21.
+1. Vérifiez votre connexion Internet et réessayez.
+2. Kestrel Local a remplacé votre VPN pour cet appel. Consultez le guide depuis « Détails » pour utiliser un seul VPN.
 
 ### MD-74
 
-**ChatGPT needs attention**
+**Vérifiez ChatGPT**
 
-Your sign-in expired or wasn’t approved. The app shows the reason.
+Expiré.
 
-Connect ChatGPT again. Pairing and setup stay as they are.
 
 ### MD-75
 
-**Skydive stopped the call**
+**Appel interrompu par Skydive**
 
-Skydive reported a problem that ended the call, or refused to start it. The app shows what it can tell from the error. Pairing and setup aren’t affected.
+Skydive a rencontré un problème. Votre configuration est correcte.
 
-1. If the message mentions a limit, check your Skydive usage in ChatGPT and start again after it resets.
-2. Otherwise tap Try again. If it keeps happening, send the report from Details.
-
-Up to build 19, any error from Skydive ended the call and showed MD-73 with “Check your plan and usage”, even when the plan was fine. From build 20 a call carries on after an error that only turned down one step.
+1. Touchez « Réessayer ».
+2. Si le problème persiste, touchez « Détails » et envoyez le rapport.
 
 ### MD-76
 
-**This account can’t use Skydive**
+**Skydive indisponible pour ce compte**
 
-OpenAI turned down the ChatGPT account you connected (HTTP 401 or 403). This is about your ChatGPT plan, not Kestrel. Kestrel is free and has no plan.
+OpenAI a refusé ce compte ChatGPT. Kestrel est gratuit et ne propose aucun abonnement.
 
-1. Check your ChatGPT plan. OpenAI lists Pro and a Business Premium seat as including Skydive. Plus and a Business Standard seat only have a limited trial.
-2. In the EEA, the UK and Switzerland, only Business Premium includes it.
-3. If you have more than one account or workspace, sign out in Kestrel and connect the right one.
-
-Plans and regions change. [OpenAI’s Skydive page](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) has the current list. Up to build 20 this appeared as MD-73.
+1. Vérifiez que votre abonnement ChatGPT inclut Skydive et que votre période d’essai est toujours active.
+2. Les offres disponibles varient selon le pays. Consultez les conditions de votre abonnement.
+3. Pour changer de compte, déconnectez-vous dans Kestrel et reconnectez ChatGPT.

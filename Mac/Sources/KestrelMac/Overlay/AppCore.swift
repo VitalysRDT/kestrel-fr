@@ -362,27 +362,27 @@ public final class AppCore: NSObject, NSApplicationDelegate {
         }
 
         let menu = NSMenu()
-        let toggle = NSMenuItem(title: "Start call", action: #selector(menuToggleCall), keyEquivalent: "")
+        let toggle = NSMenuItem(title: "Démarrer un appel", action: #selector(menuToggleCall), keyEquivalent: "")
         toggle.target = self
         menu.addItem(toggle)
         self.toggleMenuItem = toggle
 
-        let typeItem = NSMenuItem(title: "Type a request…", action: #selector(menuTypeRequest), keyEquivalent: "")
+        let typeItem = NSMenuItem(title: "Saisir une demande…", action: #selector(menuTypeRequest), keyEquivalent: "")
         typeItem.target = self
         menu.addItem(typeItem)
 
         menu.addItem(.separator())
 
-        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(menuOpenSettings), keyEquivalent: ",")
+        let settingsItem = NSMenuItem(title: "Réglages…", action: #selector(menuOpenSettings), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(settingsItem)
 
-        let permsItem = NSMenuItem(title: "Permissions…", action: #selector(menuOpenFirstRun), keyEquivalent: "")
+        let permsItem = NSMenuItem(title: "Autorisations…", action: #selector(menuOpenFirstRun), keyEquivalent: "")
         permsItem.target = self
         menu.addItem(permsItem)
 
         if Updates.shared.possible {
-            let update = NSMenuItem(title: "Check for updates…", action: #selector(menuUpdate), keyEquivalent: "")
+            let update = NSMenuItem(title: "Rechercher des mises à jour…", action: #selector(menuUpdate), keyEquivalent: "")
             update.target = self
             menu.addItem(update)
             updateMenuItem = update
@@ -390,7 +390,7 @@ public final class AppCore: NSObject, NSApplicationDelegate {
 
         menu.addItem(.separator())
 
-        let quitItem = NSMenuItem(title: "Quit Kestrel", action: #selector(menuQuit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: "Quitter Kestrel", action: #selector(menuQuit), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
 
@@ -401,9 +401,9 @@ public final class AppCore: NSObject, NSApplicationDelegate {
 
     private func refreshMenuTitles() {
         let shortcut = hotKeyManager.current.displayString
-        if case .ready = Updates.shared.state { updateMenuItem?.title = "Restart to update" } else { updateMenuItem?.title = "Check for updates…" }
-        toggleMenuItem?.title = state.live ? "End call (\(shortcut))" : "Start call (\(shortcut))"
-        statusItem?.button?.toolTip = state.live ? "Kestrel — Live (\(shortcut))" : "Kestrel (\(shortcut))"
+        if case .ready = Updates.shared.state { updateMenuItem?.title = "Redémarrer pour mettre à jour" } else { updateMenuItem?.title = "Rechercher des mises à jour…" }
+        toggleMenuItem?.title = state.live ? "Terminer l’appel (\(shortcut))" : "Démarrer un appel (\(shortcut))"
+        statusItem?.button?.toolTip = state.live ? "Kestrel — En direct (\(shortcut))" : "Kestrel (\(shortcut))"
     }
 
     private func startObservingState() {

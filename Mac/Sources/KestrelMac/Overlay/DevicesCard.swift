@@ -21,11 +21,11 @@ struct DevicesCard: View {
     }
 
     /// What an agent on this Mac is told. The steps are in the guide, so they can change without a new Kestrel.
-    static let agentPrompt = "Install Kestrel on my iPhone or iPad from this Mac. Follow https://github.com/afreedy/kestrel-ios/blob/main/Docs/InstallWithAgent.md exactly. Do every step you can yourself, and stop and tell me when something needs my hands or my Apple account. Never ask me for my Apple password."
+    static let agentPrompt = "Installe Kestrel FR sur mon iPhone ou mon iPad depuis ce Mac. Suis le guide https://github.com/VitalysRDT/kestrel-fr/blob/main/Docs/Installation.md en utilisant uniquement la version française. Réalise les étapes possibles et indique-moi quand intervenir. Ne me demande jamais mon mot de passe Apple."
 
     var body: some View {
-        row("Use this Mac’s AI from them", on ? "Keep Kestrel open and this Mac awake." : "They plan with the AI you’re signed in to here.") {
-            Toggle("iPhone & iPad", isOn: Binding(get: { on }, set: { next in
+        row("Utiliser l’IA de ce Mac sur vos appareils", on ? "Gardez Kestrel ouvert et ce Mac en éveil." : "Les tâches utilisent l’IA connectée sur ce Mac.") {
+            Toggle("iPhone et iPad", isOn: Binding(get: { on }, set: { next in
                 run { try await brain.setPhones(next); link = nil }
             }))
             .labelsHidden().toggleStyle(.switch).tint(MacFlightPalette.good).accessibilityIdentifier("devices.enabled")
@@ -33,33 +33,33 @@ struct DevicesCard: View {
         .disabled(working)
         if on {
             line
-            row("1. Get Kestrel on it", "Paste this into Claude Code or Codex on this Mac. It installs the app and tells you what to tap.") {
-                copy("Copy prompt", Self.agentPrompt)
+            row("1. Installer Kestrel", "Collez ce texte dans Claude Code ou Codex sur ce Mac. L’assistant installe l’app et vous indique où appuyer.") {
+                copy("Copier la consigne", Self.agentPrompt)
             }
             line
-            row("2. Connect it", link == nil ? "Shows a code to scan with the iPhone or iPad. It works once." : "Point the camera at this, then open it in Kestrel. It works once, for a few minutes.") {
+            row("2. Associer l’appareil", link == nil ? "Affiche un code à usage unique à scanner avec votre appareil." : "Scannez ce code et ouvrez le lien dans Kestrel. Le code est à usage unique et expire après quelques minutes.") {
                 HStack(spacing: 8) {
-                    Button(link == nil ? "Show code" : "Hide code") {
+                    Button(link == nil ? "Afficher le code" : "Masquer le code") {
                         if link != nil { link = nil } else { run { link = try await brain.pairingLink() } }
                     }
                     .buttonStyle(MacQuietButtonStyle()).accessibilityIdentifier("devices.code")
-                    if let link { copy("Copy link", link) }
+                    if let link { copy("Copier le lien", link) }
                 }
             }
             .disabled(working)
             if let link, let picture = Self.code(link) {
                 Image(nsImage: picture).interpolation(.none).resizable().frame(width: 220, height: 220).padding(12)
                     .background(.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .frame(maxWidth: .infinity).padding(.top, 12).accessibilityLabel("Pairing code")
+                    .frame(maxWidth: .infinity).padding(.top, 12).accessibilityLabel("Code de jumelage")
             }
             line
-            row("3. Use it away from home", Self.words(away)) {
+            row("3. Utiliser Kestrel à distance", Self.words(away)) {
                 HStack(spacing: 8) {
                     if let page = away.url.flatMap(URL.init(string:)) {
-                        Button(away.state == "allow" ? "Allow" : "Sign in") { open(page) }
+                        Button(away.state == "allow" ? "Autoriser" : "Se connecter") { open(page) }
                             .buttonStyle(MacQuietButtonStyle()).accessibilityIdentifier("devices.away.open")
                     }
-                    Toggle("Use it away from home", isOn: Binding(get: { away.on }, set: { next in run { away = try await brain.away(next) } }))
+                    Toggle("Accès à distance", isOn: Binding(get: { away.on }, set: { next in run { away = try await brain.away(next) } }))
                         .labelsHidden().toggleStyle(.switch).tint(MacFlightPalette.good).disabled(away.fixed == true).accessibilityIdentifier("devices.away")
                 }
             }
@@ -73,9 +73,9 @@ struct DevicesCard: View {
             }
             ForEach(devices) { one in
                 line
-                row(one.name, "Can use the AI on this Mac.") {
-                    Button("Remove") { run { devices = try await brain.remove(one) } }
-                        .buttonStyle(MacQuietButtonStyle()).accessibilityLabel("Remove \(one.name)")
+                row(one.name, "Peut utiliser l’IA de ce Mac.") {
+                    Button("Retirer") { run { devices = try await brain.remove(one) } }
+                        .buttonStyle(MacQuietButtonStyle()).accessibilityLabel("Retirer \(one.name)")
                 }
             }
         }
@@ -105,9 +105,9 @@ struct DevicesCard: View {
         trouble = ""
         Task {
             do { try await work() } catch {
-                trouble = (error as? ProviderFault)?.code == "mac-network" ? "Connect this Mac to Wi-Fi or Ethernet, then show the code again."
+                trouble = (error as? ProviderFault)?.code == "mac-network" ? "Connectez ce Mac au Wi-Fi ou à Ethernet, puis affichez à nouveau le code."
                     : error is MacBrainFault ? brain.explain(error)
-                    : "Couldn’t do that. If an older Kestrel bridge is running on this Mac, quit it and try again."
+                    : "Opération impossible. Si une ancienne version du pont Kestrel fonctionne sur ce Mac, quittez-la et réessayez."
             }
             on = brain.phonesEnabled
             working = false
@@ -116,14 +116,14 @@ struct DevicesCard: View {
 
     static func words(_ away: MacBrain.Away) -> String {
         switch away.state {
-        case "starting": "Starting…"
-        case "signin": "Sign in to Tailscale, or make a free account. Then come back here."
-        case "allow": "One more page: allow Funnel, which gives this Mac its address."
-        case "approve": "Whoever runs your Tailscale network has to let this Mac in."
-        case "on": "On. Open Kestrel on the iPhone or iPad once on this Wi-Fi, then it works on any network."
-        case "failed": "Couldn’t reach Tailscale. Trying again…"
-        case "missing": "Part of Kestrel is missing. Download it again."
-        default: "Optional. Gives this Mac an internet address through a free Tailscale account. Only devices you connected get an answer."
+        case "starting": "Démarrage…"
+        case "signin": "Connectez-vous à Tailscale ou créez un compte gratuit, puis revenez ici."
+        case "allow": "Autorisez Funnel sur la page suivante pour attribuer une adresse à ce Mac."
+        case "approve": "L’administrateur du réseau Tailscale doit autoriser ce Mac."
+        case "on": "Accès activé. Ouvrez une fois Kestrel sur l’iPhone ou l’iPad depuis ce Wi-Fi. Vous pourrez ensuite changer de réseau."
+        case "failed": "Tailscale est injoignable. Nouvelle tentative…"
+        case "missing": "Un composant de Kestrel manque. Téléchargez à nouveau l’app."
+        default: "Facultatif. Un compte Tailscale gratuit permet d’attribuer une adresse Internet à ce Mac. Seuls les appareils associés obtiennent une réponse."
         }
     }
 
@@ -140,7 +140,7 @@ struct DevicesCard: View {
         Rectangle().fill(MacFlightPalette.ink.opacity(0.10)).frame(height: 1).padding(.vertical, 10)
     }
     private func copy(_ title: String, _ text: String) -> some View {
-        Button(copied == title ? "Copied" : title) {
+        Button(copied == title ? "Copié" : title) {
             NSPasteboard.general.clearContents()
             if NSPasteboard.general.setString(text, forType: .string) { copied = title }
         }

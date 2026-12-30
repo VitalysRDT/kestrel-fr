@@ -13,14 +13,14 @@ struct RouterPage: View {
     var body: some View {
         FlightPage(title: "OpenRouter", id: "router.done", close: close) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Pick your own models").font(FlightFont.serif(32)).tracking(-0.4).accessibilityAddTraits(.isHeader)
-                Text("No ChatGPT plan needed. Experimental.")
+                Text("Choisir vos modèles").font(FlightFont.serif(32)).tracking(-0.4).accessibilityAddTraits(.isHeader)
+                Text("Expérimental. Aucun abonnement ChatGPT requis.")
                     .foregroundStyle(FlightPalette.detail).lineSpacing(3)
             }
             .fixedSize(horizontal: false, vertical: true)
             FlightSection {
-                FlightRow(title: "Pay as you go", note: "About 7¢ a request, 22¢ an hour. $1 to start")
-                FlightRow(title: "What is shared", note: "ElevenLabs hears you. Your model sees the screen")
+                FlightRow(title: "Paiement à l’usage", note: "Environ 7 ¢ par demande, 22 ¢ par heure. 1 $ pour commencer.")
+                FlightRow(title: "Données partagées", note: "ElevenLabs reçoit votre voix. Votre modèle voit votre écran.")
             }
         } bottom: {
             VStack(spacing: 6) {
@@ -28,8 +28,8 @@ struct RouterPage: View {
                     Text(trouble).font(.subheadline.weight(.medium)).multilineTextAlignment(.center).padding(.bottom, 4)
                         .accessibilityIdentifier("router.trouble")
                 }
-                Button("Connect OpenRouter", action: connect).buttonStyle(FlightButton()).accessibilityIdentifier("router.connect")
-                Button(checking ? "Checking…" : "Paste a key instead", action: add).buttonStyle(FlightTextButton()).disabled(checking)
+                Button("Connecter OpenRouter", action: connect).buttonStyle(FlightButton()).accessibilityIdentifier("router.connect")
+                Button(checking ? "Vérification…" : "Coller une clé", action: add).buttonStyle(FlightTextButton()).disabled(checking)
                     .accessibilityIdentifier("router.paste")
             }
             .frame(maxWidth: 370).frame(maxWidth: .infinity).padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 6)
@@ -37,7 +37,7 @@ struct RouterPage: View {
     }
     private func add() {
         guard let key = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines), key.hasPrefix("sk-or-") else {
-            trouble = "Copy a key from openrouter.ai first. It starts with sk-or-."
+            trouble = "Copier une clé"
             return
         }
         checking = true

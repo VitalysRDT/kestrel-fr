@@ -4,7 +4,7 @@ Alpha 0.1.0 • Kotlin et Jetpack Compose • Android 12 minimum • paquet fr.a
 
 ## Installation
 
-Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRDT/kestrel-fr/releases/tag/v0.1.0-android). Compare sa somme SHA-256 avec le fichier SHA256SUMS.txt. L’application ne nécessite ni root ni ordinateur pour les commandes locales. Tu peux utiliser le clavier dès le lancement et ajouter la tuile Kestrel FR dans les réglages rapides d’Android.
+Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRDT/kestrel-fr/releases/latest). Compare sa somme SHA-256 avec le fichier SHA256SUMS.txt. L’application ne nécessite ni root ni ordinateur pour les commandes locales. Tu peux utiliser le clavier dès le lancement et ajouter la tuile Kestrel FR dans les réglages rapides d’Android.
 
 | Fonction | Utilisation |
 |---|---|
@@ -20,7 +20,7 @@ Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRD
 ## IA via le Mac
 
 1. Sur le Mac, ouvre Kestrel et connecte un fournisseur, par exemple Codex, Claude Code ou Antigravity.
-2. Active **Settings → iPhone & iPad**. Choisis **Show code → Copy link**. Le lien est un secret à usage unique, valable quelques minutes.
+2. Active **Réglages → iPhone et iPad**. Choisis **Afficher le code → Copier le lien**. Le lien est un secret à usage unique, valable quelques minutes.
 3. Relie les deux appareils au même réseau de confiance. Dans les réglages Android, colle le lien et touche **Associer le Mac**. Le pont local doit être joignable à son adresse privée. Choisis un modèle dans la liste.
 4. Essaie « Question : comment se forment les marées ? ». Pour une image, utilise le sélecteur puis vérifie le texte avant envoi. Choisis un modèle compatible avec les images. « Fais ouvrir Firefox » peut demander au modèle de reformuler une action autorisée. Les réponses aux questions et les analyses d’image sont toujours du texte, jamais des commandes.
 

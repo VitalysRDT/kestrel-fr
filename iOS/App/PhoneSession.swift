@@ -68,7 +68,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
             for await _ in opening.stream { break }
         }
         try Task.checkCancellation()
-        guard channel.readyState == .open else {throw GlideError("Skydive couldn’t connect. Check your connection and try again.")}
+        guard channel.readyState == .open else {throw GlideError("Connexion à Skydive impossible. Vérifiez votre connexion et réessayez.")}
     }
 
     func dataChannel(_ channel: RTCDataChannel, didReceiveMessageWith buffer: RTCDataBuffer) {
@@ -191,7 +191,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
         self.factory = factory
         let constraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
         guard let pc = factory.peerConnection(with: config, constraints: constraints, delegate: nil)
-        else { throw GlideError("WebRTC couldn’t start.") }
+        else { throw GlideError("Impossible de démarrer WebRTC.") }
         peer = pc
         let microphone = factory.audioTrack(withTrackId: "mic")
         let source = factory.videoSource(forScreenCast: true)
@@ -204,13 +204,13 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
         video = screen
         guard pc.add(microphone, streamIds: ["glide"]) != nil,
               let tx = pc.addTransceiver(with: screen, init: send)
-        else { throw GlideError("Unable to add the screen or microphone track.") }
+        else { throw GlideError("Impossible d’ajouter la piste audio ou vidéo.") }
         let dc = RTCDataChannelConfiguration()
         dc.isNegotiated = true
         dc.channelId = 0
         dc.isOrdered = true
         guard let data = pc.dataChannel(forLabel: "", configuration: dc)
-        else { throw GlideError("Unable to create the Skydive command channel.") }
+        else { throw GlideError("Impossible de créer le canal de commande Skydive.") }
         let listener = LiveEvents()
         events = listener
         channel = data
@@ -274,7 +274,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
         try Task.checkCancellation()
         let pc=local.peer
         let w=Int(capture.size.width)/2*2, h=Int(capture.size.height)/2*2
-        guard w>0, h>w || (h>0 && (capture.pose?.adapts == true || DeviceForm.pad)) else {throw GlideError("Keep your iPhone upright.")}
+        guard w>0, h>w || (h>0 && (capture.pose?.adapts == true || DeviceForm.pad)) else {throw GlideError("Gardez votre iPhone à la verticale.")}
         cursor=PilotCursor(width:w,height:h)
         onStartup?("service-request")
         let sdp=try await account.answer(local.sdp,width:w,height:h,folds:capture.pose?.folds == true,rotates:capture.pose?.rotates == true || DeviceForm.pad,earlier:earlier)
@@ -349,7 +349,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
             guard active else {return}
             try await handle(item)
         }
-        if active {throw parting() ?? FlightFault.service("Skydive disconnected. Start a new session.")}
+        if active {throw parting() ?? FlightFault.service("Skydive s’est déconnecté. Relancez la session.")}
     }
 
     /// A tap often changes nothing the capture notices. Send one current frame
@@ -435,7 +435,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
             let part=Array(outbox.prefix(16))
             let data=try PilotReceipt.packet(part)
             guard channel?.sendData(RTCDataBuffer(data:data,isBinary:false)) == true else {
-                throw parting() ?? FlightFault.service("Connection lost. Check the last action before retrying.")
+                throw parting() ?? FlightFault.service("Connexion perdue. Vérifiez la dernière action avant de réessayer.")
             }
             outbox.removeFirst(part.count)
             postedAt=now
@@ -470,7 +470,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
         default:return
         }
         let actions=(message["updates"] as? [[String:Any]] ?? []).filter { $0["op"] as? String == "ready" }
-        guard actions.count<=128 else {throw GlideError("Too many actions. Please start again.")}
+        guard actions.count<=128 else {throw GlideError("Trop d’actions. Recommencez.")}
         func report(_ receipt:[String:Any]) throws {
             if outbox.isEmpty {heldSince=now}
             outbox.append(receipt)
@@ -480,7 +480,7 @@ private final class LiveEvents: NSObject, RTCDataChannelDelegate {
         let entryView=scene.view
         for (index,update) in actions.enumerated() {
             try Task.checkCancellation()
-            guard let id=update["command_id"] as? String, !id.isEmpty, id.utf8.count<1024 else {throw GlideError("Please start a new session.")}
+            guard let id=update["command_id"] as? String, !id.isEmpty, id.utf8.count<1024 else {throw GlideError("Démarrez une nouvelle session.")}
             if let earlier=receipts[id] {try report(earlier);continue}
             let body=update["command"] as? [String:Any] ?? [:]
             var ok=false

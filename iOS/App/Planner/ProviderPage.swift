@@ -11,27 +11,27 @@ struct ProviderSections: View {
 
     var body: some View {
         if ProviderDesk.ready(book.chosen) {
-            FlightSection(title: "Model", footer: "Less thinking means quicker steps.") {
+            FlightSection(title: "Modèle", footer: "Moins de réflexion accélère les actions.") {
                 ModelRows(kind: book.chosen, setup: $book[book.chosen]).padding(.vertical, 6)
             }
             .id("\(book.chosen) \(accounts.chosen)")
         }
         if book.chosen == .mac, ProviderDesk.ready(.mac) { MacAccountRows(accounts: $accounts, model: book[.mac].model) }
-        FlightSection(title: "Who plans", footer: "\(book.chosen.maker) gets a picture of your screen and your words as text. Your voice stays on this \(DeviceForm.name).") {
+        FlightSection(title: "IA de planification", footer: "\(book.chosen.maker) reçoit une image de votre écran et vos paroles transcrites. Votre voix reste sur cet \(DeviceForm.name).") {
             ForEach(ProviderKind.allCases, id: \.self) { kind in
                 NavigationLink { ProviderDetail(kind: kind, book: $book, signIn: signIn, changed: changed) } label: {
                     FlightRow(title: LocalizedStringKey(kind.name), note: LocalizedStringKey(kind.note)) {
-                        Text(book.chosen == kind ? "In use" : ProviderDesk.ready(kind) ? "Connected" : "").font(.subheadline.weight(.medium)).foregroundStyle(FlightPalette.good)
+                        Text(book.chosen == kind ? "En cours d’utilisation" : ProviderDesk.ready(kind) ? "Connecté" : "").font(.subheadline.weight(.medium)).foregroundStyle(FlightPalette.good)
                         RowArrow()
                     }
                 }
                 .buttonStyle(RowButton()).accessibilityIdentifier("provider." + kind.rawValue)
             }
         }
-        FlightSection(footer: "Takes over when the first is out of allowance or can’t be reached. It then gets your screen too.") {
-            LabeledContent("Backup") {
-                Picker("Backup", selection: $book.backup) {
-                    Text("None").tag(ProviderKind?.none)
+        FlightSection(footer: "Prend le relais si le premier service est inaccessible ou si son quota est épuisé. Il reçoit alors aussi votre écran.") {
+            LabeledContent("IA de secours") {
+                Picker("IA de secours", selection: $book.backup) {
+                    Text("Aucun").tag(ProviderKind?.none)
                     ForEach(ProviderKind.allCases.filter { $0 != book.chosen && ProviderDesk.ready($0) }, id: \.self) { Text($0.name).tag(ProviderKind?.some($0)) }
                 }
                 .labelsHidden().accessibilityIdentifier("provider.backup")
@@ -48,22 +48,22 @@ private struct MacAccountRows: View {
     /// Such as "codex:gpt-6.3-astra".
     let model: String
     var body: some View {
-        FlightSection(title: "Accounts on your computer", footer: "These are signed in on your computer. To add one, open Kestrel Settings there.") {
-            if accounts.known.isEmpty { Text("Looking on your computer…").font(.subheadline).foregroundStyle(FlightPalette.detail).padding(.vertical, 14) }
+        FlightSection(title: "Comptes sur votre ordinateur", footer: "Ces comptes sont connectés sur votre ordinateur. Pour en ajouter un, ouvrez les réglages de Kestrel sur votre ordinateur.") {
+            if accounts.known.isEmpty { Text("Recherche sur votre ordinateur…").font(.subheadline).foregroundStyle(FlightPalette.detail).padding(.vertical, 14) }
             ForEach(accounts.makers, id: \.self) { maker in row(maker) }
         }
         .task { accounts = await ProviderDesk.accounts() }
     }
     private func row(_ maker: String) -> some View {
         let all = accounts.of(maker), use = accounts.use(maker)
-        return FlightRow(title: LocalizedStringKey(all[0].service), note: "\(use.map { [$0.one.note, model.hasPrefix(maker + ":") ? "In use" : ""].filter { !$0.isEmpty }.joined(separator: " · ") } ?? "Signed out on your computer. Pick another.")") {
+        return FlightRow(title: LocalizedStringKey(all[0].service), note: "\(use.map { [$0.one.note, model.hasPrefix(maker + ":") ? "En cours d’utilisation" : ""].filter { !$0.isEmpty }.joined(separator: " · ") } ?? "Compte déconnecté sur votre ordinateur. Choisissez-en un autre.")") {
             if all.count < 2, let use { Text(use.one.name).font(.subheadline).foregroundStyle(FlightPalette.detail) } else { Menu {
                 Picker(all[0].service, selection: Binding(get: { use?.one.account ?? "" }, set: { accounts.chosen[maker] = $0; MacAccounts.saved = accounts })) {
                     ForEach(all) { one in Text([one.name, one.note].filter { !$0.isEmpty }.joined(separator: " · ")).tag(one.account) }
                 }
             } label: {
                 HStack(spacing: 5) {
-                    Text(use?.one.name ?? "Pick").lineLimit(1)
+                    Text(use?.one.name ?? "Choisir").lineLimit(1)
                     Image(systemName: "chevron.up.chevron.down").font(.caption2).accessibilityHidden(true)
                 }
                 .foregroundStyle(FlightPalette.ink)
@@ -84,20 +84,20 @@ private struct ModelRows: View {
     private var efforts: [String] { chosen?.efforts ?? ["low", "medium", "high"] }
 
     var body: some View {
-        LabeledContent("Model") {
+        LabeledContent("Modèle") {
             Menu {
-                if setup.model.isEmpty { Text("Quickest") }
+                if setup.model.isEmpty { Text("Les plus rapides") }
                 if makers.count > 1 {
                     // One list of everything would bury the last service.
-                    ForEach(makers, id: \.self) { maker in Menu(maker.isEmpty ? "Others" : maker) { picker(list.filter { $0.maker == maker }) } }
+                    ForEach(makers, id: \.self) { maker in Menu(maker.isEmpty ? "Autres" : maker) { picker(list.filter { $0.maker == maker }) } }
                 } else { picker(list) }
-            } label: { value(chosen.map { $0.maker.isEmpty ? $0.name : "\($0.name) · \($0.maker)" } ?? (setup.model.isEmpty ? "Quickest" : setup.model)) }
+            } label: { value(chosen.map { $0.maker.isEmpty ? $0.name : "\($0.name) · \($0.maker)" } ?? (setup.model.isEmpty ? "Les plus rapides" : setup.model)) }
                 .disabled(list.isEmpty).accessibilityIdentifier("model.pick")
         }
         .frame(minHeight: 44)
-        LabeledContent("Thinking") {
+        LabeledContent("Réflexion") {
             Menu {
-                Picker("Thinking", selection: $setup.effort) {
+                Picker("Réflexion", selection: $setup.effort) {
                     Text(ModelChoice.level(nil)).tag(String?.none)
                     ForEach(efforts, id: \.self) { Text(ModelChoice.level($0)).tag(String?.some($0)) }
                 }
@@ -118,7 +118,7 @@ private struct ModelRows: View {
         if asking, list.isEmpty { ProgressView().frame(maxWidth: .infinity) }
     }
     private func picker(_ models: [ModelChoice]) -> some View {
-        Picker("Model", selection: $setup.model) { ForEach(models) { Text($0.name).tag($0.id) } }.pickerStyle(.inline).labelsHidden()
+        Picker("Modèle", selection: $setup.model) { ForEach(models) { Text($0.name).tag($0.id) } }.pickerStyle(.inline).labelsHidden()
     }
     private func value(_ words: String) -> some View {
         HStack(spacing: 5) {
@@ -129,7 +129,7 @@ private struct ModelRows: View {
     }
 }
 
-private let cellularGuide = URL(string: "https://github.com/afreedy/kestrel-ios/blob/main/Docs/CellularShortcut.md")!
+private let cellularGuide = URL(string: "https://github.com/VitalysRDT/kestrel-fr/blob/main/Docs/CellularShortcut.md")!
 
 private struct ProviderDetail: View {
     let kind: ProviderKind
@@ -146,49 +146,49 @@ private struct ProviderDetail: View {
         Form {
             Section {
                 if ready {
-                    Button(book.chosen == kind ? "In use" : "Use this") { book.chosen = kind; if book.backup == kind { book.backup = nil } }
+                    Button(book.chosen == kind ? "En cours d’utilisation" : "Utiliser ce modèle") { book.chosen = kind; if book.backup == kind { book.backup = nil } }
                         .disabled(book.chosen == kind).accessibilityIdentifier("provider.use")
-                    Button(working ? "Working…" : "Test") { run { await ProviderDesk.test(kind) } }.disabled(working).accessibilityIdentifier("provider.test")
+                    Button(working ? "En cours…" : "Tester") { run { await ProviderDesk.test(kind) } }.disabled(working).accessibilityIdentifier("provider.test")
                 }
                 if let note { Text(note).accessibilityIdentifier("provider.note") }
             }
             if kind == .mac, ready {
                 let far = MacPair.saved?.away != nil
                 Section {
-                    LabeledContent("Away from home", value: far ? "Ready" : "Off").accessibilityIdentifier("provider.away")
-                    if far { Link("Set up calls on cellular", destination: cellularGuide).accessibilityIdentifier("provider.cellular") }
+                    LabeledContent("Accès à distance", value: far ? "Prêt" : "Désactivé").accessibilityIdentifier("provider.away")
+                    if far { Link("Configurer les appels sur réseau mobile", destination: cellularGuide).accessibilityIdentifier("provider.cellular") }
                 } footer: {
-                    Text(far ? "Kestrel reaches your computer from any network while it’s awake and online."
-                         : "In Kestrel Settings on your computer, turn on Use it away from home. Then tap Test here, on the same Wi-Fi.")
+                    Text(far ? "Kestrel peut joindre votre ordinateur depuis n’importe quel réseau tant qu’il est allumé et connecté."
+                         : "Sur votre ordinateur, activez « Accès à distance » dans les réglages de Kestrel. Sur le même Wi-Fi, touchez « Tester » ici.")
                 }
             }
             if kind == .chatGPT {
-                if !ready { Button("Continue with ChatGPT") { book.chosen = .chatGPT; ProviderBook.saved = book; signIn() }.accessibilityIdentifier("provider.signin") }
+                if !ready { Button("Continuer avec ChatGPT") { book.chosen = .chatGPT; ProviderBook.saved = book; signIn() }.accessibilityIdentifier("provider.signin") }
             } else {
                 Section {
                     if kind.needsAddress {
                         TextField("http://my-mac.local:11434/v1", text: $book[kind].base).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                             .accessibilityIdentifier("provider.address")
                     }
-                    SecureField(kind == .mac ? "Link from your computer" : kind.needsAddress ? "Key, if it needs one" : "API key", text: $secret).accessibilityIdentifier("provider.key")
-                    Button("Paste") { secret = UIPasteboard.general.string ?? "" }
-                    Button("Save") { run { let trouble = await ProviderDesk.save(secret, for: kind); if trouble == nil { secret = "" }; return trouble ?? "Saved." } }
+                    SecureField(kind == .mac ? "Lien de votre ordinateur" : kind.needsAddress ? "Clé, si nécessaire" : "Clé API", text: $secret).accessibilityIdentifier("provider.key")
+                    Button("Coller") { secret = UIPasteboard.general.string ?? "" }
+                    Button("Enregistrer") { run { let trouble = await ProviderDesk.save(secret, for: kind); if trouble == nil { secret = "" }; return trouble ?? "Enregistré." } }
                         .disabled(secret.isEmpty || working).accessibilityIdentifier("provider.save")
                 } footer: {
-                    if kind == .mac { Text("On your computer, open Kestrel Settings, choose Show code under iPhone & iPad, and scan it with this \(DeviceForm.name)’s camera. Or copy the link there and paste it here.") }
+                    if kind == .mac { Text("Dans les réglages de Kestrel sur votre ordinateur, choisissez « Afficher le code » sous « iPhone et iPad ». Scannez-le avec cet \(DeviceForm.name), ou copiez le lien et collez-le ici.") }
                 }
             }
-            Section("Model") {
-                TextField(kind == .chatGPT ? "Quickest one on your plan" : "Model", text: $book[kind].model).textInputAutocapitalization(.never).autocorrectionDisabled()
+            Section("Modèle") {
+                TextField(kind == .chatGPT ? "Le plus rapide de votre abonnement" : "Modèle", text: $book[kind].model).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .accessibilityIdentifier("provider.model")
                 if ready { ModelRows(kind: kind, setup: $book[kind]) }
             }
             if ready, kind != .compatible {
-                Button("Disconnect", role: .destructive) { leaving = true }.accessibilityIdentifier("provider.remove")
-                    .confirmationDialog("Disconnect \(kind.name)?", isPresented: $leaving, titleVisibility: .visible) {
-                        Button("Disconnect", role: .destructive) { note = ProviderDesk.remove(kind); refresh() }.accessibilityIdentifier("provider.remove.sure")
+                Button("Déconnecter", role: .destructive) { leaving = true }.accessibilityIdentifier("provider.remove")
+                    .confirmationDialog("Déconnecter \(kind.name) ?", isPresented: $leaving, titleVisibility: .visible) {
+                        Button("Déconnecter", role: .destructive) { note = ProviderDesk.remove(kind); refresh() }.accessibilityIdentifier("provider.remove.sure")
                     } message: {
-                        Text(kind == .mac ? "You’ll need a new link from your computer to connect again." : "You’ll need to connect it again to use it.")
+                        Text(kind == .mac ? "Un nouveau lien de votre ordinateur sera nécessaire pour vous reconnecter." : "Vous devrez rétablir la connexion pour utiliser ce service.")
                     }
             }
         }
@@ -222,15 +222,15 @@ struct MacMemoryPage: View {
                             facts.remove(atOffsets: places)
                             Task { for id in gone { await ProviderDesk.forget(id) } }
                         }
-                    if facts.isEmpty { Text("Nothing yet. Tell Kestrel something about yourself in a call.").foregroundStyle(.secondary) }
-                } header: { Text("What Kestrel remembers") }
-                    footer: { Text("Swipe left to forget something on all your devices.") }
+                    if facts.isEmpty { Text("Rien pour le moment. Pendant un appel, dites à Kestrel ce qu’il doit retenir.").foregroundStyle(.secondary) }
+                } header: { Text("Ce que Kestrel mémorise") }
+                    footer: { Text("Balayez vers la gauche pour effacer un souvenir sur tous vos appareils.") }
                 .accessibilityIdentifier("memory.facts")
             }
             Section {
                 Text(paired
-                     ? "Connected to your computer."
-                     : "In Kestrel Settings on your computer, turn on Shared memory. Then show a code, copy its link and paste it here.")
+                     ? "Connexion à l’ordinateur établie."
+                     : "Sur votre ordinateur, activez « Mémoire partagée » dans les réglages de Kestrel. Affichez un code, copiez le lien et collez-le ici.")
                 PasteButton(payloadType: String.self) { links in
                     guard let link = links.first else { return }
                     pairing = true
@@ -238,22 +238,22 @@ struct MacMemoryPage: View {
                     Task {
                         let error = await ProviderDesk.save(link, for: .mac, sharedMemory: true)
                         paired = ProviderDesk.ready(.mac)
-                        note = error ?? "Connected. Try asking Kestrel what it remembers."
+                        note = error ?? "Connexion établie. Demandez à Kestrel ce qu’il a retenu."
                         pairing = false
                         if error == nil { changed(); await load() }
                     }
                 }
                 .disabled(pairing)
-                .accessibilityLabel(paired ? "Replace pairing link" : "Paste link")
+                .accessibilityLabel(paired ? "Remplacer le lien de jumelage" : "Coller le lien")
                 .accessibilityIdentifier("memory.paste")
-                if pairing { ProgressView("Connecting…") }
+                if pairing { ProgressView("Connexion…") }
                 if !note.isEmpty { Text(note) }
             } footer: {
-                Text("This \(DeviceForm.name) keeps a copy, and catches up when it reaches your computer.")
+                Text("Cet \(DeviceForm.name) conserve une copie et la synchronise dès que votre ordinateur est joignable.")
             }
         }
         .scrollContentBackground(.hidden).background { FlightPalette.paper.ignoresSafeArea() }
-        .navigationTitle("Shared memory").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("Mémoire partagée").navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .refreshable { await load() }
     }
@@ -277,24 +277,24 @@ struct ComputerLinkPage: View {
     @State private var trouble: String?
 
     var body: some View {
-        FlightPage(title: connected ? "Connected" : link.isEmpty ? "Your computer" : "Connect to this computer?", id: "link.close", close: close) {
+        FlightPage(title: connected ? "Connecté" : link.isEmpty ? "Votre ordinateur" : "Se connecter à cet ordinateur ?", id: "link.close", close: close) {
             if link.isEmpty {
-                FlightSection(footer: "Your computer stays on and online while you use Kestrel. It plans with the AI you’re signed in to there.") {
-                    FlightRow(title: "1. Open Kestrel on your Mac or PC", note: "Sign in to your AI there. You don’t need to sign in on this \(DeviceForm.name).")
-                    FlightRow(title: "2. Choose Show code", note: "It’s in Kestrel Settings, under iPhone & iPad.")
-                    FlightRow(title: "3. Scan it with this \(DeviceForm.name)’s Camera app", note: "Tap the link it finds. Stay on the same Wi-Fi.")
+                FlightSection(footer: "Laissez l’ordinateur allumé et connecté à Internet pendant l’utilisation. Kestrel utilise l’IA connectée sur cet ordinateur.") {
+                    FlightRow(title: "1. Ouvrez Kestrel sur votre Mac ou PC", note: "Connectez votre IA sur l’ordinateur. Inutile de vous connecter sur cet \(DeviceForm.name).")
+                    FlightRow(title: "2. Choisissez « Afficher le code »", note: "Dans les réglages de Kestrel, sous « iPhone et iPad ».")
+                    FlightRow(title: "3. Scannez-le avec l’appareil photo de cet \(DeviceForm.name)", note: "Touchez le lien proposé. Restez sur le même réseau Wi-Fi.")
                 }
                 PasteButton(payloadType: String.self) { links in link = links.first?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
-                    .accessibilityLabel("Paste link").accessibilityIdentifier("link.paste")
+                    .accessibilityLabel("Coller le lien").accessibilityIdentifier("link.paste")
             } else if let address = ProviderDesk.address(of: link) {
-                FlightSection(footer: connected ? nil : "Only connect if you just opened this from Kestrel on your own computer. During a call it gets pictures of your screen and your words.") {
-                    LabeledContent("Address", value: address).padding(.vertical, 14)
+                FlightSection(footer: connected ? nil : "Acceptez uniquement si vous venez d’ouvrir ce lien depuis Kestrel sur votre ordinateur. Pendant l’appel, il recevra des images de votre écran et vos paroles transcrites.") {
+                    LabeledContent("Adresse", value: address).padding(.vertical, 14)
                 }
                 if let trouble { Text(trouble).foregroundStyle(FlightPalette.ink).accessibilityIdentifier("link.trouble") }
                 if connected {
-                    Text("Kestrel now plans with the AI on that computer. Change it any time under Your AI.\n\nTo have it remember what you tell it across your devices, turn on Shared memory in Kestrel Settings on the computer. To use it on other networks too, turn on Use it away from home there. Both are off until you do.").foregroundStyle(FlightPalette.ink).accessibilityIdentifier("link.connected")
+                    Text("Kestrel utilise maintenant l’IA de cet ordinateur. Vous pouvez en changer dans « Votre IA ».\n\nPour synchroniser les souvenirs, activez « Mémoire partagée » dans les réglages de Kestrel sur l’ordinateur. Pour utiliser un autre réseau, activez « Accès à distance ». Ces deux options sont désactivées par défaut.").foregroundStyle(FlightPalette.ink).accessibilityIdentifier("link.connected")
                 } else {
-                    Button(working ? "Connecting…" : "Connect") {
+                    Button(working ? "Connexion…" : "Se connecter") {
                         working = true
                         trouble = nil
                         Task {
@@ -312,7 +312,7 @@ struct ComputerLinkPage: View {
                     .buttonStyle(FlightButton()).disabled(working).accessibilityIdentifier("link.connect")
                 }
             } else {
-                Text("That link is incomplete. Show the code on your computer again.").foregroundStyle(FlightPalette.ink).accessibilityIdentifier("link.trouble")
+                Text("Lien incomplet. Affichez à nouveau le code sur votre ordinateur.").foregroundStyle(FlightPalette.ink).accessibilityIdentifier("link.trouble")
             }
         }
     }
@@ -324,6 +324,6 @@ struct ProviderPage: View {
     let changed: () -> Void
     let close: () -> Void
     var body: some View {
-        FlightPage(title: "Your AI", id: "providers.done", close: close) { ProviderSections(signIn: signIn, changed: changed) }
+        FlightPage(title: "Votre IA", id: "providers.done", close: close) { ProviderSections(signIn: signIn, changed: changed) }
     }
 }

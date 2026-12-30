@@ -57,17 +57,17 @@ struct SettingsView: View {
         // More than fits on a small screen once a code is shown.
         ScrollView {
         VStack(alignment: .leading, spacing: 18) {
-                Text("Settings")
+                Text("Réglages")
                     .font(MacFlightFont.serif(28))
                     .foregroundStyle(MacFlightPalette.ink)
 
-                settingsCard(title: "Shortcut") {
+                settingsCard(title: "Raccourci") {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Start or end a call")
+                            Text("Démarrer ou terminer un appel")
                                 .font(.system(size: 13.5, weight: .semibold))
                                 .foregroundStyle(MacFlightPalette.ink)
-                            Text("Press once to start, again to end.")
+                            Text("Appuyez une fois pour commencer, puis à nouveau pour terminer.")
                                 .font(.system(size: 12))
                                 .foregroundStyle(MacFlightPalette.detail)
                         }
@@ -90,7 +90,7 @@ struct SettingsView: View {
                             }
                         )
                         if shortcut != .default {
-                            Button("Reset") {
+                            Button("Réinitialiser") {
                                 if case .applied(let saved) = hotKeyManager.update(to: .default) {
                                     shortcut = saved
                                     shortcutNotice = ""
@@ -108,7 +108,7 @@ struct SettingsView: View {
                     }
                 }
 
-                settingsCard(title: "AI accounts") {
+                settingsCard(title: "Comptes IA") {
                     SignInRows(desk: desk, manages: true) { list in
                         let before = accounts
                         accounts = AccountDesk.signed(accounts, list)
@@ -119,19 +119,19 @@ struct SettingsView: View {
                     }
                 }
 
-                settingsCard(title: "AI model") {
+                settingsCard(title: "Modèle d’IA") {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Model")
+                            Text("Modèle")
                                 .font(.system(size: 13.5, weight: .semibold))
                                 .foregroundStyle(MacFlightPalette.ink)
-                            Text(models.isEmpty ? (loadingModels ? "Loading models…" : "Sign in to a service above first.") : "Used for planning steps on this Mac.")
+                            Text(models.isEmpty ? (loadingModels ? "Chargement des modèles…" : "Connectez d’abord un service ci-dessus.") : "Planifie les actions sur ce Mac.")
                                 .font(.system(size: 12))
                                 .foregroundStyle(MacFlightPalette.detail)
                         }
                         Spacer()
                         if !models.isEmpty {
-                            Picker("Model", selection: $selectedModel) {
+                            Picker("Modèle", selection: $selectedModel) {
                                 ForEach(models) { choice in
                                     let showsMaker = !choice.maker.isEmpty && !choice.name.localizedCaseInsensitiveContains(choice.maker)
                                     Text(showsMaker ? "\(choice.name) · \(choice.maker)" : choice.name)
@@ -141,7 +141,7 @@ struct SettingsView: View {
                             .labelsHidden()
                             .frame(maxWidth: 230, alignment: .trailing)
                         } else {
-                            Button(loadingModels ? "Loading…" : "Refresh") {
+                            Button(loadingModels ? "Chargement…" : "Actualiser") {
                                 Task { await reloadModels() }
                             }
                             .buttonStyle(MacQuietButtonStyle())
@@ -158,15 +158,15 @@ struct SettingsView: View {
                             .padding(.vertical, 10)
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Thinking effort")
+                                Text("Effort de réflexion")
                                     .font(.system(size: 13.5, weight: .semibold))
                                     .foregroundStyle(MacFlightPalette.ink)
-                                Text("Lower is faster for quick actions.")
+                                Text("Un effort réduit accélère les tâches simples.")
                                     .font(.system(size: 12))
                                     .foregroundStyle(MacFlightPalette.detail)
                             }
                             Spacer()
-                            Picker("Thinking effort", selection: $selectedEffort) {
+                            Picker("Effort de réflexion", selection: $selectedEffort) {
                                 Text(ModelChoice.level(nil)).tag("")
                                 ForEach(choice.efforts, id: \.self) { level in
                                     Text(ModelChoice.level(level)).tag(level)
@@ -179,20 +179,20 @@ struct SettingsView: View {
                 }
 
                 if let memoryHost {
-                    settingsCard(title: "iPhone & iPad") { DevicesCard(brain: memoryHost) }
-                    settingsCard(title: "Shared memory") {
+                    settingsCard(title: "iPhone et iPad") { DevicesCard(brain: memoryHost) }
+                    settingsCard(title: "Mémoire partagée") {
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Remember across your devices")
+                                Text("Mémoire partagée")
                                     .font(.system(size: 13.5, weight: .semibold))
                                     .foregroundStyle(MacFlightPalette.ink)
-                                Text("Facts you tell Kestrel go to the AI you chose with each request. Your iPhone and iPad also share what they learn here.")
+                                Text("Les informations confiées à Kestrel sont transmises à votre IA avec chaque demande. Vos iPhone et iPad partagent aussi leurs apprentissages avec ce Mac.")
                                     .font(.system(size: 12))
                                     .foregroundStyle(MacFlightPalette.detail)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer()
-                            Toggle("Shared memory", isOn: Binding(get: { memoryEnabled }, set: { enable in
+                            Toggle("Mémoire partagée", isOn: Binding(get: { memoryEnabled }, set: { enable in
                                 changeMemory(memoryHost) { try await memoryHost.setSharedMemory(enable) }
                             }))
                             .labelsHidden()
@@ -254,7 +254,7 @@ struct SettingsView: View {
                                 .labelsHidden()
                                 .frame(maxWidth: 230, alignment: .trailing)
                             case .failed:
-                                Button("Try again") { voices.get() }
+                                Button("Réessayer") { voices.get() }
                                     .buttonStyle(MacQuietButtonStyle())
                             case .none, .loading:
                                 EmptyView()
@@ -277,15 +277,15 @@ struct SettingsView: View {
 
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Open at login")
+                            Text("Ouvrir à la connexion")
                                 .font(.system(size: 13.5, weight: .semibold))
                                 .foregroundStyle(MacFlightPalette.ink)
-                            Text(loginNotice.isEmpty ? "Keep Kestrel ready in the menu bar." : loginNotice)
+                            Text(loginNotice.isEmpty ? "Garder Kestrel dans la barre des menus." : loginNotice)
                                 .font(.system(size: 12))
                                 .foregroundStyle(MacFlightPalette.detail)
                         }
                         Spacer()
-                        Toggle("Open at login", isOn: Binding(
+                        Toggle("Ouvrir à la connexion", isOn: Binding(
                             get: { openAtLogin },
                             set: { setOpenAtLogin($0) }
                         ))
@@ -295,13 +295,13 @@ struct SettingsView: View {
                     }
                 }
 
-                settingsCard(title: "Updates") { UpdatesCard() }
+                settingsCard(title: "Mises à jour") { UpdatesCard() }
 
                 HStack {
-                    Button("Check permissions…", action: onOpenPermissions)
+                    Button("Vérifier les autorisations…", action: onOpenPermissions)
                         .buttonStyle(MacQuietButtonStyle())
                     Spacer()
-                    Text("Photo: American Kestrel, CC BY 2.0")
+                    Text("Photo : American Kestrel, CC BY 2.0")
                         .font(.system(size: 11))
                         .foregroundStyle(MacFlightPalette.detail)
                 }
@@ -329,7 +329,7 @@ struct SettingsView: View {
             do { try await work() }
             catch {
                 memoryNotice = error is MacBrainFault ? brain.explain(error)
-                    : "Couldn’t set up shared memory. If an older bridge is running, update it or quit it and try again."
+                    : "Impossible d’activer la mémoire partagée. Si une ancienne version du pont fonctionne, mettez-la à jour ou quittez-la, puis réessayez."
             }
             memoryEnabled = brain.sharedMemoryEnabled
             updatingMemory = false
@@ -364,18 +364,18 @@ struct SettingsView: View {
                 .padding(.vertical, 10)
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(service) account")
+                    Text("Compte \(service)")
                         .font(.system(size: 13.5, weight: .semibold))
                         .foregroundStyle(MacFlightPalette.ink)
-                    Text(one.map { $0.email.isEmpty ? "Used for \(service) models." : $0.email } ?? "The one you picked is signed out.")
+                    Text(one.map { $0.email.isEmpty ? "Utilisé pour les modèles \(service)." : $0.email } ?? "Le compte choisi est déconnecté.")
                         .font(.system(size: 12))
                         .foregroundStyle(one == nil ? MacFlightPalette.danger : MacFlightPalette.detail)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
                 Spacer()
-                Picker("\(service) account", selection: Binding(get: { one?.account ?? "" }, set: { use($0, for: maker) })) {
-                    if one == nil { Text("Choose one").tag("") }
+                Picker("Compte \(service)", selection: Binding(get: { one?.account ?? "" }, set: { use($0, for: maker) })) {
+                    if one == nil { Text("Choisir un compte").tag("") }
                     ForEach(all) { Text([$0.name, $0.plan].filter { !$0.isEmpty }.joined(separator: " · ")).tag($0.account) }
                 }
                 .labelsHidden()
@@ -415,7 +415,7 @@ struct SettingsView: View {
             loginNotice = ""
         case .requiresApproval:
             openAtLogin = true
-            loginNotice = "Approve Kestrel in System Settings > Login Items."
+            loginNotice = "Autorisez Kestrel dans Réglages Système → Ouverture et extensions."
         case .notRegistered, .notFound:
             openAtLogin = false
             loginNotice = ""
@@ -435,7 +435,7 @@ struct SettingsView: View {
             syncLoginStatus()
         } catch {
             openAtLogin = SMAppService.mainApp.status == .enabled
-            loginNotice = "Install Kestrel.app in Applications to open at login."
+            loginNotice = "Placez Kestrel dans Applications pour l’ouvrir à la connexion."
         }
     }
 }
@@ -453,7 +453,7 @@ private struct HotKeyRecorderButton: View {
         Button {
             if recording { stopRecording() } else { startRecording() }
         } label: {
-            Text(recording ? "Press shortcut…" : spec.displayString)
+            Text(recording ? "Appuyez sur les touches…" : spec.displayString)
                 .font(MacFlightFont.button(13))
                 .monospaced()
                 .foregroundStyle(recording ? .white : MacFlightPalette.ink)
@@ -465,7 +465,7 @@ private struct HotKeyRecorderButton: View {
                 )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(recording ? "Recording shortcut. Press a key combination or Escape to cancel." : "Shortcut \(spec.displayString). Press to change.")
+        .accessibilityLabel(recording ? "Enregistrement du raccourci. Appuyez sur une combinaison de touches ou sur Échap pour annuler." : "Raccourci \(spec.displayString). Appuyez pour le modifier.")
         .onDisappear { stopRecording() }
     }
 
@@ -529,7 +529,7 @@ final class SettingsWindowController {
         .defaultAppStorage(defaults)
         let host = NSHostingController(rootView: view)
         let win = NSWindow(contentViewController: host)
-        win.title = "Kestrel Settings"
+        win.title = "Réglages de Kestrel"
         win.styleMask = [.titled, .closable, .resizable]
         win.isReleasedWhenClosed = false
         win.titlebarAppearsTransparent = true

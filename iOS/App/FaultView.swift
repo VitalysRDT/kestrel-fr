@@ -4,7 +4,7 @@ import UIKit
 extension String {
     /// The catalogue says iPhone, like the guide it matches. On an iPad it says iPad.
     @MainActor var here: String {
-        DeviceForm.pad ? replacingOccurrences(of: "iPhone", with: "iPad").replacingOccurrences(of: "iOS", with: "iPadOS").replacingOccurrences(of: "the phone", with: "the iPad").replacingOccurrences(of: "The phone", with: "The iPad") : self
+        DeviceForm.pad ? replacingOccurrences(of: "iPhone", with: "iPad").replacingOccurrences(of: "iOS", with: "iPadOS").replacingOccurrences(of: "le téléphone", with: "l’iPad").replacingOccurrences(of: "Le téléphone", with: "L’iPad") : self
     }
 }
 
@@ -30,7 +30,7 @@ struct FaultSteps: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Step \(index + 1). \(step)")
+                    .accessibilityLabel("Étape \(index + 1). \(step)")
                 }
             }
             .padding(.top, 6).frame(maxWidth: 480)
@@ -47,13 +47,13 @@ struct FaultDetailsButton: View {
     var body: some View {
         Button { showing = true } label: {
             HStack(spacing: 6) {
-                Text("Details")
+                Text("Détails")
                 Text(fault.label).font(.footnote.weight(.semibold).monospaced())
                     .opacity(0.75)
             }
         }
         .buttonStyle(FlightTextButton())
-        .accessibilityLabel("Details, code \(fault.label)")
+        .accessibilityLabel("Détails, code \(fault.label)")
         .accessibilityIdentifier("flight.fault.details")
         .sheet(isPresented: $showing) { FaultSheet(fault: fault, report: report) }
     }
@@ -72,14 +72,14 @@ struct FaultSheet: View {
             }
             FlightSection {
                 Link(destination: fault.link) {
-                    FlightRow(title: "How to fix \(fault.label)", note: "Open the troubleshooting guide") {
+                    FlightRow(title: "Résoudre l’erreur \(fault.label)", note: "Ouvrir le guide de dépannage") {
                         RowArrow(leaves: true)
                     }
                 }
                 .buttonStyle(RowButton()).accessibilityIdentifier("flight.fault.guide")
             }
-            FlightSection(title: "Report",
-                footer: "Setup steps, simple counts, sound levels, screen sizes, \(DeviceForm.name) model and \(DeviceForm.os) version only. No names, addresses, account details or screen contents. Nothing is sent unless you share it.") {
+            FlightSection(title: "Rapport",
+                footer: "Le rapport contient les étapes de configuration, compteurs, niveaux sonores, dimensions de l’écran, modèle d’\(DeviceForm.name) et version de \(DeviceForm.os). Il exclut noms, adresses, comptes et contenu de l’écran. Rien ne part sans votre accord.") {
                 ScrollView(.horizontal) {
                     Text(verbatim: report).font(.caption.monospaced()).lineSpacing(3).textSelection(.enabled).padding(.vertical, 10)
                         .accessibilityIdentifier("flight.fault.report")
@@ -95,14 +95,14 @@ struct FaultSheet: View {
                 } label: {
                     let symbol = copied ? "checkmark" : "doc.on.doc"
                     ViewThatFits(in: .horizontal) {
-                        Label(copied ? "Copied" : "Copy report", systemImage: symbol)
-                        Label(copied ? "Copied" : "Copy", systemImage: symbol)
+                        Label(copied ? "Copié" : "Copier le rapport", systemImage: symbol)
+                        Label(copied ? "Copié" : "Copier", systemImage: symbol)
                     }
                     .lineLimit(1)
                 }
                 .buttonStyle(FlightButton())
-                .accessibilityLabel(copied ? "Copied" : "Copy report").accessibilityIdentifier("flight.fault.copy")
-                ShareLink(item: report) { Label("Share", systemImage: "square.and.arrow.up").lineLimit(1) }
+                .accessibilityLabel(copied ? "Copié" : "Copier le rapport").accessibilityIdentifier("flight.fault.copy")
+                ShareLink(item: report) { Label("Partager", systemImage: "square.and.arrow.up").lineLimit(1) }
                     .buttonStyle(FlightButton(.quiet)).accessibilityIdentifier("flight.fault.share")
             }
             .padding(.horizontal, 24).padding(.vertical, 10)

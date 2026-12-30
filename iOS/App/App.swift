@@ -39,7 +39,7 @@ private struct TouchPad: UIViewRepresentable {
         let view = FlightTarget()
         view.backgroundColor = .clear
         view.isAccessibilityElement = true
-        view.accessibilityLabel = "Local touch target"
+        view.accessibilityLabel = "Cible de test locale"
         view.accessibilityTraits = .image
         view.model = model
         model.target = view
@@ -47,7 +47,7 @@ private struct TouchPad: UIViewRepresentable {
     }
     func updateUIView(_ view: FlightTarget, context: Context) {
         model.target = view
-        view.accessibilityValue = model.hit ? "Touch received" : "Waiting"
+        view.accessibilityValue = model.hit ? "Appui reçu" : "En attente"
     }
 }
 
@@ -59,7 +59,7 @@ struct FlightView: View {
     private var action: some View {
         Button(
             model.repairSuggested || model.fault?.fix == .pair
-                ? "Pair again" : model.paired ? "Test one tap" : "Pair this \(DeviceForm.name)"
+                ? "Répéter le jumelage" : model.paired ? "Tester un appui" : "Jumeler cet \(DeviceForm.name)"
         ) {
             if model.paired && !model.repairSuggested && model.fault?.fix != .pair { model.test() } else { model.pair() }
         }.buttonStyle(FlightButton())
@@ -73,15 +73,15 @@ struct FlightView: View {
                     VStack(spacing: 12) {
                         Text(
                             model.title.isEmpty
-                                ? (model.paired ? "Ready for a tap" : "Pair this \(DeviceForm.name)") : model.title
+                                ? (model.paired ? "Prêt pour le test" : "Jumeler cet \(DeviceForm.name)") : model.title
                         )
                         .font(FlightFont.serif(32)).tracking(-0.4)
                         .accessibilityAddTraits(.isHeader)
                         Text(
                             model.info.isEmpty
                                 ? (model.paired
-                                    ? "Keep your hands off the blue target. Kestrel will tap it for you."
-                                    : "Pair this \(DeviceForm.name) to try one tap here.") : model.info
+                                    ? "Ne touchez pas la cible bleue. Kestrel le fera pour vous."
+                                    : "Jumelez cet \(DeviceForm.name) pour tester un appui.") : model.info
                         )
                         .font(.body).foregroundStyle(FlightPalette.detail).lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -118,13 +118,13 @@ struct FlightView: View {
                                 FaultDetailsButton(fault: fault, report: model.report)
                             } else if model.busy || model.pairing {
                                 ProgressView()
-                                Button("Cancel", action: model.stop).buttonStyle(FlightButton(.quiet))
+                                Button("Annuler", action: model.stop).buttonStyle(FlightButton(.quiet))
                             } else {
                                 action
                                 Text(
                                     model.paired
-                                        ? "Stay on trusted Wi-Fi. This test uses a local VPN and may disconnect another VPN."
-                                        : "Approve in \(DeviceForm.os) Settings. The pairing stays on this \(DeviceForm.name)."
+                                        ? "Restez sur un réseau Wi-Fi de confiance. Le VPN local utilisé pour le test peut déconnecter un autre VPN."
+                                        : "Validez dans les réglages de \(DeviceForm.os). Le jumelage reste sur cet \(DeviceForm.name)."
                                 )
                                 .font(.footnote).foregroundStyle(FlightPalette.detail).lineSpacing(2)
                                 .fixedSize(horizontal: false, vertical: true)

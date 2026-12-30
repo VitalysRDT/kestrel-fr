@@ -94,7 +94,7 @@ import Foundation
                 manager=NETunnelProviderManager()
                 let config=NETunnelProviderProtocol()
                 config.providerBundleIdentifier=Self.providerID
-                config.serverAddress="This iPhone"
+                config.serverAddress="Cet iPhone"
                 config.disconnectOnSleep=true
                 manager.protocolConfiguration=config
                 manager.localizedDescription="Kestrel Local"

@@ -332,25 +332,25 @@ final class MacBrain: MacBrainServing, @unchecked Sendable {
     static func explainFault(_ error: Error) -> String {
         if let local = error as? MacBrainFault {
             switch local {
-            case .noNode: return "Part of Kestrel is missing. Download it again."
-            case .noBridge: return "Kestrel couldn’t find the local bridge script."
-            case .noKey: return "The local bridge key is missing or unreadable."
-            case .startFailed: return "The local bridge couldn’t start on this Mac."
+            case .noNode: return "Un composant de Kestrel manque. Téléchargez à nouveau l’app."
+            case .noBridge: return "Script du pont local introuvable."
+            case .noKey: return "La clé du pont local est absente ou illisible."
+            case .startFailed: return "Impossible de démarrer le pont local sur ce Mac."
             }
         }
         if let fault = error as? ProviderFault {
             switch fault.kind {
-            case .allowance: return "Your AI allowance has run out for now."
-            case .key where fault.code == "mac-account": return "That AI account is signed out. Pick another in Settings or sign in again."
-            case .key: return "The local bridge didn’t accept the key."
-            case .model: return "That model isn’t available through the local bridge. Choose another one."
-            case .busy: return "The AI service is busy right now. Try again in a moment."
-            case .unreachable: return "Couldn’t reach the local bridge on this Mac."
-            case .service where fault.code == "mac-slow": return "The model took too long to answer, so I stopped."
-            case .request, .service: return "The model couldn’t plan that right now."
+            case .allowance: return "Votre quota IA est épuisé pour le moment."
+            case .key where fault.code == "mac-account": return "Ce compte IA est déconnecté. Choisissez-en un autre dans les réglages ou reconnectez-vous."
+            case .key: return "Le pont local a refusé la clé."
+            case .model: return "Ce modèle est indisponible via le pont local. Choisissez-en un autre."
+            case .busy: return "Le service IA est occupé. Réessayez dans un instant."
+            case .unreachable: return "Le pont local est inaccessible sur ce Mac."
+            case .service where fault.code == "mac-slow": return "Le modèle a mis trop de temps à répondre. Je m’arrête."
+            case .request, .service: return "Le modèle n’a pas pu planifier la tâche."
             }
         }
-        return "Couldn’t reach the local bridge on this Mac."
+        return "Le pont local est inaccessible sur ce Mac."
     }
 
     // MARK: Bridge lifecycle
@@ -428,7 +428,7 @@ final class MacBrain: MacBrainServing, @unchecked Sendable {
         }
         let process = Process()
         process.executableURL = node
-        process.arguments = [script.path, "--quiet"]
+        process.arguments = [script.resolvingSymlinksInPath().path, "--quiet"]
         process.currentDirectoryURL = script.deletingLastPathComponent().deletingLastPathComponent()
         var env = ProcessInfo.processInfo.environment
         env["PORT"] = String(port)

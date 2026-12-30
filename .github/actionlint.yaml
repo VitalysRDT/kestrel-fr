@@ -1,0 +1,5 @@
+# GitHub-hosted Xcode 27 arm64 (actions/runner-images#15397).
+# The linter's built-in runner table does not yet include this label.
+self-hosted-runner:
+  labels:
+    - xcode-27

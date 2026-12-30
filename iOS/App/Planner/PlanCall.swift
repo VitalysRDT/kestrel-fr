@@ -133,7 +133,7 @@ import Foundation
     }
 
     func connect(account: GlideAccount, capture: PhoneCapture, earlier: String?) async throws {
-        guard line.book.order.contains(where: { ProviderVault.ready($0, line.book) }) else { throw GlideError.account("Connect \(line.book.chosen.name) first.") }
+        guard line.book.order.contains(where: { ProviderVault.ready($0, line.book) }) else { throw GlideError.account("Connectez d’abord \(line.book.chosen.name).") }
         self.capture = capture
         line.prewarm(rules: PlanPrompt.rules(folds: capture.pose?.folds == true, device: DeviceForm.name))
         var greeted = false, failures = 0
@@ -176,7 +176,7 @@ import Foundation
                 if error is CancellationError || error is GlideError { throw error }
                 failures += 1
                 errors += 1
-                if !greeted || failures > 4 { throw error is FlightFault ? error : FlightFault.service("Speech on this \(DeviceForm.name) stopped working.", by: "Apple") }
+                if !greeted || failures > 4 { throw error is FlightFault ? error : FlightFault.service("La reconnaissance vocale s’est arrêtée sur cet \(DeviceForm.name).", by: "Apple") }
                 onTrouble?("ears \(failures)")
                 try await Task.sleep(for: .milliseconds(200 * failures * failures))
             }
@@ -706,7 +706,7 @@ import Foundation
         }
         lastScroll = nil
         var opened: String?
-        if let ahead, await ahead.done.value { opened = ahead.app; dive.start("Open \(ahead.app)"); dive.end(fine: true) }
+        if let ahead, await ahead.done.value { opened = ahead.app; dive.start("Ouvrir \(ahead.app)"); dive.end(fine: true) }
         var text = PlanPrompt.asked(words, opened: opened, during: during), kept = false, answered = false
         if !all.isEmpty { text += "\n" + PlanPrompt.report(all) + " Verify the result before trying that action again." }
         defer {
@@ -981,13 +981,13 @@ import Foundation
 
     static func explain(_ fault: ProviderFault, _ kind: ProviderKind) -> FlightFault {
         switch fault.kind {
-        case .key where fault.code == "mac-account": .account("That account is signed out on your computer. Pick another under Your AI.", at: kind.name)
-        case .key: kind == .mac ? .account("Your computer didn’t accept this \(DeviceForm.name). Pair it again.", at: kind.name) : .account("\(kind.name) needs you to connect again.", at: kind.name)
-        case .allowance: .service("Your \(kind.name) allowance has run out for now.", by: kind.name)
-        case .model: .service("\(kind.name) can’t use that model. Choose another one.", by: kind.name)
-        case .unreachable where fault.code == "mac-denied": .service("Kestrel isn’t allowed to reach your computer. Turn on Local Network for it in Settings, Privacy & Security.", by: kind.name)
-        case .unreachable: .service(kind == .mac ? MacPair.saved?.away == nil ? "Couldn’t reach your computer. Both need the same Wi-Fi." : "Couldn’t reach your computer. Check that it’s awake, online and running the bridge." : "Couldn’t reach \(kind.name).", by: kind.name)
-        default: FlightFault.service("\(kind.name) couldn’t plan that.", by: kind.name).traced(fault.code)
+        case .key where fault.code == "mac-account": .account("Ce compte est déconnecté sur votre ordinateur. Choisissez-en un autre dans « Votre IA ».", at: kind.name)
+        case .key: kind == .mac ? .account("Votre ordinateur a refusé cet \(DeviceForm.name). Recommencez le jumelage.", at: kind.name) : .account("Reconnectez-vous à \(kind.name).", at: kind.name)
+        case .allowance: .service("Votre quota \(kind.name) est épuisé pour le moment.", by: kind.name)
+        case .model: .service("Ce modèle est indisponible pour \(kind.name). Choisissez-en un autre.", by: kind.name)
+        case .unreachable where fault.code == "mac-denied": .service("Autorisez Kestrel à accéder à votre ordinateur dans Réglages → Confidentialité et sécurité → Réseau local.", by: kind.name)
+        case .unreachable: .service(kind == .mac ? MacPair.saved?.away == nil ? "Ordinateur inaccessible. Connectez les deux appareils au même Wi-Fi." : "Ordinateur inaccessible. Vérifiez qu’il est allumé, connecté et que le pont fonctionne." : "Impossible de joindre \(kind.name).", by: kind.name)
+        default: FlightFault.service("\(kind.name) n’a pas pu planifier cette tâche.", by: kind.name).traced(fault.code)
         }
     }
     private static func kind(_ act: PlanStep.Act) -> String {

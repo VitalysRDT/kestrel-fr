@@ -29,8 +29,8 @@ enum Expiry {
         let center = UNUserNotificationCenter.current()
         guard let own, let at = reminder(for: own) else { return center.removePendingNotificationRequests(withIdentifiers: [id]) }
         let content = UNMutableNotificationContent()
-        content.title = "Renew Kestrel"
-        content.body = "This copy stops opening \(own.formatted(.dateTime.weekday(.wide).hour().minute())). Install it again from your computer before then. Your settings stay."
+        content.title = "Renouveler Kestrel"
+        content.body = "Cette installation expire le \(own.formatted(.dateTime.weekday(.wide).hour().minute())). Réinstallez l’app depuis votre ordinateur avant cette date. Vos réglages seront conservés."
         let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: at)
         center.add(UNNotificationRequest(identifier: id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false))) { _ in }
     }

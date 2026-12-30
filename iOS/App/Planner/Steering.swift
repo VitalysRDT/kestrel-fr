@@ -48,9 +48,9 @@ struct Headway {
     mutating func rested(at now: Double) { since = now; blindSince = nil }
     /// Why to stop, for its owner. Nil while it is worth going on.
     func verdict(at now: Double) -> String? {
-        if let blindSince, now - blindSince > 20 { return "I couldn’t see the screen, so I stopped." }
-        if idle >= 12, now - since > 60 { return "I got stuck on this screen, so I stopped." }
-        return turns >= Self.most ? "This went on for very long, so I stopped. Say continue and I’ll carry on." : nil
+        if let blindSince, now - blindSince > 20 { return "Je ne voyais plus l’écran. Je me suis arrêté." }
+        if idle >= 12, now - since > 60 { return "Je suis bloqué sur cet écran. Je m’arrête." }
+        return turns >= Self.most ? "Cette tâche a pris trop de temps. Dites « reprends » pour continuer." : nil
     }
 }
 

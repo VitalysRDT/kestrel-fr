@@ -32,17 +32,17 @@ struct ChatGPTPlan: Codable, Equatable, Sendable {
     }
     /// What came back to the phone after the owner approved.
     static func code(_ fields: [String: String], state: String) throws -> (code: String, client: String) {
-        guard fields["state"] == state else { throw GlideError.account("Sign-in didn’t match this request. Try again.") }
-        guard let code = fields["code"], !code.isEmpty else { throw GlideError.account("Sign-in wasn’t approved.") }
-        guard let client = fields["client_id"], !client.isEmpty, client != newcomer else { throw GlideError.account("ChatGPT didn’t finish registering this app. Try again.") }
+        guard fields["state"] == state else { throw GlideError.account("La connexion ne correspond pas à la demande. Réessayez.") }
+        guard let code = fields["code"], !code.isEmpty else { throw GlideError.account("Connexion refusée.") }
+        guard let client = fields["client_id"], !client.isEmpty, client != newcomer else { throw GlideError.account("ChatGPT n’a pas terminé l’enregistrement de l’app. Réessayez.") }
         return (code, client)
     }
     static func read(_ data: Data, client: String, before: ChatGPTPlan? = nil, at date: Date = Date()) throws -> Self {
         guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any], let access = json["access_token"] as? String, !access.isEmpty else {
-            throw GlideError.account("ChatGPT didn’t finish the sign-in. Try again.")
+            throw GlideError.account("ChatGPT n’a pas terminé la connexion. Réessayez.")
         }
         if let scope = json["scope"] as? String, !scope.split(separator: " ").contains(Substring(needed)) {
-            throw GlideError.account("ChatGPT didn’t allow this app to use your plan.")
+            throw GlideError.account("ChatGPT n’a pas autorisé cette app à utiliser votre abonnement.")
         }
         return Self(client: client, access: access, refresh: json["refresh_token"] as? String ?? before?.refresh,
                     identity: json["id_token"] as? String ?? before?.identity, expires: date.addingTimeInterval(json["expires_in"] as? Double ?? 3600))
@@ -85,7 +85,7 @@ actor ChatGPTPlanDesk {
         let data = try await post([("grant_type", "authorization_code"), ("client_id", client), ("code", code), ("code_verifier", verifier),
                                    ("redirect_uri", callback), ("resource", ChatGPTPlan.resource)])
         let plan = try ChatGPTPlan.read(data, client: client)
-        guard plan.carries(nonce: nonce) else { throw GlideError.account("Sign-in didn’t match this request. Try again.") }
+        guard plan.carries(nonce: nonce) else { throw GlideError.account("La connexion ne correspond pas à la demande. Réessayez.") }
         try ProviderVault.write(try JSONEncoder().encode(plan), slot)
     }
     /// `rejected` is a token the service just turned down.

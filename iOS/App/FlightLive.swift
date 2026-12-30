@@ -147,7 +147,7 @@ import AVFAudio
     }
     /// The phone locked. iOS closes its controls and the screen with it.
     func locked(){
-        finish(phase == .live ? .session("Your \(DeviceForm.name) locked, so the call ended. Start again when you’re ready."):nil,code:"locked")
+        finish(phase == .live ? .session("L’appel a pris fin au verrouillage de votre \(DeviceForm.name). Relancez-le quand vous le souhaitez."):nil,code:"locked")
     }
 
     // MARK: Answering Skydive
@@ -211,18 +211,18 @@ import AVFAudio
                 }
             }
             catch is CancellationError {Brain.chosen=before;brain=before}
-            catch { explain(.account((error as? GlideError)?.message ?? "Couldn’t sign in. Check your internet connection and try again.",at:brain.account)) }
+            catch { explain(.account((error as? GlideError)?.message ?? "Connexion impossible. Vérifiez votre accès à Internet et réessayez.",at:brain.account)) }
         }
     }
     func cancelSignIn(){auth?.cancel()}
     /// Saves an OpenRouter key its owner copied and switches to it. Says what was wrong otherwise.
     func connect(key:String) async -> String? {
         do {
-            guard try await RouterCatalog.accepts(key) else {return "OpenRouter didn’t accept that key."}
-            guard phase == .idle,!signingIn else {return "Finish the call first."}
+            guard try await RouterCatalog.accepts(key) else {return "OpenRouter a refusé cette clé."}
+            guard phase == .idle,!signingIn else {return "Terminez d’abord l’appel."}
             try RouterVault.write(key)
         }
-        catch {return (error as? GlideError)?.message ?? "Couldn’t reach OpenRouter. Check your connection."}
+        catch {return (error as? GlideError)?.message ?? "OpenRouter est injoignable. Vérifiez votre connexion."}
         use(.mix);signedIn=connected;dismissError()
         return nil
     }
@@ -235,7 +235,7 @@ import AVFAudio
             case .mix:try RouterVault.clear()
             }
             signedIn=false;lastAnswer=nil;dismissError()}
-        catch {explain(.account("Unlock your phone and try again."))}
+        catch {explain(.account("Déverrouillez votre appareil et réessayez."))}
     }
 
     private func explain(_ problem:FlightFault?,path:FlightPath?=nil) {
@@ -292,7 +292,7 @@ import AVFAudio
         if test {readyForLogin=false}
         supportStep = prepare ? .checking : .idle
         path.mark(prepare ? "prepare" : (test ? "check":"start"))
-        phase = .waking;status="Starting the local connection…";fault=nil;lastAnswer=nil;heard=nil;dive=DiveLog()
+        phase = .waking;status="Ouverture de la connexion locale…";fault=nil;lastAnswer=nil;heard=nil;dive=DiveLog()
         retiredReads.removeAll();recoveryCount=0
         pending=false;taps=0;events=0;switches=0;frames=0;rejected=0;refusals=[:];latencies=[];activeSeconds=0
         ask=nil;stranger=nil;stuck=false;spoken=0;rejoins=0;lastApp=nil;outside=0
@@ -381,19 +381,19 @@ import AVFAudio
         try check(id)
         needsPairing=false
         audit("connected")
-        status="Checking controls…"
+        status="Vérification des commandes…"
         guard try await verifySupport(id,data:data,connector:connector,path:path,files:files,afterInstall:afterInstall) else {return}
         try await verifyFront(id,control:connector.driver,path:path)
         if restoreData {
             path.mark("waiting-on")
             let automatic = CellularHandoff.shared.claimed(id)
             CellularHandoff.shared.controlsReady(id)
-            status = automatic ? "Controls connected. Waiting for Shortcuts to turn Airplane Mode off…" :
-                "Controls connected. Now turn Airplane Mode off, or Cellular Data back on, and return here."
+            status = automatic ? "Commandes connectées. En attente de la désactivation du mode Avion par Raccourcis…" :
+                "Commandes connectées. Désactivez le mode Avion ou réactivez les données cellulaires, puis revenez ici."
             try await waitPath(id,path:path,online:true)
             restoreData=false
             CellularHandoff.shared.end(id)
-            status="Verifying the connection…"
+            status="Vérification de la connexion…"
             try await waitActive(id,limit:6)
             guard connector.route.connected else {path.mark("route-down");throw FlightFault.vpnLost}
             try await verifyFront(id,control:connector.driver,path:path)
@@ -406,7 +406,7 @@ import AVFAudio
     private func leaveCellular(_ id:UUID,path:FlightPath) async throws {
         path.mark("waiting-off")
         restoreData=true
-        status="iOS can’t open controls on cellular alone. Turn on Airplane Mode in Control Center, then close Control Center. You’ll turn it off again in a moment."
+        status="iOS ne peut pas activer les commandes avec les seules données cellulaires. Activez le mode Avion dans le centre de contrôle et refermez ce dernier. Vous pourrez bientôt désactiver le mode Avion."
         var handoffTime = UIBackgroundTaskIdentifier.invalid
         func endHandoffTime() {
             guard handoffTime != .invalid else { return }
@@ -416,12 +416,12 @@ import AVFAudio
         defer { endHandoffTime() }
         let handoff = CellularHandoff.shared
         if !checking, CellularHandoff.enabled, path.kind == .cellular, app.applicationState == .active {
-            handoffTime = app.beginBackgroundTask(withName: "Open cellular shortcut", expirationHandler: endHandoffTime)
+            handoffTime = app.beginBackgroundTask(withName: "Ouvrir le raccourci mobile", expirationHandler: endHandoffTime)
             handoff.offer(id)
             if await app.open(CellularHandoff.url(for: id)) {
                 try check(id)
                 path.mark("shortcut-opened")
-                status = "Waiting for Kestrel Cellular Start. If Shortcuts can’t run it, return here and turn on Airplane Mode."
+                status = "En attente de « Kestrel Cellular Start ». Si le raccourci ne démarre pas, revenez ici et activez le mode Avion."
             } else {
                 handoff.end(id)
             }
@@ -430,7 +430,7 @@ import AVFAudio
         let automatic = handoff.claimed(id)
         if !automatic { handoff.end(id) }
         restoreData=path.kind != .wifi || automatic
-        status="Checking \(DeviceForm.name) controls…"
+        status="Vérification des commandes de votre \(DeviceForm.name)…"
         path.mark("retry-after-change")
     }
 
@@ -610,7 +610,7 @@ import AVFAudio
         if let problem=e as? FlightAssets.Problem {return problem.fault.traced("\(problem) · \(FlightAssets.source)")}
         if let glide=e as? GlideError {return glide.account ? .account(glide.message,at:brain.account) : .service(glide.message,by:brain.service)}
         let code=e as NSError
-        return .service("Couldn’t reach \(brain == .skydive ? "OpenAI" : brain.account).",by:brain.service).traced("\(code.domain) \(code.code)")
+        return .service("Impossible de joindre \(brain == .skydive ? "OpenAI" : brain.account).",by:brain.service).traced("\(code.domain) \(code.code)")
     }
     private func check(_ id:UUID)throws {
         try Task.checkCancellation()
@@ -674,7 +674,7 @@ import AVFAudio
         }
         screen.onReady={ [weak self,weak service,weak screen] in
             guard let self,self.ticket==id,let service,let screen else {return}
-            self.phase = .connecting;self.status=fromControl ? "Connecting…" : "Tap outside the sharing panel to continue."
+            self.phase = .connecting;self.status=fromControl ? "Connexion…" : "Touchez en dehors du panneau de partage pour continuer."
             self.endPickerTime()
             if screen.systemSpeech {self.link?.mark("system-speech")}
             self.voice.begin(systemSpeech:screen.systemSpeech)
@@ -691,7 +691,7 @@ import AVFAudio
                         try await self.verifyFront(id,control:control,path:path)
                         await self.followFold(id,driver:control)
                         guard self.app.applicationState == .active else {throw CancellationError()}
-                        self.status="Keep Kestrel open."
+                        self.status="Gardez Kestrel ouvert."
                     }
                     try self.check(id)
                     self.link?.mark("pre-service")
@@ -771,7 +771,7 @@ import AVFAudio
             switch event {
             case .failed:break
             case .success:self.notices.recovered()
-            case .review:self.notices.issue("\(self.brain.name) skipped a step it isn’t allowed to take. Say what to do instead.")
+            case .review:self.notices.issue("\(self.brain.name) a ignoré une étape non autorisée. Indiquez une autre action.")
             }
         }
         service.onFrame={ [weak self] in if self?.ticket==id {self?.frames+=1} }
@@ -1106,7 +1106,7 @@ import AVFAudio
         plan.prepareCommandCheck()
         defer {stop()}
         var results=[String:Bool](),took=[String:Int]()
-        let requests = ["Open Settings","Scroll up a page","Show general settings","Open Battery settings","Open Siri settings","Scroll down a page","Another page","Open Calculator"]
+        let requests = ["Ouvrir les réglages","Scroll up a page","Show general settings","Open Battery settings","Open Siri settings","Scroll down a page","Another page","Open Calculator"]
         for request in requests {
             let route = request.hasSuffix("settings")
             let kind = route ? "recalled" : "instant"
@@ -1155,14 +1155,14 @@ import AVFAudio
     func stop(){follow=nil;tries=9;finish(nil,code:"stopped")}
     private func finish(_ reason:FlightFault?,code:String){
         guard phase != .idle && phase != .stopping else {return}
-        let grace=app.beginBackgroundTask(withName:"Close local control")
+        let grace=app.beginBackgroundTask(withName:"Fermer la commande locale")
         endPickerTime()
         frontWatch?.cancel()
         frontWatch=nil
         sharing?.cancel();early?.cancel()
         sharing=nil;early=nil
         if !checking {
-            let message = code=="quiet" ? "Nothing was asked for \(Int(quietLimit/60)) minutes, so Kestrel stopped sharing your screen." : reason?.message
+            let message = code=="quiet" ? "Après \(Int(quietLimit/60)) minutes sans demande, Kestrel a arrêté le partage de l’écran." : reason?.message
             notices.finish(message)
         }
         voice.finish()
@@ -1172,15 +1172,15 @@ import AVFAudio
         phase = .stopping
         let path=link
         if started>0 {
-            path?.fact("Call","\(Int(now-started)) s · \(taps) taps · \(switches) app switches · \(session?.errors ?? 0) Skydive errors")
+            path?.fact("Appel","\(Int(now-started)) s · \(taps) appuis · \(switches) changements d’app · \(session?.errors ?? 0) erreurs Skydive")
         }
-        if let shared=capture?.note {path?.fact("Shared picture",shared)}
+        if let shared=capture?.note {path?.fact("Image partagée",shared)}
         path?.mark(code,note:reason?.label)
         let restore=restoreData
         let oldDriver=driver,route=tunnel,screen=capture
         let next=follow,test=checking,install=preparing
         follow=nil
-        status=next==nil ? "":"Trying again…"
+        status=next==nil ? "":"Nouvelle tentative…"
         ask=nil;heard=nil;desk.withdraw()
         oldDriver?.stop()
         retiredReads.merge(oldDriver?.readFailures ?? [:],uniquingKeysWith:+)
@@ -1272,7 +1272,7 @@ import AVFAudio
         }
         if let fault=missing {
             // Control Center doesn't open the app or show why nothing happened.
-            live.tell(fault == .microphone ? fault.message:"Open Kestrel and finish setup first.")
+            live.tell(fault == .microphone ? fault.message:"Ouvrez Kestrel et terminez la configuration.")
             throw fault
         }
         try await live.startFromControl(received:received)
@@ -1300,7 +1300,7 @@ extension FlightLive {
     fileprivate var missing:FlightFault? {
         account.restoreIfNeeded();signedIn=connected
         guard PairStore.present,!needsPairing else {return .pairSaved}
-        guard signedIn,supportStep == .idle,UserDefaults.standard.bool(forKey:"flight.completedSetup") else {return .session("Finish setup first.")}
+        guard signedIn,supportStep == .idle,UserDefaults.standard.bool(forKey:"flight.completedSetup") else {return .session("Terminez d’abord la configuration.")}
         return AVAudioApplication.shared.recordPermission == .granted ? nil:.microphone
     }
     fileprivate func startFromControl(received:Double) async throws {
@@ -1332,9 +1332,9 @@ extension FlightLive {
     /// The sharing panel comes first, so that Cancel leaves the VPN alone.
     private func askFirst(_ id:UUID,path:FlightPath){
         frontGate=ControlFrontGate()
-        pickerTime=app.beginBackgroundTask(withName:"Request screen sharing") { [weak self] in
+        pickerTime=app.beginBackgroundTask(withName:"Demander le partage d’écran") { [weak self] in
             guard let self,self.ticket==id,self.phase == .sharing else {return}
-            self.finish(.session("The sharing panel was open too long. Start again."),code:"picker-expired")
+            self.finish(.session("Le panneau de partage est resté ouvert trop longtemps. Recommencez."),code:"picker-expired")
         }
         guard pickerTime != .invalid else {finish(.setupTimeout,code:"picker-unavailable");return}
         path.mark("control-picker")
@@ -1442,7 +1442,7 @@ extension FlightLive {
         try checkControl(id)
         path.mark(state.stage)
         guard state == .ready else {
-            throw state.fault(afterInstall:false) ?? FlightFault.session("Open Kestrel to set up \(DeviceForm.name) controls.")
+            throw state.fault(afterInstall:false) ?? FlightFault.session("Ouvrez Kestrel pour configurer les commandes de votre \(DeviceForm.name).")
         }
         Task {await control.prepare()}
         if let pose=await pose,pose.adapts {

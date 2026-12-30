@@ -72,12 +72,12 @@ import Foundation
 }
 
 struct ConfirmCellularStart: AppIntent {
-    static let title: LocalizedStringResource = "Confirm Kestrel Cellular Start"
-    static let description = IntentDescription("Checks whether Kestrel requested this cellular shortcut.")
+    static let title: LocalizedStringResource = "Confirmer le lancement de Kestrel sur réseau mobile"
+    static let description = IntentDescription("Vérifie si Kestrel a demandé ce raccourci mobile.")
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static var allowedExecutionTargets: IntentExecutionTargets { .main }
 
-    @Parameter(title: "Call Ticket") var ticket: String
+    @Parameter(title: "Jeton d’appel") var ticket: String
 
     @MainActor func perform() async throws -> some IntentResult & ReturnsValue<Bool> {
         .result(value: CellularHandoff.shared.claim(ticket))
@@ -85,13 +85,13 @@ struct ConfirmCellularStart: AppIntent {
 }
 
 struct WaitForCellularControls: AppIntent {
-    static let title: LocalizedStringResource = "Wait for Kestrel Controls"
-    static let description = IntentDescription("Opens Kestrel and waits briefly for controls so Shortcuts can restore the network afterward.")
+    static let title: LocalizedStringResource = "Attendre les commandes Kestrel"
+    static let description = IntentDescription("Ouvre Kestrel et attend la connexion pour que Raccourcis puisse rétablir le réseau.")
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static var allowedExecutionTargets: IntentExecutionTargets { .main }
     static var supportedModes: IntentModes { .foreground(.immediate) }
 
-    @Parameter(title: "Call Ticket") var ticket: String
+    @Parameter(title: "Jeton d’appel") var ticket: String
 
     @MainActor func perform() async throws -> some IntentResult {
         await CellularHandoff.shared.waitForControls(ticket)
@@ -102,13 +102,13 @@ struct WaitForCellularControls: AppIntent {
 }
 
 struct FinishCellularStart: AppIntent {
-    static let title: LocalizedStringResource = "Finish Kestrel Cellular Start"
-    static let description = IntentDescription("Returns to Kestrel after Shortcuts turns Airplane Mode off.")
+    static let title: LocalizedStringResource = "Terminer le lancement de Kestrel sur réseau mobile"
+    static let description = IntentDescription("Revient à Kestrel une fois le mode Avion désactivé par Raccourcis.")
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static var allowedExecutionTargets: IntentExecutionTargets { .main }
     static var supportedModes: IntentModes { .foreground(.immediate) }
 
-    @Parameter(title: "Call Ticket") var ticket: String
+    @Parameter(title: "Jeton d’appel") var ticket: String
 
     @MainActor func perform() async throws -> some IntentResult {
         CellularHandoff.shared.restored(ticket)

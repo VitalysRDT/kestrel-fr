@@ -69,7 +69,7 @@ import Foundation
     // MARK: Line
 
     func connect(account: GlideAccount, capture: PhoneCapture, earlier: String?) async throws {
-        guard let key = RouterVault.read() else { throw GlideError.account("Connect OpenRouter first.") }
+        guard let key = RouterVault.read() else { throw GlideError.account("Connectez d’abord OpenRouter.") }
         self.key = key
         self.capture = capture
         history.removeAll { $0["role"] as? String == "system" }
@@ -106,7 +106,7 @@ import Foundation
                 errors += 1
                 if let fault = error as? FlightFault {
                     if !greeted || failures > 4 { mayRejoin = ears.mayRetry; throw fault }
-                } else if !greeted, failures > 1 { throw FlightFault.service("Couldn’t reach OpenRouter.", by: "OpenRouter") }
+                } else if !greeted, failures > 1 { throw FlightFault.service("OpenRouter est injoignable.", by: "OpenRouter") }
                 onTrouble?("ears \(failures)")
                 try await Task.sleep(for: .milliseconds(200 * failures * failures))
             }
@@ -619,12 +619,12 @@ import Foundation
         let status: Int
         var fault: FlightFault {
             switch status {
-            case 400: .service("The model turned down its settings. Look under Your AI, Advanced.", by: "OpenRouter")
-            case 401: .account("OpenRouter didn’t accept the saved key. Connect it again.", at: "OpenRouter")
-            case 404: .service("No service on OpenRouter runs this model with these settings.", by: "OpenRouter")
-            case 402: .service("Your OpenRouter credit has run out.", by: "OpenRouter")
-            case 403: .service("This OpenRouter key isn’t allowed to use the model.", by: "OpenRouter")
-            default: FlightFault.service("OpenRouter couldn’t do that step.", by: "OpenRouter").traced("HTTP \(status)")
+            case 400: .service("Le modèle a refusé ces réglages. Consultez Votre IA → Avancé.", by: "OpenRouter")
+            case 401: .account("OpenRouter a refusé la clé enregistrée. Reconnectez-vous.", at: "OpenRouter")
+            case 404: .service("Aucun service OpenRouter ne propose ce modèle avec ces réglages.", by: "OpenRouter")
+            case 402: .service("Votre crédit OpenRouter est épuisé.", by: "OpenRouter")
+            case 403: .service("Cette clé OpenRouter n’autorise pas ce modèle.", by: "OpenRouter")
+            default: FlightFault.service("OpenRouter n’a pas pu exécuter cette étape.", by: "OpenRouter").traced("HTTP \(status)")
             }
         }
     }
@@ -688,7 +688,7 @@ final class RouterEars: @unchecked Sendable {
         while true {
             let event = try await receive()
             if event["message_type"] as? String == "session_started" { return }
-            if (event["message_type"] as? String ?? "").contains("error") { throw FlightFault.service("OpenRouter turned down speech recognition.", by: "OpenRouter") }
+            if (event["message_type"] as? String ?? "").contains("error") { throw FlightFault.service("OpenRouter a refusé la reconnaissance vocale.", by: "OpenRouter") }
         }
     }
     func send(_ sound: Data) {
@@ -722,10 +722,10 @@ final class RouterEars: @unchecked Sendable {
         } catch {
             if error is CancellationError { throw error }
             switch (socket.response as? HTTPURLResponse)?.statusCode {
-            case 401: mayRetry = false; throw GlideError.account("OpenRouter didn’t accept the saved key. Connect it again.")
-            case 402: mayRetry = false; throw FlightFault.service("Your OpenRouter credit is too low. A call needs about $1 to start.", by: "OpenRouter")
-            case 403: mayRetry = false; throw FlightFault.service("This OpenRouter key isn’t allowed to use live speech.", by: "OpenRouter")
-            case 429: throw FlightFault.service("OpenRouter is busy. Wait a minute and try again.", by: "OpenRouter")
+            case 401: mayRetry = false; throw GlideError.account("OpenRouter a refusé la clé enregistrée. Reconnectez-vous.")
+            case 402: mayRetry = false; throw FlightFault.service("Crédit OpenRouter insuffisant. Prévoyez environ 1 $ pour démarrer un appel.", by: "OpenRouter")
+            case 403: mayRetry = false; throw FlightFault.service("Cette clé OpenRouter n’autorise pas la reconnaissance en direct.", by: "OpenRouter")
+            case 429: throw FlightFault.service("OpenRouter est occupé. Réessayez dans une minute.", by: "OpenRouter")
             default: throw error
             }
         }

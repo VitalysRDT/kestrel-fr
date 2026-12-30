@@ -7,11 +7,11 @@ import UserNotifications
 enum SettingsStep { case signIn, plan, router, pair, test, check, guide, forget }
 
 enum ActionButton {
-    static let steps = "In iPhone Settings, open Action Button, swipe to Controls and choose Kestrel. Press it from any app to start a call and again to end it. You can also say “Hey Siri, start Kestrel.”"
+    static let steps = "Dans Réglages, ouvrez Bouton Action, balayez jusqu’à Commandes et choisissez Kestrel. Appuyez une fois pour démarrer un appel et à nouveau pour le terminer. Vous pouvez aussi dire « Dis Siri, démarre Kestrel »."
 }
 
 enum ControlButton {
-    static let steps = "Open Control Center, tap +, then Add a Control and choose Kestrel. Press it from any app and start talking. Press it again to end the call."
+    static let steps = "Ouvrez le centre de contrôle, touchez +, puis « Ajouter une commande » et choisissez Kestrel. Appuyez pour parler depuis n’importe quelle app. Appuyez de nouveau pour terminer."
 }
 
 /// How answers sound. Kept on this phone.
@@ -45,89 +45,89 @@ struct SettingsPage: View {
     private var unknown: Bool { alerts == nil || alerts == .notDetermined }
 
     var body: some View {
-        FlightPage(title: "Settings", close: close) {
+        FlightPage(title: "Réglages", close: close) {
             SettingsSummary(paired: paired, signedIn: signedIn, muted: microphone == .denied, brain: brain)
             FlightSection {
-                Status(title: "This \(DeviceForm.name)", state: paired ? "Paired" : "Pair", good: paired,
+                Status(title: "Cet \(DeviceForm.name)", state: paired ? "Jumelé" : "Jumeler", good: paired,
                     id: "settings.pair") { go(.pair) }
                 Button { choosing = true } label: {
-                    FlightRow(title: "Your AI", note: "\(brain == .plan ? "Plans with \(brain.account)" : brain.routed ? "Your own mix with \(mix.hands.name)" : "Skydive by OpenAI")") { RowArrow() }
+                    FlightRow(title: "Votre IA", note: "\(brain == .plan ? "Planification avec \(brain.account)" : brain.routed ? "Configuration personnalisée avec \(mix.hands.name)" : "Skydive d’OpenAI")") { RowArrow() }
                 }
                 .buttonStyle(RowButton()).accessibilityIdentifier("settings.brain")
                 if brain == .plan {
                     NavigationLink { MacMemoryPage(changed: changed) } label: {
-                        FlightRow(title: "Shared memory", note: "Remember facts across your devices") { RowArrow() }
+                        FlightRow(title: "Mémoire partagée", note: "Retenir des informations sur tous vos appareils") { RowArrow() }
                     }
                     .buttonStyle(RowButton()).accessibilityIdentifier("settings.memory")
                 }
-                Status(title: LocalizedStringKey(brain.account), state: signedIn ? "Connected" : "Connect", good: signedIn,
+                Status(title: LocalizedStringKey(brain.account), state: signedIn ? "Connecté" : "Se connecter", good: signedIn,
                     id: "account") { go(canSignIn ? .signIn : paired ? .guide : .pair) }
-                Status(title: "Microphone", note: microphone == .undetermined ? "\(DeviceForm.os) asks when you start your first call" : nil, state: microphone == .granted ? "On" : microphone == .denied ? "Turn on" : nil,
+                Status(title: "Microphone", note: microphone == .undetermined ? "\(DeviceForm.os) vous demandera l’autorisation au premier appel" : nil, state: microphone == .granted ? "Activé" : microphone == .denied ? "Activer" : nil,
                     good: microphone == .granted ? true : microphone == .denied ? false : nil, leaves: true, id: "settings.mic",
                     action: AppSettings.open)
-                Status(title: "Notifications", note: "So \(brain.name) can ask you things while you use other apps",
-                    state: alerts == .authorized ? "On" : unknown ? nil : "Turn on",
+                Status(title: "Notifications", note: "Permet à \(brain.name) de vous poser des questions dans d’autres apps",
+                    state: alerts == .authorized ? "Activé" : unknown ? nil : "Activer",
                     good: alerts == .authorized ? true : unknown ? nil : false, leaves: true, id: "notifications",
                     action: AppSettings.notifications)
             }
             SettingsVoice()
-            FlightSection(title: "Starting and stopping") {
-                Switch(title: "Share the screen for me", note: "Kestrel presses Share Entire Screen when a call starts", on: $presses)
+            FlightSection(title: "Démarrage et arrêt") {
+                Switch(title: "Partager mon écran automatiquement", note: "Kestrel touche « Partager tout l’écran » au début de chaque appel", on: $presses)
                     .accessibilityIdentifier("flight.press")
                 StayChoice(brain: brain)
-                Switch(title: "Start on cellular with Shortcuts", note: "Runs Kestrel Cellular Start when controls need Airplane Mode", on: $cellularShortcut)
+                Switch(title: "Démarrer sur réseau mobile via Raccourcis", note: "Lance « Kestrel Cellular Start » si le mode Avion est nécessaire", on: $cellularShortcut)
                     .accessibilityIdentifier("flight.cellularShortcut")
                 DisclosureGroup {
-                    Text("Create Kestrel Cellular Start in Shortcuts. Confirm Kestrel Cellular Start with Shortcut Input. If true, set Airplane Mode on, run Wait for Kestrel Controls with Shortcut Input, set Airplane Mode off, then run Finish Kestrel Cellular Start with Shortcut Input.")
+                    Text("Dans Raccourcis, créez « Kestrel Cellular Start ». Ajoutez « Confirmer le lancement de Kestrel sur réseau mobile » avec l’entrée du raccourci. Si le résultat est vrai, activez le mode Avion, lancez « Attendre les commandes Kestrel » avec la même entrée, désactivez le mode Avion puis lancez « Terminer le lancement de Kestrel sur réseau mobile » avec cette entrée.")
                 } label: {
-                    FlightRow(title: "Set up the cellular shortcut")
+                    FlightRow(title: "Configurer le raccourci mobile")
                 }
                 .disclosureGroupStyle(FlightDisclosure())
-                Outside(title: "Cellular guide", note: "Every step, with how to test it",
-                    link: URL(string: "https://github.com/afreedy/kestrel-ios/blob/main/Docs/CellularShortcut.md")!)
+                Outside(title: "Guide du réseau mobile", note: "Toutes les étapes et la procédure de test",
+                    link: URL(string: "https://github.com/VitalysRDT/kestrel-fr/blob/main/Docs/CellularShortcut.md")!)
                 if !DeviceForm.pad {
                     DisclosureGroup { Text(ActionButton.steps) } label: {
-                        FlightRow(title: "Action button", note: "Start a call with one press")
+                        FlightRow(title: "Bouton Action", note: "Démarrer un appel en un appui")
                     }
                     .disclosureGroupStyle(FlightDisclosure()).accessibilityIdentifier("flight.action")
                 }
                 DisclosureGroup { Text(ControlButton.steps) } label: {
-                    FlightRow(title: "Control Center", note: "Start a call without leaving your app")
+                    FlightRow(title: "Centre de contrôle", note: "Démarrer un appel sans quitter l’app")
                 }
                 .disclosureGroupStyle(FlightDisclosure()).accessibilityIdentifier("flight.control")
-                Switch(title: "Replace another VPN", note: "For calls from Control Center", on: $switchVPN)
+                Switch(title: "Remplacer un autre VPN", note: "Pour les appels depuis le centre de contrôle", on: $switchVPN)
                 KeyboardChoice()
             }
             if paired {
-                FlightSection(title: "Something not working?",
-                    footer: "Checks use a local VPN that may disconnect another VPN. No screen sharing or call.") {
-                    Step(title: "Check connection", note: "See if this \(DeviceForm.name) can be controlled", id: "check") { go(.check) }
-                    Step(title: "Test one tap", note: "Watch Kestrel tap a target", id: "test") { go(.test) }
-                    Step(title: "Pair again", note: "If \(DeviceForm.os) stopped accepting this pairing", id: "settings.repair") { go(.pair) }
-                    Step(title: "Setup guide", note: "Go through setup from the start", id: "guide") { go(.guide) }
-                    Outside(title: "Fix a problem", note: "Look up a code such as MD-31",
+                FlightSection(title: "Besoin d’aide ?",
+                    footer: "Les tests utilisent un VPN local qui peut déconnecter un autre VPN. Aucun appel ni partage d’écran.") {
+                    Step(title: "Vérifier la connexion", note: "Vérifier les commandes de cet \(DeviceForm.name)", id: "check") { go(.check) }
+                    Step(title: "Tester un appui", note: "Voir Kestrel toucher une cible", id: "test") { go(.test) }
+                    Step(title: "Répéter le jumelage", note: "Si \(DeviceForm.os) ne reconnaît plus le jumelage", id: "settings.repair") { go(.pair) }
+                    Step(title: "Guide de configuration", note: "Reprendre la configuration depuis le début", id: "guide") { go(.guide) }
+                    Outside(title: "Dépannage", note: "Rechercher un code comme MD-31",
                         link: FlightFault.guide)
                 }
             } else {
-                FlightSection(title: "Something not working?") {
-                    Step(title: "Setup guide", note: "Go through setup from the start", id: "guide") { go(.guide) }
-                    Outside(title: "Fix a problem", note: "Look up a code such as MD-31",
+                FlightSection(title: "Besoin d’aide ?") {
+                    Step(title: "Guide de configuration", note: "Reprendre la configuration depuis le début", id: "guide") { go(.guide) }
+                    Outside(title: "Dépannage", note: "Rechercher un code comme MD-31",
                         link: FlightFault.guide)
                 }
             }
             SettingsPrivacy(paired: paired, signedIn: signedIn, brain: brain, forget: { go(.forget) }, signOut: signOut)
-            FlightSection(title: "About") {
+            FlightSection(title: "À propos") {
                 if let new = UpdateNews.shared.new {
-                    Button { updating = true } label: { FlightRow(title: "Kestrel \(new.version) is out", note: "See how to install it") { RowArrow() } }
+                    Button { updating = true } label: { FlightRow(title: "Kestrel \(new.version) est disponible", note: "Consulter les instructions d’installation") { RowArrow() } }
                         .buttonStyle(RowButton()).accessibilityIdentifier("flight.settings.update")
                 }
-                Button { helping = true } label: { FlightRow(title: "How it works") { RowArrow() } }
+                Button { helping = true } label: { FlightRow(title: "Mode d’emploi") { RowArrow() } }
                     .buttonStyle(RowButton()).accessibilityIdentifier("flight.help")
-                Outside(title: "The bird", note: "American Kestrel by Andy Reago & Chrissy McClarren, CC BY 2.0. Cut out and animated.",
+                Outside(title: "Le faucon", note: "« American Kestrel » par Andy Reago et Chrissy McClarren, CC BY 2.0. Détourage et animation.",
                     link: URL(string: "https://commons.wikimedia.org/wiki/File:American_Kestrel_(32312986168).jpg")!)
             }
             if let over = Expiry.own {
-                Text("Signed with a free Apple account. Install it again before \(over.formatted(date: .abbreviated, time: .shortened)) to keep using it.").font(.footnote).foregroundStyle(FlightPalette.detail)
+                Text("Signature avec un compte Apple gratuit. Réinstallez l’app avant le \(over.formatted(date: .abbreviated, time: .shortened)) pour continuer à l’utiliser.").font(.footnote).foregroundStyle(FlightPalette.detail)
                     .frame(maxWidth: .infinity).multilineTextAlignment(.center)
             }
             Text("Kestrel \(Bundle.main.version)").font(.footnote).foregroundStyle(FlightPalette.detail)
@@ -153,9 +153,9 @@ private struct SettingsSummary: View {
     let muted: Bool
     let brain: Brain
     private var words: LocalizedStringKey {
-        if !paired { return "Pair this \(DeviceForm.name) first" }
-        if !signedIn { return "Connect \(brain.account) to start talking" }
-        return muted ? "The microphone is off" : "Ready to go"
+        if !paired { return "Jumelez d’abord cet \(DeviceForm.name)" }
+        if !signedIn { return "Connectez \(brain.account) pour commencer à parler" }
+        return muted ? "Micro désactivé" : "Tout est prêt"
     }
     var body: some View {
         Text(words).font(FlightFont.serif(32)).tracking(-0.4).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
@@ -168,10 +168,10 @@ private struct StayChoice: View {
     let brain: Brain
     @AppStorage(QuietLimit.key) private var minutes = -1
     var body: some View {
-        FlightRow(title: "Stay on between requests", note: "Starting again takes a few seconds") {
-            Picker("Stay on between requests", selection: Binding(get: { QuietLimit.minutes(minutes, brain) }, set: { minutes = $0 })) {
+        FlightRow(title: "Rester actif entre les demandes", note: "Le redémarrage prend quelques secondes") {
+            Picker("Rester actif entre les demandes", selection: Binding(get: { QuietLimit.minutes(minutes, brain) }, set: { minutes = $0 })) {
                 ForEach([2, 5, 15, 30, 60], id: \.self) { Text("\($0) min").tag($0) }
-                Text("Until I stop it").tag(0)
+                Text("Jusqu’à l’arrêt manuel").tag(0)
             }
             .labelsHidden().tint(FlightPalette.action).accessibilityIdentifier("flight.stay")
         }
@@ -217,7 +217,7 @@ private struct KeyboardChoice: View {
 
     var body: some View {
         Button { choosing = true } label: {
-            FlightRow(title: "Keyboard", note: LocalizedStringKey(TypingLayout.selected(selected).name)) { RowArrow() }
+            FlightRow(title: "Clavier", note: LocalizedStringKey(TypingLayout.selected(selected).name)) { RowArrow() }
         }
         .buttonStyle(RowButton()).accessibilityIdentifier("flight.keyboard")
         .sheet(isPresented: $choosing, onDismiss: { query = "" }) {
@@ -226,17 +226,17 @@ private struct KeyboardChoice: View {
                     Section {
                         choice(.screen)
                     } footer: {
-                        Text("Taps the keys you see. Slower, but works in any language.")
+                        Text("Utilise les touches visibles. Plus lent, mais compatible avec toutes les langues.")
                     }
-                    Section("Match your \(DeviceForm.name)’s keyboard") {
+                    Section("Choisissez le clavier de votre \(DeviceForm.name)") {
                         ForEach(TypingLayout.layouts.filter {
                             query.isEmpty || $0.name.localizedStandardContains(query) || $0.id.hasPrefix(query.lowercased())
                         }) { choice($0) }
                     }
                 }
-                .navigationTitle("Keyboard")
-                .searchable(text: $query, prompt: "Find a layout")
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { choosing = false } } }
+                .navigationTitle("Clavier")
+                .searchable(text: $query, prompt: "Rechercher une disposition")
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Annuler") { choosing = false } } }
             }
         }
     }
@@ -260,11 +260,11 @@ private struct SettingsVoice: View {
     @AppStorage(SpeechChoice.speaks) private var speaks = true
     @AppStorage(SpeechChoice.listens) private var listens = true
     var body: some View {
-        FlightSection(title: "Voice") {
+        FlightSection(title: "Voix") {
             SpeakSwitch()
             if speaks {
                 SpeakerChoice()
-                Switch(title: "Listen while speaking", note: "Talk over the answers any time", on: $listens)
+                Switch(title: "Écouter pendant la réponse", note: "Vous pouvez interrompre la réponse à tout moment", on: $listens)
             }
             ContactNamesSwitch()
         }
@@ -276,7 +276,7 @@ private struct ContactNamesSwitch: View {
     @AppStorage(PeopleNames.key) private var on = false
     @State private var refused = false
     var body: some View {
-        Switch(title: "Use names from Contacts", note: refused ? "Allow Contacts for Kestrel in \(DeviceForm.os) Settings first" : "Helps Kestrel write people’s names right. Your contacts stay on this \(DeviceForm.name).",
+        Switch(title: "Utiliser les noms des contacts", note: refused ? "Autorisez d’abord l’accès aux contacts dans les réglages de \(DeviceForm.os)" : "Aide Kestrel à orthographier les noms. Vos contacts restent sur cet \(DeviceForm.name).",
             on: Binding(get: { on }, set: { want in
                 refused = false
                 guard want else { on = false; return }
@@ -367,30 +367,30 @@ private struct SettingsPrivacy: View {
     @State private var leaving = false
     @State private var removing = false
     var body: some View {
-        FlightSection(title: "Account and privacy",
+        FlightSection(title: "Compte et confidentialité",
             footer: brain != .skydive
-                ? "What your calls send and cost is under Your AI. Kestrel is an independent app."
-                : "Calls use your ChatGPT allowance. Kestrel is an independent app. Its experimental sign-in may appear as Codex.") {
-            Outside(title: "Privacy", note: "What is shared, and with whom",
-                link: URL(string: "https://github.com/afreedy/kestrel-ios/blob/main/PRIVACY.md")!)
+                ? "Consultez « Votre IA » pour connaître les données transmises et les coûts. Kestrel est une app indépendante."
+                : "Les appels utilisent votre quota ChatGPT. Kestrel est une app indépendante. Sa connexion expérimentale peut apparaître sous le nom Codex.") {
+            Outside(title: "Confidentialité", note: "Données transmises et destinataires",
+                link: URL(string: "https://github.com/VitalysRDT/kestrel-fr/blob/main/PRIVACY.md")!)
             if signedIn {
                 Button { leaving = true } label: {
-                    FlightRow(title: "Sign out of \(brain.account)")
+                    FlightRow(title: "Se déconnecter de \(brain.account)")
                 }
                 .buttonStyle(RowButton()).accessibilityIdentifier("flight.logout")
-                .confirmationDialog("Sign out of Kestrel?", isPresented: $leaving, titleVisibility: .visible) {
-                    Button("Sign out", role: .destructive, action: signOut)
+                .confirmationDialog("Se déconnecter de Kestrel ?", isPresented: $leaving, titleVisibility: .visible) {
+                    Button("Se déconnecter", role: .destructive, action: signOut)
                 }
             }
             if paired {
                 Button { removing = true } label: {
-                    FlightRow(title: "Remove pairing")
+                    FlightRow(title: "Supprimer le jumelage")
                 }
                 .buttonStyle(RowButton()).accessibilityIdentifier("flight.forget")
-                .confirmationDialog("Remove the pairing and local VPN?", isPresented: $removing, titleVisibility: .visible) {
-                    Button("Remove pairing", role: .destructive, action: forget)
+                .confirmationDialog("Supprimer le jumelage et le VPN local ?", isPresented: $removing, titleVisibility: .visible) {
+                    Button("Supprimer le jumelage", role: .destructive, action: forget)
                 } message: {
-                    Text("Kestrel can’t control this \(DeviceForm.name) until you pair again.")
+                    Text("Kestrel ne pourra plus contrôler cet \(DeviceForm.name) avant un nouveau jumelage.")
                 }
             }
         }

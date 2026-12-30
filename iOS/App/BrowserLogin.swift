@@ -45,7 +45,7 @@ import CryptoKit
     func wait(onReady:@escaping @MainActor () -> Void) async throws -> String {
         let timeout = Task {
             try await Task.sleep(for:.seconds(300))
-            events.continuation.finish(throwing:GlideError.account("Sign-in timed out. Try again."))
+            events.continuation.finish(throwing:GlideError.account("Délai de connexion dépassé. Réessayez."))
         }
         defer {
             finished = true
@@ -61,7 +61,7 @@ import CryptoKit
                 switch status {
                 case .ready: onReady()
                 case .failed, .waiting:
-                    self.events.continuation.finish(throwing:GlideError.account("Sign-in isn’t available. Close any other sign-in windows and retry."))
+                    self.events.continuation.finish(throwing:GlideError.account("Connexion indisponible. Fermez les autres fenêtres de connexion, puis réessayez."))
                 default: break
                 }
             }
@@ -100,10 +100,10 @@ import CryptoKit
                 }
                 let code = fields.first(where:{ $0.name == "code" })?.value
                 self.fields = Dictionary(fields.map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { first, _ in first })
-                let response = "HTTP/1.1 200 OK\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Type: text/plain\r\nConnection: close\r\n\r\nYou can return to Kestrel."
+                let response = "HTTP/1.1 200 OK\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Type: text/plain\r\nConnection: close\r\n\r\nVous pouvez revenir dans Kestrel."
                 connection.send(content:Data(response.utf8),completion:.contentProcessed { _ in connection.cancel() })
                 if let code, !code.isEmpty { self.events.continuation.yield(code) }
-                else { self.events.continuation.finish(throwing:GlideError.account("Sign-in wasn’t approved.")) }
+                else { self.events.continuation.finish(throwing:GlideError.account("Connexion refusée.")) }
             }
         }
     }

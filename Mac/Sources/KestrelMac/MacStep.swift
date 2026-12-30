@@ -131,20 +131,20 @@ struct MacStep: Equatable, Sendable {
 
     /// The step as its owner reads it. Nil when there is nothing to watch.
     var told: String? {
-        func named(_ verb: String, _ t: Target) -> String { t.words.map { "\(verb) \($0)" } ?? "\(verb) here" }
+        func named(_ verb: String, _ t: Target) -> String { t.words.map { "\(verb) \($0)" } ?? "\(verb) ici" }
         switch act {
-        case .open(let app): return "Open \(app)"
-        case .url(let url): return "Open \(url.host() ?? "a page")"
-        case .click(let t, let kind): return named(kind == .left ? "Click" : kind == .right ? "Right-click" : "Double-click", t)
-        case .set(let t, let on): return named(on ? "Turn on" : "Turn off", t)
-        case .type(let text, _, _, _): return text.isEmpty ? "Press Return" : "Type “\(text.count > 40 ? text.prefix(38) + "…" : text)”"
-        case .keys(let keys, _): return "Press \(keys)"
-        case .menu(let path): return "Choose \(path.last ?? "")"
-        case .scroll(let way, _, _): return "Scroll \(way.rawValue)"
-        case .drag: return "Drag"
-        case .wait(let words, _): return words.map { "Wait for \($0)" }
-        case .remember: return "Remember that"
-        case .forget: return "Forget that"
+        case .open(let app): return "Ouvrir \(app)"
+        case .url(let url): return "Ouvrir \(url.host() ?? "une page")"
+        case .click(let t, let kind): return named(kind == .left ? "Cliquer sur" : kind == .right ? "Clic droit sur" : "Double-clic sur", t)
+        case .set(let t, let on): return named(on ? "Activer" : "Désactiver", t)
+        case .type(let text, _, _, _): return text.isEmpty ? "Appuyer sur Entrée" : "Saisir « \(text.count > 40 ? text.prefix(38) + "…" : text) »"
+        case .keys(let keys, _): return "Appuyer sur \(keys)"
+        case .menu(let path): return "Choisir \(path.last ?? "")"
+        case .scroll(let way, _, _): return ["up": "Défiler vers le haut", "down": "Défiler vers le bas", "left": "Défiler à gauche", "right": "Défiler à droite"][way.rawValue] ?? "Faire défiler"
+        case .drag: return "Faire glisser"
+        case .wait(let words, _): return words.map { "Attendre \($0)" }
+        case .remember: return "Mémoriser"
+        case .forget: return "Oublier"
         case .look, .say, .ask, .answer, .done, .ignore, .hangUp: return nil
         }
     }

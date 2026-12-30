@@ -92,7 +92,7 @@ import Foundation
 
     func runLocal(_ command: MacCommand) async -> MacOutcome {
         switch command {
-        case .repeatScroll: return .held("There is no recent scroll here.")
+        case .repeatScroll: return .held("Aucun défilement récent sur cette page.")
         case .browserKeys(let chord):
             let supported = ["com.apple.Safari", "com.google.Chrome", "com.microsoft.edgemac",
                              "org.mozilla.firefox", "com.brave.Browser", "com.operasoftware.Opera"]
@@ -102,7 +102,7 @@ import Foundation
             guard NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier else {
                 return .held("The foreground app changed.")
             }
-            return await MacEvents.pressChord(keys, times: 1) ? .did("") : .unsure("The shortcut may have been sent.")
+            return await MacEvents.pressChord(keys, times: 1) ? .did("") : .unsure("Le raccourci a peut-être déjà été exécuté.")
         case .step(let step):
             guard case .click(let target, .left) = step.act, let label = target.words else {
                 return await run(step)
@@ -125,7 +125,7 @@ import Foundation
                 return .did("")
             }
             if answer == .actionUnsupported { return .held("That control does not support pressing.") }
-            return .unsure("The press may have landed.")
+            return .unsure("L’appui a peut-être déjà été effectué.")
         }
     }
 
@@ -242,7 +242,7 @@ import Foundation
             let ok = await MacEvents.drag(from: start.global, to: end.global) { [weak self] pt in
                 self?.onPoint?(pt, .drag)
             }
-            guard ok else { return .unsure("Drag was interrupted before completion.") }
+            guard ok else { return .unsure("Déplacement interrompu.") }
             acted = true
             actionNote = "Dragged."
             if step.check == nil { await briefSettle(ms: 100) }
@@ -330,7 +330,7 @@ import Foundation
         if ready.frontmost {
             return .did("Activated \(query).")
         }
-        return .unsure("Launched \"\(query)\", but it didn't come to the front.")
+        return .unsure("L’application « \(query) » a démarré sans passer au premier plan.")
     }
 
     private func openURL(_ url: URL) async -> MacOutcome {
@@ -353,7 +353,7 @@ import Foundation
         }
         if let pid = targetPID {
             let ready = await waitForFrontmost(pid: pid, requireWindow: true, limit: 6.0)
-            return ready.frontmost ? .did("Opened \(url.absoluteString).") : .unsure("Opened URL, but browser didn't come to the front.")
+            return ready.frontmost ? .did("Opened \(url.absoluteString).") : .unsure("Le lien a été ouvert, mais le navigateur n’est pas passé au premier plan.")
         }
         await briefSettle(ms: 200)
         return .did("Opened \(url.absoluteString).")
@@ -524,7 +524,7 @@ import Foundation
             }
             if text.isEmpty {
                 guard await MacEvents.pressChord(MacKeys.Chord(keyCode: CGKeyCode(kVK_Delete), flags: [])) else {
-                    return .unsure("Selected text, then cancelled before clearing.")
+                    return .unsure("Texte sélectionné. Annulation avant effacement.")
                 }
             }
         }
@@ -537,14 +537,14 @@ import Foundation
                 sent = await MacEvents.typeUnicode(text)
             }
             guard sent else {
-                return .unsure("Typing was interrupted; part of the text may have been entered.")
+                return .unsure("La saisie a été interrompue. Une partie du texte a peut-être été saisie.")
             }
         }
 
         if submit {
             try? await Task.sleep(nanoseconds: 25_000_000)
             guard await MacEvents.pressReturn() else {
-                return .unsure("Typed text, then cancelled before pressing Return.")
+                return .unsure("Texte saisi. Annulation avant la touche Entrée.")
             }
         }
 

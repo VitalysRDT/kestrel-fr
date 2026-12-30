@@ -1,5 +1,6 @@
 name: MobileDive
 options:
+  developmentLanguage: fr
   deploymentTarget:
     iOS: '27.0'
 packages:
@@ -14,7 +15,7 @@ settings:
     ENABLE_DEBUG_DYLIB: NO
     SUPPORTS_MACCATALYST: NO
     MARKETING_VERSION: '1.0'
-    CURRENT_PROJECT_VERSION: 59
+    CURRENT_PROJECT_VERSION: 61
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     DEAD_CODE_STRIPPING: YES
 targets:
@@ -69,15 +70,15 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
-        NSLocalNetworkUsageDescription: "Pair this device for on-device control, and reach your computer or a server at home if you choose one to plan."
+        NSLocalNetworkUsageDescription: "Jumeler cet appareil pour le contrôler et joindre votre ordinateur ou votre serveur local si vous le choisissez pour planifier les actions."
         # To know whether to offer Clash Mi or the profile for it.
         LSApplicationQueriesSchemes: [clashmi]
         # Only addresses at home may use plain HTTP. ProviderWire checks it too.
         NSAppTransportSecurity: {NSAllowsLocalNetworking: true}
-        NSContactsUsageDescription: Kestrel uses the names to write them right when you say them. They stay on this device.
-        NSSpeechRecognitionUsageDescription: Your words become text on this device. The sound isn’t sent anywhere.
-        NSCameraUsageDescription: "The WebRTC library supports camera video. Kestrel shares only your screen and microphone during a session and does not request camera access."
-        NSMicrophoneUsageDescription: "Kestrel listens during a call. With the planner, your voice stays on this device and only the words are sent. With Skydive, your voice goes to OpenAI."
+        NSContactsUsageDescription: Kestrel utilise les noms de vos contacts pour les orthographier correctement. Ils restent sur cet appareil.
+        NSSpeechRecognitionUsageDescription: Vos paroles sont transcrites sur cet appareil. Le son n’est pas transmis par le moteur de dictée.
+        NSCameraUsageDescription: "WebRTC prend en charge la vidéo. Kestrel utilise uniquement l’écran et le micro pendant la session et ne demande pas l’accès à la caméra."
+        NSMicrophoneUsageDescription: "Kestrel vous écoute pendant l’appel. Avec le planificateur, seule la transcription de vos paroles est envoyée. Avec Skydive, votre voix est transmise à OpenAI."
         UIBackgroundModes: [audio, screen-capture]
         NSBonjourServices: ["_remotepairing-pairable-host._tcp", "_remotepairing._tcp", "_mobiledive._tcp"]
         BGTaskSchedulerPermittedIdentifiers: ["$(PRODUCT_BUNDLE_IDENTIFIER).pairing.*"]

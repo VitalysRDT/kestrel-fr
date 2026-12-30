@@ -9,9 +9,9 @@ import ActivityKit
 
 enum CallDestination: String, AppEnum {
     case start, stop, refresh, hold
-    static var typeDisplayRepresentation: TypeDisplayRepresentation { "Kestrel call" }
+    static var typeDisplayRepresentation: TypeDisplayRepresentation { "Appel Kestrel" }
     static var caseDisplayRepresentations: [Self: DisplayRepresentation] {
-        [.start: "Start a Call", .stop: "Stop Call", .refresh: "Refresh Call Status", .hold: "Pause or Continue"]
+        [.start: "Démarrer un appel", .stop: "Terminer l’appel", .refresh: "Actualiser l’état de l’appel", .hold: "Suspendre ou reprendre"]
     }
 }
 
@@ -35,7 +35,7 @@ struct DiveControlIntent: AppIntent {
     static var supportedModes: IntentModes { .background }
     static var allowedExecutionTargets: IntentExecutionTargets { .main }
     static var isDiscoverable: Bool { false }
-    @Parameter(title: "Call") var target: CallDestination
+    @Parameter(title: "Appel") var target: CallDestination
 
     init() {}
     init(_ target: CallDestination) { self.target = target }

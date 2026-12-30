@@ -42,9 +42,9 @@ import Testing
         }
         #expect(note([]) == "P")
         #expect(note([one]) == "a@example.com")
-        #expect(note([one, one]) == "2 accounts")
-        #expect(note([], "browser").contains("browser"))
-        #expect(note([], "noinstall").contains("installed"))
+        #expect(note([one, one]) == "2 comptes")
+        #expect(note([], "browser").contains("navigateur"))
+        #expect(note([], "noinstall").contains("installation"))
         #expect(note([], "browser", for: "claude") == "P", "another service's sign-in isn't this one's")
     }
 

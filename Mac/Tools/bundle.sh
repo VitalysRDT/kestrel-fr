@@ -78,7 +78,7 @@ cat > "$CONTENTS/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
-    <string>en</string>
+    <string>fr</string>
     <key>CFBundleDisplayName</key>
     <string>Kestrel</string>
     <key>CFBundleExecutable</key>
@@ -106,11 +106,11 @@ cat > "$CONTENTS/Info.plist" <<PLIST
     <key>KestrelUpdates</key>
     <$([[ "${RELEASE:-0}" == 1 && "${KESTREL_FR_PACKAGE:-0}" != 1 ]] && echo true || echo false)/>
     <key>NSContactsUsageDescription</key>
-    <string>Kestrel uses the names to write them right when you say them. They stay on this Mac.</string>
+    <string>Kestrel utilise les noms de vos contacts pour les orthographier correctement. Ils restent sur ce Mac.</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Kestrel listens for your voice requests while a call is active.</string>
+    <string>Kestrel écoute vos demandes vocales pendant l’appel.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
-    <string>Kestrel turns your voice into text on this Mac.</string>
+    <string>Kestrel transcrit vos paroles localement sur ce Mac.</string>
 </dict>
 </plist>
 PLIST

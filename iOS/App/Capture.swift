@@ -372,7 +372,7 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
                 }
                 guard let rendered = renderer.createCGImage(scaled, from: scaled.extent.integral,
                                                             format: .RGBA8, colorSpace: space) else {
-                    finish("Couldn’t read the screen. Stop sharing and try again.")
+                    finish("Écran illisible. Arrêtez le partage puis réessayez.")
                     return nil
                 }
                 output = rendered
@@ -451,7 +451,7 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
     func stream(_ stream: SCStream, didStopWithError error: Error) {
         let diagnostic = Self.streamDiagnostic(error as NSError, domain: SCStreamErrorDomain,
                                                userStopped: SCStreamError.userStopped.rawValue)
-        finish(diagnostic == nil ? nil : "Screen sharing ended. Start again when you're ready.",
+        finish(diagnostic == nil ? nil : "Partage d’écran terminé. Vous pouvez le relancer à tout moment.",
                diagnostic: diagnostic)
     }
     func stream(_ stream: SCStream, didOutputSampleBuffer sample: CMSampleBuffer, of type: SCStreamOutputType) {
@@ -471,7 +471,7 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
                     destination?(data)
                 }
             } catch {
-                finish("The microphone format changed. Check the input and try again.")
+                finish("Le format du micro a changé. Vérifiez l’entrée audio et réessayez.")
             }
         case .screen:
             receiveFrame(sample)
@@ -507,7 +507,7 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
         } else {
             guard CVPixelBufferGetHeight(pixels) > CVPixelBufferGetWidth(pixels),
                   orientation == nil || orientation == CGImagePropertyOrientation.up.rawValue else {
-                finish("Turn your iPhone upright, then start again.")
+                finish("Placez votre iPhone à la verticale, puis recommencez.")
                 return
             }
         }
@@ -733,16 +733,16 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
             guard let self, stage == .permission else { return }
             guard granted else {
                 let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Kestrel"
-                end("Allow Microphone in Settings → Apps → \(name).")
+                end("Autorisez le micro dans Réglages → Apps → \(name).")
                 return
             }
             let app = UIApplication.shared
             guard app.isProtectedDataAvailable,
                   (app.applicationState == .background) == fromControl else {
-                end("Return to the app to start sharing.")
+                end("Revenez dans l’app pour démarrer le partage.")
                 return
             }
-            guard picker.isAvailable else { end("End any other screen sharing session and try again."); return }
+            guard picker.isAvailable else { end("Arrêtez tout autre partage d’écran et réessayez."); return }
             stage = .picker
             picker.add(self)
             observing = true
@@ -761,14 +761,14 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
         }
     }
     nonisolated func contentSharingPickerStartDidFailWithError(_ error: Error) {
-        Task { @MainActor [weak self] in self?.end("Couldn’t open screen sharing. Please try again.") }
+        Task { @MainActor [weak self] in self?.end("Impossible de démarrer le partage d’écran. Réessayez.") }
     }
     nonisolated func contentSharingPicker(_ picker: SCContentSharingPicker, didUpdateWith filter: SCContentFilter,
                                           for stream: SCStream?) {
         Task { @MainActor [weak self] in
             guard let self, observing, stage != .ended else { return }
-            guard filter.style == .display else { end("Choose Share Entire Screen to control other apps."); return }
-            guard filter.isMicrophoneEnabled else { end("In the sharing panel, turn on Microphone first. Then choose Share Entire Screen."); return }
+            guard filter.style == .display else { end("Sélectionnez « Partager tout l’écran » pour contrôler les autres apps."); return }
+            guard filter.isMicrophoneEnabled else { end("Dans le panneau de partage, activez le micro, puis choisissez « Partager tout l’écran »."); return }
             guard stage == .picker else { return }
             guard UIApplication.shared.isProtectedDataAvailable else { end(nil); return }
             if onApproval != nil {
@@ -792,7 +792,7 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
               filter.style == .display, filter.isMicrophoneEnabled else { end(nil); return }
         do { try onApproval() }
         catch {
-            end("Allow Live Activities for Kestrel to start a call from Control Center.")
+            end("Autorisez les activités en direct de Kestrel pour lancer un appel depuis le centre de contrôle.")
             return
         }
         stage = .starting
@@ -919,7 +919,7 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
                 // Which screen or orientation this describes may change later.
                 // Take whole frames and find the lit upright screen in them.
             } else if points.width > 0, points.height > 0 {
-                guard points.height > points.width else { end("Turn your iPhone upright and try again."); return }
+                guard points.height > points.width else { end("Placez votre iPhone à la verticale et réessayez."); return }
                 let scale = min(max(1, CGFloat(filter.pointPixelScale)), 1536 / points.height)
                 config.width = max(2, Int((points.width * scale / 2).rounded()) * 2)
                 config.height = max(2, Int((points.height * scale / 2).rounded()) * 2)
@@ -963,7 +963,7 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
                     // Folding or rotating can pause frames briefly.
                     let gap: TimeInterval = (adapts || pose?.adapts == true) ? 6 : 2
                     if (stage == .starting && now - start > 12) || now - (unavailableSince ?? now) > gap {
-                        end("Screen sharing paused. Return to the app and try again.")
+                        end("Partage d’écran en pause. Revenez dans l’app et réessayez.")
                         return
                     }
                     if stage == .live {
@@ -972,11 +972,11 @@ private final class PhoneMedia: NSObject, SCStreamOutput, SCStreamDelegate, @unc
                         case .fine: break
                         case .reclaim: if !systemSpeech { Self.reclaim() }
                         case .lost:
-                            end("Another app kept the microphone, so the call ended. Start again when it’s free.")
+                            end("Une autre app utilise le micro. Relancez l’appel quand il sera disponible.")
                             return
                         }
                     } else if now - max(start, lastAudioAt) > 6 {
-                        end("No microphone audio. Close other screen viewers and try again.")
+                        end("Aucun son du micro. Fermez les autres apps qui utilisent l’écran et réessayez.")
                         return
                     }
                 }

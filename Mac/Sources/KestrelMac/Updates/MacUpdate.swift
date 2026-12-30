@@ -10,7 +10,7 @@ enum MacUpdate {
     /// Nil when this copy can be replaced. A copy opened from the disk image can't, nor one macOS runs from a hidden place.
     static func trouble(_ bundle: URL = Bundle.main.bundleURL) -> String? {
         let here = FileManager.default.isWritableFile(atPath: bundle.deletingLastPathComponent().path) && FileManager.default.isWritableFile(atPath: bundle.path)
-        return here && !bundle.path.contains("/AppTranslocation/") ? nil : "Move Kestrel to Applications first, then open it from there."
+        return here && !bundle.path.contains("/AppTranslocation/") ? nil : "Placez d’abord Kestrel dans Applications, puis ouvrez-le depuis ce dossier."
     }
 
     static func download(_ file: NewRelease.File, progress: @escaping @Sendable (Double) -> Void) async throws -> URL {

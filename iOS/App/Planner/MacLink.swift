@@ -18,16 +18,16 @@ struct MacPair: Codable, Equatable, Sendable {
     var away: String?
     /// `mobiledive://mac?h=192.168.1.5&p=8765&k=…&i=…&a=…`, as the bridge prints it.
     init(_ link: String) throws {
-        guard let url = URLComponents(string: link.trimmingCharacters(in: .whitespacesAndNewlines)), url.scheme == "mobiledive", url.host == "mac" else { throw GlideError.account("That isn’t a link from Kestrel on your computer.") }
+        guard let url = URLComponents(string: link.trimmingCharacters(in: .whitespacesAndNewlines)), url.scheme == "mobiledive", url.host == "mac" else { throw GlideError.account("Ce lien ne provient pas de Kestrel sur votre ordinateur.") }
         func field(_ name: String) -> String? { url.queryItems?.first { $0.name == name }?.value }
-        guard let host = field("h"), !host.isEmpty, let port = field("p").flatMap(UInt16.init), port > 0, let key = field("k").flatMap(Data.init(base64URL:)), key.count == 32 else { throw GlideError.account("That link is incomplete. Copy it again.") }
+        guard let host = field("h"), !host.isEmpty, let port = field("p").flatMap(UInt16.init), port > 0, let key = field("k").flatMap(Data.init(base64URL:)), key.count == 32 else { throw GlideError.account("Lien incomplet. Copiez-le à nouveau.") }
         (self.host, self.port, self.key) = (host, port, key)
         if let face = field("i") {
-            guard let face = Data(base64URL: face), face.count == 32 else { throw GlideError.account("That link is incomplete. Copy it again.") }
+            guard let face = Data(base64URL: face), face.count == 32 else { throw GlideError.account("Lien incomplet. Copiez-le à nouveau.") }
             self.face = face
         }
         if let away = field("a") {
-            guard Self.place(away) != nil else { throw GlideError.account("That link is incomplete. Copy it again.") }
+            guard Self.place(away) != nil else { throw GlideError.account("Lien incomplet. Copiez-le à nouveau.") }
             self.away = away
         }
     }

@@ -10,8 +10,8 @@ struct NewRelease: Decodable, Equatable, Sendable {
     let mac: File?, windows: File?, ios: File?
 
     private struct Sealed: Decodable { let release: String, signature: Data }
-    static let feed = URL(string: "https://github.com/afreedy/kestrel-ios/releases/latest/download/update.json")!
-    static let page = URL(string: "https://github.com/afreedy/kestrel-ios/releases/latest")!
+    static let feed = URL(string: "https://github.com/VitalysRDT/kestrel-fr/releases/latest/download/update.json")!
+    static let page = URL(string: "https://github.com/VitalysRDT/kestrel-fr/releases/latest")!
     static let key = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEcic5soqlo5ZY3JCaCLGiBnYS2ngiGiHUYpmMALf1L3oypQGSTV5FBaUgLj+BMt/x0mku3F4F+9Jt82F11/WY5Q=="
 
     /// Nil unless the signature fits.

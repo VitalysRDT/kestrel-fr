@@ -104,21 +104,21 @@ struct HotKeySpec: Codable, Equatable, Sendable {
             UInt32(kVK_CapsLock), UInt32(kVK_Function),
         ]
         if modifierKeyCodes.contains(keyCode) {
-            return "Press a key along with a modifier."
+            return "Associez une touche à une touche de modification."
         }
         if keyCode == UInt32(kVK_Escape) && carbonModifiers == 0 {
-            return "Escape alone ends a call when pressed twice."
+            return "Deux pressions sur Échap mettent fin à l’appel."
         }
         let hasMainModifier = (carbonModifiers & UInt32(cmdKey | optionKey | controlKey)) != 0
         if !hasMainModifier && !Self.isFunctionKey(keyCode) {
-            return "Include Control, Option or Command."
+            return "Ajoutez Contrôle, Option ou Commande."
         }
         // Protect core macOS system shortcuts.
         let cmdOnly = carbonModifiers == UInt32(cmdKey)
         if cmdOnly {
             switch Int(keyCode) {
             case kVK_ANSI_Q, kVK_ANSI_W, kVK_ANSI_H, kVK_ANSI_M, kVK_Tab, kVK_Space:
-                return "macOS uses that shortcut."
+                return "Ce raccourci est réservé par macOS."
             default: break
             }
         }
@@ -331,7 +331,7 @@ final class HotKeyManager {
         isRecording = false
         if let reason = spec.validationError {
             if activeToken == nil { _ = register(current) }
-            return .refused("\(reason) Keeping \(current.displayString).")
+            return .refused("\(reason) Raccourci conservé : \(current.displayString).")
         }
         if spec == current, activeToken != nil {
             return .applied(spec)
@@ -342,7 +342,7 @@ final class HotKeyManager {
         let eventID = EventHotKeyID(signature: signature, id: newID)
         guard let newToken = registrar(spec.keyCode, spec.carbonModifiers, eventID) else {
             if activeToken == nil { _ = register(current) }
-            return .refused("macOS refused \(spec.displayString). Keeping \(current.displayString).")
+            return .refused("macOS a refusé \(spec.displayString). Raccourci conservé : \(current.displayString).")
         }
         activeToken?.release()
         activeToken = newToken

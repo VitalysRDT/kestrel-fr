@@ -216,7 +216,7 @@ cat >> "$swiftfile" <<'SWIFT'
             .downloading(99),.downloading(100),.downloading(101),.connecting,.signing,.installing,.verifying]
         let values=preparation.compactMap(\.progress)
         precondition(SupportStep.idle.progress == nil && SupportStep.offer.progress == nil)
-        precondition(preparation.allSatisfy { $0.busy && $0.title == "Preparing" })
+        precondition(preparation.allSatisfy { $0.busy && $0.title == "Préparation" })
         precondition(values.count==preparation.count && values==values.sorted())
         precondition(values.allSatisfy { $0>0 && $0<1 })
         // One process per group, because the stand-ins share one scenario.

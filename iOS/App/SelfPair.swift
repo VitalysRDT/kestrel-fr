@@ -35,7 +35,7 @@ import UIKit
         self.completion = completion
         NotificationCenter.default.addObserver(self, selector: #selector(locked),
             name: UIApplication.protectedDataWillBecomeUnavailableNotification, object: nil)
-        background = app.beginBackgroundTask(withName: "Pair this \(DeviceForm.name)") { [weak self] in
+        background = app.beginBackgroundTask(withName: "Jumeler cet \(DeviceForm.name)") { [weak self] in
             MainActor.assumeIsolated {
                 guard let self else { return }
                 // Once iOS runs the continued task it keeps the app awake.
@@ -227,8 +227,8 @@ import UIKit
         self.expired = expired
         Self.current = self
         waiting = true
-        let request = BGContinuedProcessingTaskRequest(identifier: Self.identifier, title: "Pair with Kestrel",
-            subtitle: "Settings › Privacy & Security › Developer Mode")
+        let request = BGContinuedProcessingTaskRequest(identifier: Self.identifier, title: "Jumeler avec Kestrel",
+            subtitle: "Réglages › Confidentialité et sécurité › Mode développeur")
         request.strategy = .fail
         // If iOS declines, the short background allowance still applies and its
         // own expiration ends the attempt.
@@ -265,7 +265,7 @@ import UIKit
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.identifier)
             return
         }
-        if paired { task.updateTitle("Paired", subtitle: "Return to Kestrel") }
+        if paired { task.updateTitle("Jumelé", subtitle: "Revenir à Kestrel") }
         task.progress.completedUnitCount = task.progress.totalUnitCount
         task.setTaskCompleted(success: paired)
         self.task = nil
@@ -283,7 +283,7 @@ private final class PairConnection: @unchecked Sendable {
 
 private func runPairWorker(_ work: @escaping @Sendable () -> Void) {
     let thread = Thread(block: work)
-    thread.name = "Kestrel local pairing"
+    thread.name = "Jumelage local Kestrel"
     thread.qualityOfService = .userInitiated
     thread.stackSize = 8 * 1024 * 1024
     thread.start()

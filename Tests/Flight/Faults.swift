@@ -179,7 +179,7 @@ import Foundation
         t=await connect{_,n in n==1 ? (.dial,.timeout):(.done,.none)}
         check(t.fault==nil && t.opens.count==2,"one quick retry")
         t=await connect{_,_ in (.dial,.refused)}
-        check(t.fault?.code==31 && t.fault?.trace?.contains("searched")==true && t.opens==[49152,49152],"nothing found anywhere")
+        check(t.fault?.code==31 && t.fault?.trace?.contains("recherche effectuée")==true && t.opens==[49152,49152],"nothing found anywhere")
         t=await connect(sweep:.init(tried:49,answeredForAll:true)){_,_ in (.greeting,.closed)}
         check(t.fault?.code==32,"something answers for the address")
         t=await connect(denied:true){_,_ in (.done,.none)}

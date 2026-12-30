@@ -93,7 +93,7 @@ import DiveVoice
         }
     }
     #else
-    static let speakers = [(id: "a", name: "Zoey", about: "American, upbeat"), (id: "b", name: "Hugh", about: "British, soft")]
+    static let speakers = [(id: "a", name: "Zoey", about: "Américain, enjoué"), (id: "b", name: "Hugh", about: "Britannique, doux")]
     private var trusted: Bool { true }
     private init() {}
     func forgive() {}

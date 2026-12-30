@@ -4,8 +4,8 @@ import Observation
 /// One press of the Action button, or a word to Siri. A second one ends the call.
 /// It starts whichever AI its owner picked. Saved shortcuts keep the type's name.
 struct StartSkydive: AppIntent {
-    static let title: LocalizedStringResource = "Start a Call"
-    static let description = IntentDescription("Starts a call from the app you’re in. During a call, it ends the call.")
+    static let title: LocalizedStringResource = "Démarrer un appel"
+    static let description = IntentDescription("Démarre un appel depuis l’app actuelle ou termine l’appel en cours.")
     /// Setup and cellular recovery can bring the app to the front.
     static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
     static var allowedExecutionTargets: IntentExecutionTargets { .main }
@@ -28,8 +28,8 @@ struct DiveShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: StartSkydive(),
-            phrases: ["Start \(.applicationName)", "Start a call with \(.applicationName)", "Talk to \(.applicationName)"],
-            shortTitle: "Start a Call",
+            phrases: ["Démarre \(.applicationName)", "Démarre un appel avec \(.applicationName)", "Parler à \(.applicationName)"],
+            shortTitle: "Démarrer un appel",
             systemImageName: "mic.fill")
     }
     static let shortcutTileColor: ShortcutTileColor = .navy

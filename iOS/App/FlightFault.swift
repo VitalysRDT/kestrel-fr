@@ -31,238 +31,238 @@ extension FlightFault: LocalizedError { var errorDescription: String? { message 
 
 extension FlightFault {
     // MARK: 10–19 Pairing
-    static let localNetwork = Self(code: 10, title: "Allow Local Network",
-        message: "iOS blocked Kestrel from finding this iPhone.",
-        steps: ["Tap Open Settings and turn on Local Network.",
-                "If it’s missing, open Settings → Privacy & Security → Local Network and turn on Kestrel.",
-                "Come back and try again."], fix: .appSettings)
-    static let pairWiFi = Self(code: 11, title: "Join Wi-Fi to pair",
-        message: "iOS only pairs over Wi-Fi. The network doesn’t need internet access.",
-        steps: ["Turn off Airplane Mode and join a Wi-Fi network you trust.",
-                "If you’re away from Wi-Fi, another phone’s hotspot works.",
-                "Tap Pair again."], fix: .pair)
-    static let pairTimeout = Self(code: 12, title: "Pairing timed out",
-        message: "iOS didn’t get a confirmation before Kestrel had to stop waiting.",
-        steps: ["Tap Pair again, then go straight to Settings → Privacy & Security → Developer Mode.",
-                "If Developer Mode isn’t listed, wait 10 seconds, close Settings from the app switcher and open it again. It can appear while Kestrel is waiting to pair.",
-                "Turn on Developer Mode if it’s off. After the restart, unlock, confirm and pair again.",
-                "Choose Kestrel and approve."], fix: .pair)
-    static let pairDeclined = Self(code: 13, title: "Pairing didn’t finish",
-        message: "iOS opened the connection but didn’t confirm the pairing.",
-        steps: ["Tap Pair again and choose Kestrel in Developer Mode.",
-                "If it fails twice, restart your iPhone."], fix: .pair)
-    static let pairLocked = Self(code: 14, title: "Keep your iPhone unlocked",
-        message: "The phone locked before pairing finished.",
-        steps: ["Unlock your iPhone and tap Pair again."], fix: .pair)
-    static let pairSaved = Self(code: 15, title: "Pair this iPhone again",
-        message: "Kestrel couldn’t read its saved pairing.",
-        steps: ["Unlock your iPhone and tap Pair again."], fix: .pair)
-    static let pairSetup = Self(code: 16, title: "Couldn’t start pairing",
-        message: "Kestrel couldn’t open its pairing service.",
-        steps: ["Close Kestrel from the app switcher and open it again.",
-                "Tap Pair again. If it still fails, restart your iPhone."], fix: .pair)
+    static let localNetwork = Self(code: 10, title: "Autoriser le réseau local",
+        message: "iOS empêche Kestrel de détecter cet iPhone.",
+        steps: ["Touchez « Ouvrir les réglages » et activez Réseau local.",
+                "Si cette option manque, ouvrez Réglages → Confidentialité et sécurité → Réseau local et activez Kestrel.",
+                "Revenez ici et réessayez."], fix: .appSettings)
+    static let pairWiFi = Self(code: 11, title: "Wi-Fi requis pour le jumelage",
+        message: "Le jumelage iOS nécessite le Wi-Fi. Une connexion Internet n’est pas nécessaire.",
+        steps: ["Désactivez le mode Avion et rejoignez un réseau Wi-Fi de confiance.",
+                "Vous pouvez aussi utiliser le partage de connexion d’un autre téléphone.",
+                "Touchez « Répéter le jumelage »."], fix: .pair)
+    static let pairTimeout = Self(code: 12, title: "Délai de jumelage dépassé",
+        message: "iOS n’a pas confirmé le jumelage dans le délai prévu.",
+        steps: ["Touchez « Répéter le jumelage », puis ouvrez Réglages → Confidentialité et sécurité → Mode développeur.",
+                "Si le mode développeur manque, attendez dix secondes, fermez Réglages depuis le sélecteur d’apps et rouvrez-le pendant le jumelage.",
+                "Activez le mode développeur. Après le redémarrage, déverrouillez l’appareil, confirmez et recommencez le jumelage.",
+                "Choisissez Kestrel et confirmez."], fix: .pair)
+    static let pairDeclined = Self(code: 13, title: "Jumelage incomplet",
+        message: "iOS a ouvert la connexion sans confirmer le jumelage.",
+        steps: ["Touchez « Répéter le jumelage » et sélectionnez Kestrel dans Mode développeur.",
+                "Après deux échecs, redémarrez votre iPhone."], fix: .pair)
+    static let pairLocked = Self(code: 14, title: "Gardez votre iPhone déverrouillé",
+        message: "Le téléphone s’est verrouillé avant la fin du jumelage.",
+        steps: ["Déverrouillez votre iPhone et recommencez le jumelage."], fix: .pair)
+    static let pairSaved = Self(code: 15, title: "Renouvelez le jumelage de cet iPhone",
+        message: "Kestrel ne peut pas lire le jumelage enregistré.",
+        steps: ["Déverrouillez votre iPhone et recommencez le jumelage."], fix: .pair)
+    static let pairSetup = Self(code: 16, title: "Impossible de lancer le jumelage",
+        message: "Kestrel ne peut pas ouvrir son service de jumelage.",
+        steps: ["Fermez Kestrel depuis le sélecteur d’apps et rouvrez-le.",
+                "Touchez « Répéter le jumelage ». En cas de nouvel échec, redémarrez votre iPhone."], fix: .pair)
 
     // MARK: 20–29 Local VPN
-    static let vpnPermission = Self(code: 20, title: "Allow the local VPN",
-        message: "iOS needs your approval to add Kestrel Local. It only connects this iPhone to itself.",
-        steps: ["Tap Try again, then Allow, and enter your passcode.",
-                "On a work or school iPhone, an administrator may block VPNs."])
-    static let vpnStart = Self(code: 21, title: "The local VPN didn’t start",
-        message: "Another VPN or a VPN rule may be holding the connection.",
-        steps: ["In Settings → General → VPN & Device Management, disconnect other VPNs.",
-                "Turn off Connect On Demand for any VPN that keeps coming back.",
-                "Tap Try again."])
-    static let vpnLost = Self(code: 22, title: "The local VPN stopped",
-        message: "Something turned off Kestrel Local while it was in use. That’s usually another VPN reconnecting.",
-        steps: ["Turn off Connect On Demand for your other VPN, or disconnect it for now.",
-                "Tap Try again."])
-    static let vpnStop = Self(code: 23, title: "Turn off the local VPN",
-        message: "Kestrel couldn’t confirm that Kestrel Local is off.",
-        steps: ["In Settings → General → VPN & Device Management → VPN, turn off Kestrel Local.",
-                "Come back and try again."])
+    static let vpnPermission = Self(code: 20, title: "Autorisez le VPN local",
+        message: "iOS demande votre accord pour ajouter Kestrel Local. Ce VPN relie cet iPhone à lui-même.",
+        steps: ["Touchez « Réessayer », puis « Autoriser », et saisissez votre code.",
+                "L’administrateur d’un iPhone professionnel ou scolaire peut bloquer les VPN."])
+    static let vpnStart = Self(code: 21, title: "Échec du démarrage du VPN local",
+        message: "Un autre VPN ou une règle de connexion peut bloquer le démarrage.",
+        steps: ["Dans Réglages → Général → VPN et gestion de l’appareil, déconnectez les autres VPN.",
+                "Si un VPN se reconnecte, désactivez sa connexion à la demande.",
+                "Touchez « Réessayer »."])
+    static let vpnLost = Self(code: 22, title: "VPN local interrompu",
+        message: "Kestrel Local a été désactivé pendant son utilisation. Un autre VPN s’est probablement reconnecté.",
+        steps: ["Désactivez la connexion à la demande de votre autre VPN ou déconnectez-le provisoirement.",
+                "Touchez « Réessayer »."])
+    static let vpnStop = Self(code: 23, title: "Désactivez le VPN local",
+        message: "Kestrel n’a pas pu confirmer l’arrêt de Kestrel Local.",
+        steps: ["Dans Réglages → Général → VPN et gestion de l’appareil → VPN, désactivez Kestrel Local.",
+                "Revenez ici et réessayez."])
 
     /// Only in builds signed with a free Apple account, which have no VPN of their own.
-    static let borrowedVPN = Self(code: 24, title: "Turn on Clash Mi",
-        message: "A free Apple account can’t sign Kestrel’s own VPN, so this copy reaches this iPhone through a free app, Clash Mi.",
-        steps: ["Get Clash Mi from the App Store.",
-                "Add Kestrel’s profile and choose Built-in - no Overwrite.",
-                "Connect in Clash Mi and allow the VPN.",
-                "Come back. Kestrel carries on by itself."])
+    static let borrowedVPN = Self(code: 24, title: "Activez Clash Mi",
+        message: "Un compte Apple gratuit ne permet pas de signer le VPN de Kestrel. Cette version utilise l’app gratuite Clash Mi pour se connecter à cet iPhone.",
+        steps: ["Téléchargez Clash Mi sur l’App Store.",
+                "Ajoutez le profil Kestrel et choisissez « Built-in - no Overwrite ».",
+                "Connectez-vous dans Clash Mi et autorisez le VPN.",
+                "Revenez ici. Kestrel reprendra automatiquement."])
 
     // MARK: 30–39 Opening controls
-    static let cellular = Self(code: 30, title: "Start once without cellular",
-        message: "iOS refuses new control connections while cellular is the only network.",
-        steps: ["Join Wi-Fi, or turn on Airplane Mode in Control Center.",
-                "Tap Try again and wait for Kestrel to connect.",
-                "Turn cellular back on when asked. The session keeps working."])
-    static let notFound = Self(code: 31, title: "Controls aren’t running",
-        message: "iOS isn’t offering its control service on this iPhone right now.",
-        steps: ["Check that Developer Mode is on in Settings → Privacy & Security.",
-                "Join Wi-Fi.",
-                "Restart your iPhone, unlock it and try again. A restart starts the service again."])
-    static let occupied = Self(code: 32, title: "Another VPN is answering",
-        message: "Something else replied at the address Kestrel uses to reach this iPhone.",
-        steps: ["Disconnect other VPN, proxy and ad-blocking apps.",
-                "Tap Try again. If it still happens, restart your iPhone."])
-    static let pairingRejected = Self(code: 33, title: "Pair this iPhone again",
-        message: "iOS no longer recognizes this pairing. That happens after a passcode change, a reset or removing Kestrel in Developer Mode.",
-        steps: ["Join Wi-Fi and tap Pair again.",
-                "Choose Kestrel in Settings → Privacy & Security → Developer Mode."], fix: .pair)
-    static let identity = Self(code: 34, title: "That wasn’t this iPhone",
-        message: "The device that answered couldn’t prove it’s the iPhone you paired. Kestrel stopped before sending anything.",
-        steps: ["Disconnect other VPNs and try again.",
-                "If you restored or replaced this iPhone, pair it again."], fix: .pair)
-    static let verification = Self(code: 35, title: "The pairing check stalled",
-        message: "iOS answered, then stopped before confirming the pairing.",
-        steps: ["Keep the phone unlocked and tap Try again.",
-                "If it fails twice, restart your iPhone.",
-                "Still stuck? Open Settings here and choose Pair again."])
-    static let tunnel = Self(code: 36, title: "The control connection stalled",
-        message: "iOS recognized this iPhone but didn’t finish opening its secure control connection. Kestrel already tried again.",
-        steps: ["Restart your iPhone, unlock it and try again.",
-                "Disconnect other VPNs.",
-                "If it continues, choose Pair again in Settings here."])
-    static let services = Self(code: 37, title: "iOS controls didn’t respond",
-        message: "The secure connection opened, but iOS didn’t list its control services.",
-        steps: ["Wait a few seconds and tap Try again.", "If it fails twice, restart your iPhone."])
-    static let locked = Self(code: 38, title: "Unlock your iPhone",
-        message: "iOS only opens controls while the phone is unlocked.",
-        steps: ["Unlock your iPhone and tap Try again."])
-    static let internalProblem = Self(code: 39, title: "Something went wrong in Kestrel",
-        message: "The connection couldn’t start inside the app.",
-        steps: ["Close Kestrel from the app switcher and open it again.",
-                "If it keeps happening, tap Details and send the report."])
+    static let cellular = Self(code: 30, title: "Premier démarrage sans réseau mobile",
+        message: "iOS refuse les nouvelles connexions de commande si seul le réseau mobile est disponible.",
+        steps: ["Rejoignez un réseau Wi-Fi ou activez le mode Avion dans le centre de contrôle.",
+                "Touchez « Réessayer » et attendez la connexion.",
+                "Réactivez les données cellulaires à la demande de Kestrel. La session continuera."])
+    static let notFound = Self(code: 31, title: "Commandes indisponibles",
+        message: "Le service de commande iOS est indisponible sur cet iPhone.",
+        steps: ["Vérifiez le mode développeur dans Réglages → Confidentialité et sécurité.",
+                "Connectez-vous au Wi-Fi.",
+                "Redémarrez votre iPhone pour relancer le service, déverrouillez-le et réessayez."])
+    static let occupied = Self(code: 32, title: "Un autre VPN répond",
+        message: "Un autre service a répondu à l’adresse utilisée par Kestrel pour joindre cet iPhone.",
+        steps: ["Déconnectez les autres VPN, les proxys et les bloqueurs de publicité.",
+                "Touchez « Réessayer ». Si le problème persiste, redémarrez votre iPhone."])
+    static let pairingRejected = Self(code: 33, title: "Renouvelez le jumelage de cet iPhone",
+        message: "iOS ne reconnaît plus ce jumelage. Cela peut arriver après une modification du code, une réinitialisation ou la suppression de Kestrel dans le mode développeur.",
+        steps: ["Connectez-vous au Wi-Fi et touchez « Répéter le jumelage ».",
+                "Choisissez Kestrel dans Réglages → Confidentialité et sécurité → Mode développeur."], fix: .pair)
+    static let identity = Self(code: 34, title: "Identité de l’iPhone non confirmée",
+        message: "L’appareil qui a répondu n’a pas pu confirmer son identité. Kestrel s’est arrêté sans rien envoyer.",
+        steps: ["Déconnectez les autres VPN et réessayez.",
+                "Si vous avez restauré ou remplacé cet iPhone, recommencez le jumelage."], fix: .pair)
+    static let verification = Self(code: 35, title: "Vérification du jumelage bloquée",
+        message: "iOS a cessé de répondre avant de confirmer le jumelage.",
+        steps: ["Gardez le téléphone déverrouillé et touchez « Réessayer ».",
+                "Après deux échecs, redémarrez votre iPhone.",
+                "Si nécessaire, ouvrez les réglages de Kestrel et touchez « Répéter le jumelage »."])
+    static let tunnel = Self(code: 36, title: "Connexion de commande bloquée",
+        message: "iOS a reconnu cet iPhone sans terminer la connexion sécurisée. Kestrel a déjà réessayé.",
+        steps: ["Redémarrez votre iPhone, déverrouillez-le et réessayez.",
+                "Déconnectez les autres VPN.",
+                "Si nécessaire, choisissez « Répéter le jumelage » dans les réglages de Kestrel."])
+    static let services = Self(code: 37, title: "Les commandes iOS ne répondent pas",
+        message: "La connexion sécurisée est ouverte, mais iOS n’a pas indiqué les services disponibles.",
+        steps: ["Patientez quelques secondes et touchez « Réessayer ».", "Après deux échecs, redémarrez votre iPhone."])
+    static let locked = Self(code: 38, title: "Déverrouillez votre iPhone",
+        message: "iOS autorise les commandes uniquement lorsque le téléphone est déverrouillé.",
+        steps: ["Déverrouillez votre iPhone et touchez « Réessayer »."])
+    static let internalProblem = Self(code: 39, title: "Erreur dans Kestrel",
+        message: "L’app n’a pas pu ouvrir la connexion.",
+        steps: ["Fermez Kestrel depuis le sélecteur d’apps et rouvrez-le.",
+                "Si le problème persiste, touchez « Détails » et envoyez le rapport."])
 
     // MARK: 40–59 Developer support
-    static let developerMode = Self(code: 40, title: "Turn on Developer Mode",
-        message: "iOS only offers these controls while Developer Mode is on.",
-        steps: ["Open Settings → Privacy & Security → Developer Mode and turn it on.",
-                "Restart, unlock, tap Turn On and enter your passcode.",
-                "Come back and tap Try again."])
-    static let supportWiFi = Self(code: 41, title: "Join Wi-Fi",
-        message: "Setup downloads 20.5 MB and needs Wi-Fi once. You can use cellular afterward.",
-        steps: ["Join a Wi-Fi network with internet access.", "Tap Try again."], fix: .prepare)
-    static let download = Self(code: 42, title: "The download didn’t finish",
-        message: "Kestrel couldn’t get Apple’s control files from GitHub or its backup, jsDelivr. Finished files are kept.",
-        steps: ["Check that this Wi-Fi has internet access.",
-                "If your network blocks both sites, connect your usual VPN and tap Try again. The download runs before the local VPN starts."],
+    static let developerMode = Self(code: 40, title: "Activez le mode développeur",
+        message: "iOS exige le mode développeur pour ces commandes.",
+        steps: ["Activez le mode développeur dans Réglages → Confidentialité et sécurité.",
+                "Redémarrez, déverrouillez l’appareil, touchez « Activer » et saisissez votre code.",
+                "Revenez ici et touchez « Réessayer »."])
+    static let supportWiFi = Self(code: 41, title: "Connectez-vous au Wi-Fi",
+        message: "La configuration nécessite un téléchargement unique de 20,5 Mo en Wi-Fi. Vous pourrez ensuite utiliser les données cellulaires.",
+        steps: ["Choisissez un réseau Wi-Fi avec accès à Internet.", "Touchez « Réessayer »."], fix: .prepare)
+    static let download = Self(code: 42, title: "Téléchargement incomplet",
+        message: "Impossible de récupérer les fichiers Apple sur GitHub ou son miroir jsDelivr. Les fichiers déjà téléchargés sont conservés.",
+        steps: ["Vérifiez que ce réseau Wi-Fi permet d’accéder à Internet.",
+                "Si les deux sites sont bloqués, activez votre VPN habituel. Le téléchargement précède le démarrage du VPN local."],
         fix: .prepare)
-    static let storage = Self(code: 43, title: "Free up some space",
-        message: "Kestrel couldn’t save the control files. Setup needs about 60 MB.",
-        steps: ["Check Settings → General → iPhone Storage.", "Tap Try again."], fix: .prepare)
-    static let integrity = Self(code: 44, title: "The files didn’t match",
-        message: "A downloaded file wasn’t the one Kestrel expects, so nothing was installed.",
-        steps: ["Tap Try again to download a fresh copy.",
-                "If it repeats, try another network. Some networks replace downloads."], fix: .prepare)
-    static let request = Self(code: 45, title: "iOS didn’t give a signing request",
-        message: "The phone stopped before Kestrel could ask Apple to approve the control files.",
-        steps: ["Keep the phone unlocked and tap Try again.", "If it fails twice, restart your iPhone."], fix: .prepare)
-    static let apple = Self(code: 46, title: "Couldn’t reach Apple",
-        message: "Apple has to approve the control files for this iPhone, and its signing server didn’t answer.",
-        steps: ["Check that this Wi-Fi has internet access.",
-                "Turn off content filters or DNS blockers. They often block gs.apple.com.",
-                "Tap Try again."], fix: .prepare)
-    static let denied = Self(code: 47, title: "Apple didn’t approve this version",
-        message: "Apple’s signing server declined these control files for this iPhone.",
-        steps: ["Check TestFlight for a newer Kestrel.",
-                "If you’re on an iOS beta, support may arrive after Apple’s next release."], fix: .prepare)
-    static let install = Self(code: 48, title: "iOS didn’t install the controls",
-        message: "Apple approved the files, but iOS didn’t confirm the installation. Kestrel won’t repeat it without checking first.",
-        steps: ["Tap Try again to check what’s installed.", "If it still isn’t ready, restart your iPhone and check once more."])
-    static let settling = Self(code: 49, title: "iOS is still getting ready",
-        message: "The controls are installed, and iOS hasn’t started them yet.",
-        steps: ["Wait 30 seconds, then tap Try again.", "If it takes longer, restart your iPhone."])
-    static let existing = Self(code: 50, title: "Restart your iPhone",
-        message: "Apple’s control files are installed, but the controls aren’t running.",
-        steps: ["Restart your iPhone and unlock it.", "Tap Try again.",
-                "If you use Xcode with this iPhone, connecting it once also updates the files."])
-    static let inventory = Self(code: 51, title: "Couldn’t check what’s installed",
-        message: "iOS didn’t say whether the control files are already there, so Kestrel left everything alone.",
-        steps: ["Keep the phone unlocked, stay on Wi-Fi and tap Try again.", "If it fails twice, restart your iPhone."])
-    static let paused = Self(code: 52, title: "Setup paused",
-        message: "Kestrel left the screen before setup finished.",
-        steps: ["Keep Kestrel open and tap Try again. Finished downloads are kept."], fix: .prepare)
+    static let storage = Self(code: 43, title: "Libérez de l’espace",
+        message: "Kestrel ne peut pas enregistrer les fichiers. Prévoyez environ 60 Mo.",
+        steps: ["Consultez Réglages → Général → Stockage iPhone.", "Touchez « Réessayer »."], fix: .prepare)
+    static let integrity = Self(code: 44, title: "Fichiers non conformes",
+        message: "Un fichier ne correspond pas à celui attendu. Rien n’a été installé.",
+        steps: ["Touchez « Réessayer » pour télécharger une nouvelle copie.",
+                "Si le problème persiste, changez de réseau. Certains réseaux modifient les téléchargements."], fix: .prepare)
+    static let request = Self(code: 45, title: "Demande de signature indisponible",
+        message: "Le téléphone s’est arrêté avant la demande de validation des fichiers auprès d’Apple.",
+        steps: ["Gardez le téléphone déverrouillé et touchez « Réessayer ».", "Après deux échecs, redémarrez votre iPhone."], fix: .prepare)
+    static let apple = Self(code: 46, title: "Apple est injoignable",
+        message: "Le serveur de signature d’Apple n’a pas répondu. Son accord est requis pour cet iPhone.",
+        steps: ["Vérifiez que ce réseau Wi-Fi permet d’accéder à Internet.",
+                "Vérifiez si un filtre de contenu ou un bloqueur DNS bloque gs.apple.com.",
+                "Touchez « Réessayer »."], fix: .prepare)
+    static let denied = Self(code: 47, title: "Version refusée par Apple",
+        message: "Le serveur de signature d’Apple a refusé ces fichiers pour cet iPhone.",
+        steps: ["Vérifiez si une mise à jour de Kestrel est disponible.",
+                "Si vous utilisez une bêta d’iOS, la prise en charge peut arriver avec la prochaine version d’Apple."], fix: .prepare)
+    static let install = Self(code: 48, title: "Échec de l’installation des commandes",
+        message: "Apple a validé les fichiers, mais iOS n’a pas confirmé leur installation. Kestrel vérifiera leur état avant de réessayer.",
+        steps: ["Touchez « Réessayer » pour vérifier l’installation.", "Si nécessaire, redémarrez votre iPhone et vérifiez à nouveau."])
+    static let settling = Self(code: 49, title: "Préparation d’iOS en cours",
+        message: "Les commandes sont installées, mais iOS ne les a pas encore démarrées.",
+        steps: ["Attendez 30 secondes, puis touchez « Réessayer ».", "Si le délai se prolonge, redémarrez votre iPhone."])
+    static let existing = Self(code: 50, title: "Redémarrez votre iPhone",
+        message: "Les fichiers Apple sont installés, mais les commandes ne sont pas actives.",
+        steps: ["Redémarrez votre iPhone et déverrouillez-le.", "Touchez « Réessayer ».",
+                "Si vous utilisez Xcode, connecter cet iPhone à Xcode met aussi les fichiers à jour."])
+    static let inventory = Self(code: 51, title: "Vérification impossible",
+        message: "iOS n’a pas indiqué si les fichiers sont déjà installés. Kestrel n’a rien modifié.",
+        steps: ["Gardez le téléphone déverrouillé et connecté au Wi-Fi, puis touchez « Réessayer ».", "Après deux échecs, redémarrez votre iPhone."])
+    static let paused = Self(code: 52, title: "Configuration en pause",
+        message: "Kestrel a quitté le premier plan avant la fin de la configuration.",
+        steps: ["Gardez Kestrel ouvert et touchez « Réessayer ». Les téléchargements terminés sont conservés."], fix: .prepare)
 
     // MARK: 60–69 Screen and input
-    static let foreground = Self(code: 60, title: "iOS isn’t sharing screen state",
-        message: "Controls opened, but iOS didn’t say which app is in front. Only one device can ask at a time.",
-        steps: ["Unplug this iPhone from your Mac, or close Xcode, Device Hub and Accessibility Inspector.",
-                "Close other apps that control this iPhone.",
-                "Restart your iPhone if it still happens."])
-    static let panelOpen = Self(code: 61, title: "Come back to Kestrel",
-        message: "A system panel stayed open, so setup stopped.",
-        steps: ["Close the panel, keep Kestrel on screen and tap Try again."])
-    static let networkChange = Self(code: 62, title: "The network didn’t change in time",
-        message: "Kestrel was waiting for you to change Airplane Mode or Cellular Data.",
-        steps: ["Turn cellular back on if you still need it.", "Tap Try again when you’re ready."])
-    static let home = Self(code: 63, title: "The Home Screen didn’t open",
-        message: "Kestrel couldn’t confirm a safe place to start.",
-        steps: ["Keep the phone unlocked and upright, then start again."])
-    static let setupTimeout = Self(code: 64, title: "Setup took too long",
-        message: "Kestrel stopped so the local VPN wouldn’t stay on.",
-        steps: ["Tap Try again.", "If it repeats, restart your iPhone."])
+    static let foreground = Self(code: 60, title: "Application active inconnue",
+        message: "Les commandes sont ouvertes, mais iOS n’indique pas l’application active. Un seul appareil peut l’interroger à la fois.",
+        steps: ["Débranchez cet iPhone du Mac ou fermez Xcode, Device Hub et Accessibility Inspector.",
+                "Fermez les autres apps qui contrôlent cet iPhone.",
+                "Si le problème persiste, redémarrez votre iPhone."])
+    static let panelOpen = Self(code: 61, title: "Revenez dans Kestrel",
+        message: "Une fenêtre système est restée ouverte. La configuration s’est interrompue.",
+        steps: ["Fermez la fenêtre, gardez Kestrel visible et touchez « Réessayer »."])
+    static let networkChange = Self(code: 62, title: "Changement de réseau trop lent",
+        message: "Kestrel attendait un changement du mode Avion ou des données cellulaires.",
+        steps: ["Réactivez les données cellulaires si nécessaire.", "Touchez « Réessayer » lorsque vous êtes prêt."])
+    static let home = Self(code: 63, title: "Écran d’accueil inaccessible",
+        message: "Kestrel n’a pas pu confirmer un point de départ sûr.",
+        steps: ["Gardez le téléphone déverrouillé et à la verticale, puis recommencez."])
+    static let setupTimeout = Self(code: 64, title: "Configuration trop longue",
+        message: "Kestrel s’est arrêté pour éviter de laisser le VPN local activé.",
+        steps: ["Touchez « Réessayer ».", "Si le problème se reproduit, redémarrez votre iPhone."])
 
-    static let restoreCellular = Self(code: 65, title: "Turn cellular back on",
-        message: "Kestrel stopped while this iPhone was offline.",
+    static let restoreCellular = Self(code: 65, title: "Réactivez les données cellulaires",
+        message: "Kestrel s’est arrêté alors que cet iPhone était hors ligne.",
         steps: [restoreStep], fix: .retry)
-    static let restoreStep = "Turn off Airplane Mode, or turn Cellular Data back on in Control Center."
+    static let restoreStep = "Désactivez le mode Avion ou réactivez les données cellulaires dans le centre de contrôle."
 
     // MARK: 70–79 Session
     static func session(_ message: String) -> Self {
-        Self(code: 70, title: "Session ended", message: message)
+        Self(code: 70, title: "Session terminée", message: message)
     }
-    static let microphone = Self(code: 71, title: "Microphone is off",
-        message: "Kestrel can’t hear you without the microphone.",
-        steps: ["Tap Open Settings and turn on Microphone."], fix: .appSettings)
-    static let noMedia = Self(code: 72, title: "Kestrel isn’t getting your screen",
-        message: "The screen or microphone stopped reaching Kestrel.",
-        steps: ["Start again, turn on Microphone and choose Share Entire Screen.",
-                "Check your internet connection. If you normally use a VPN, open the guide from Details to keep it connected."])
+    static let microphone = Self(code: 71, title: "Micro désactivé",
+        message: "Sans micro, Kestrel ne peut pas vous entendre.",
+        steps: ["Touchez « Ouvrir les réglages » et activez le micro."], fix: .appSettings)
+    static let noMedia = Self(code: 72, title: "Partage d’écran interrompu",
+        message: "Kestrel ne reçoit plus l’écran ou le son du micro.",
+        steps: ["Recommencez, activez le micro et choisissez « Partager tout l’écran ».",
+                "Vérifiez Internet. Pour garder votre VPN habituel, ouvrez le guide depuis « Détails »."])
     static func service(_ message: String, by name: String = "Skydive") -> Self {
-        Self(code: 73, title: "Couldn’t reach \(name)", message: message,
-             steps: ["Check your internet connection and try again.",
-                     "If you normally use a VPN, Kestrel Local replaced it for this call. Open the guide from Details to share one VPN instead."])
+        Self(code: 73, title: "\(name) est injoignable", message: message,
+             steps: ["Vérifiez votre connexion Internet et réessayez.",
+                     "Kestrel Local a remplacé votre VPN pour cet appel. Consultez le guide depuis « Détails » pour utiliser un seul VPN."])
     }
     static func account(_ message: String, at name: String = "ChatGPT") -> Self {
-        Self(code: 74, title: "\(name) needs attention", message: message, fix: .signIn)
+        Self(code: 74, title: "Vérifiez \(name)", message: message, fix: .signIn)
     }
     static func refused(_ trouble: ServiceTrouble) -> Self {
         let message: String, steps: [String]
         switch trouble.kind {
         case .usage:
-            message = "Your account has reached its Skydive limit."
-            steps = ["Check your Skydive usage in ChatGPT.", "Start again after it resets."]
+            message = "Vous avez atteint la limite Skydive de votre compte."
+            steps = ["Vérifiez votre utilisation de Skydive dans ChatGPT.", "Réessayez après la réinitialisation du quota."]
         case .access:
-            return Self(code: 76, title: "This account can’t use Skydive",
-                message: "OpenAI turned down this ChatGPT account. Kestrel is free and has no plan of its own.",
-                steps: ["Check your ChatGPT plan. Pro and Business Premium include Skydive. Plus only has a limited trial.",
-                        "In the EEA, the UK and Switzerland, only Business Premium includes it.",
-                        "To use another account, sign out in Kestrel and connect ChatGPT again."]).traced(trouble.note)
+            return Self(code: 76, title: "Skydive indisponible pour ce compte",
+                message: "OpenAI a refusé ce compte ChatGPT. Kestrel est gratuit et ne propose aucun abonnement.",
+                steps: ["Vérifiez que votre abonnement ChatGPT inclut Skydive et que votre période d’essai est toujours active.",
+                        "Les offres disponibles varient selon le pays. Consultez les conditions de votre abonnement.",
+                        "Pour changer de compte, déconnectez-vous dans Kestrel et reconnectez ChatGPT."]).traced(trouble.note)
         case .setup:
-            message = "Skydive didn’t accept how Kestrel started the call."
-            steps = ["Update Kestrel in TestFlight, then try again.",
-                     "If it’s up to date, tap Details and send the report."]
+            message = "Skydive a refusé le démarrage de l’appel."
+            steps = ["Mettez Kestrel à jour, puis réessayez.",
+                     "Si la version est à jour, touchez « Détails » et envoyez le rapport."]
         case .expired:
-            message = "The call reached the longest time Skydive allows."
-            steps = ["Tap Try again to start a new one."]
+            message = "Durée maximale d’appel Skydive atteinte."
+            steps = ["Touchez « Réessayer » pour lancer un nouvel appel."]
         case .backlog, .unacknowledged, .rejected, .other:
-            message = "Skydive reported a problem and couldn’t continue. Your setup is fine."
-            steps = ["Tap Try again.", "If it keeps happening, tap Details and send the report."]
+            message = "Skydive a rencontré un problème. Votre configuration est correcte."
+            steps = ["Touchez « Réessayer ».", "Si le problème persiste, touchez « Détails » et envoyez le rapport."]
         }
-        return Self(code: 75, title: "Skydive stopped the call", message: message, steps: steps).traced(trouble.note)
+        return Self(code: 75, title: "Appel interrompu par Skydive", message: message, steps: steps).traced(trouble.note)
     }
 
     /// OpenAI answered the request to start a call with something else.
     static func declined(_ status: Int, _ reply: Data) -> Self {
         let event = (try? JSONSerialization.jsonObject(with: reply)) as? [String: Any] ?? [:]
         guard !(500...599).contains(status) else {
-            return Self.service("Skydive isn’t available right now. OpenAI had a problem starting the call.").traced("HTTP \(status)")
+            return Self.service("Skydive est indisponible. OpenAI n’a pas pu lancer l’appel.").traced("HTTP \(status)")
         }
         let trouble = ServiceTrouble(event, status: status)
         return Self.refused(trouble).traced("HTTP \(status) \(trouble.note)")
     }
 
-    static let guide = URL(string: "https://github.com/afreedy/kestrel-ios/blob/main/Docs/Troubleshooting.md")!
+    static let guide = URL(string: "https://github.com/VitalysRDT/kestrel-fr/blob/main/Docs/Troubleshooting.md")!
     var link: URL { URL(string: Self.guide.absoluteString + "#" + label.lowercased()) ?? Self.guide }
 
     /// Every fixed entry, for tests and for checking the guide.
@@ -271,7 +271,7 @@ extension FlightFault {
         .cellular, .notFound, .occupied, .pairingRejected, .identity, .verification, .tunnel, .services, .locked, .internalProblem,
         .developerMode, .supportWiFi, .download, .storage, .integrity, .request, .apple, .denied, .install, .settling, .existing, .inventory, .paused,
         .foreground, .panelOpen, .networkChange, .home, .setupTimeout, .restoreCellular,
-        .session("Ended."), .microphone, .noMedia, .service("Unavailable."), .account("Expired."),
+        .session("Terminé."), .microphone, .noMedia, .service("Indisponible."), .account("Expiré."),
         .refused(ServiceTrouble([:])), .refused(ServiceTrouble([:], status: 403))]
 }
 

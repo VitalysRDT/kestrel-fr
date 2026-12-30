@@ -32,6 +32,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
         info=plistlib.loads(z.read('Payload/Kestrel.app/'+sub+'Info.plist'))
         assert info['CFBundleIdentifier']=='fr.altorbe.kestreloriginal'+suffix
 PY
+    bash Tools/ios-full.sh
     ;;
   *) echo 'Usage: bash Tools/package-fr.sh mac|ios' >&2; exit 2;;
 esac

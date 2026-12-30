@@ -189,7 +189,7 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
         Section("IA via ton Mac") {
             Text("Les questions, les consignes « Fais… » et les images que tu joins sont transmises au fournisseur choisi via Kestrel. Les commandes locales restent sur le téléphone.",color=Muted)
             if(!a.linked) {
-                Text("Même Wi-Fi • Sur le Mac, ouvre Settings → iPhone & iPad → Show code → Copy link. Colle le lien à usage unique ici.")
+                Text("Même Wi-Fi • Sur le Mac, ouvre Réglages → iPhone et iPad → Afficher le code → Copier le lien. Colle le lien à usage unique ici.")
                 OutlinedTextField(link,{link=it.take(1000)},modifier=Modifier.fillMaxWidth(),singleLine=true,
                     visualTransformation=PasswordVisualTransformation(),label={Text("Lien Kestrel")},
                     keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password))
@@ -210,6 +210,6 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
             Text("Ajoute la tuile Kestrel FR aux réglages rapides pour ouvrir l’assistant depuis une autre application.",color=Muted)
             if(!a.notificationsEnabled()) TextButton(onClick=a::notificationPermission) { Text("Autoriser la notification d’arrêt") }
         }
-        Text("Kestrel FR 0.1.0  ·  Android\nAltorbe • D’après Kestrel d’afreedy • Apache 2.0", modifier=Modifier.padding(bottom=24.dp),color=Muted,fontSize=13.sp)
+        Text("Kestrel FR ${BuildConfig.VERSION_NAME}  ·  Android\nAltorbe • D’après Kestrel d’afreedy • Apache 2.0", modifier=Modifier.padding(bottom=24.dp),color=Muted,fontSize=13.sp)
     }
 }

@@ -8,9 +8,9 @@ struct SignInRows: View {
     var changed: ([MacAccount]) -> Void = { _ in }
 
     static let services: [(maker: String, name: String, plan: String)] = [
-        ("claude", "Claude Code", "Use your Claude plan."),
-        ("codex", "Codex", "Use your ChatGPT plan."),
-        ("antigravity", "Antigravity", "Use your Google account."),
+        ("claude", "Claude Code", "Utilisez votre abonnement Claude."),
+        ("codex", "Codex", "Utilisez votre abonnement ChatGPT."),
+        ("antigravity", "Antigravity", "Utilisez votre compte Google."),
     ]
 
     @State private var accounts: [MacAccount]
@@ -40,9 +40,9 @@ struct SignInRows: View {
                 }
                 if manages {
                     ForEach(mine) { account in
-                        row(account.email.isEmpty ? account.name : account.email, account.plan.isEmpty ? "Signed in" : account.plan, small: true) {
-                            Button("Sign out") { run { try await desk.signOut(account); await look() } }
-                                .buttonStyle(MacQuietButtonStyle()).accessibilityLabel("Sign out \(account.email.isEmpty ? one.name : account.email)")
+                        row(account.email.isEmpty ? account.name : account.email, account.plan.isEmpty ? "Connecté" : account.plan, small: true) {
+                            Button("Se déconnecter") { run { try await desk.signOut(account); await look() } }
+                                .buttonStyle(MacQuietButtonStyle()).accessibilityLabel("Déconnecter \(account.email.isEmpty ? one.name : account.email)")
                         }
                         .padding(.top, 8)
                     }
@@ -75,18 +75,18 @@ struct SignInRows: View {
         if let now, now.maker == maker, busy {
             HStack(spacing: 8) {
                 if let page = now.url.flatMap(URL.init(string:)) {
-                    Button("Open page") { open(page) }.buttonStyle(MacQuietButtonStyle())
+                    Button("Ouvrir la page") { open(page) }.buttonStyle(MacQuietButtonStyle())
                 }
-                Button("Cancel") { run { try await desk.cancel(); self.now = nil } }.buttonStyle(MacQuietButtonStyle()).accessibilityLabel("Cancel \(name) sign-in")
+                Button("Annuler") { run { try await desk.cancel(); self.now = nil } }.buttonStyle(MacQuietButtonStyle()).accessibilityLabel("Annuler la connexion à \(name)")
             }
         } else if mine.isEmpty {
-            Button("Sign in") { run { now = try await desk.signIn(maker) } }
-                .buttonStyle(MacActionLinkButtonStyle()).disabled(busy).accessibilityLabel("Sign in to \(name)").accessibilityIdentifier("signin.\(maker)")
+            Button("Se connecter") { run { now = try await desk.signIn(maker) } }
+                .buttonStyle(MacActionLinkButtonStyle()).disabled(busy).accessibilityLabel("Se connecter à \(name)").accessibilityIdentifier("signin.\(maker)")
         } else if manages {
-            Button("Add account") { run { now = try await desk.signIn(maker) } }
-                .buttonStyle(MacQuietButtonStyle()).disabled(busy).accessibilityLabel("Add another \(name) account")
+            Button("Ajouter un compte") { run { now = try await desk.signIn(maker) } }
+                .buttonStyle(MacQuietButtonStyle()).disabled(busy).accessibilityLabel("Ajouter un autre compte \(name)")
         } else {
-            HStack(spacing: 5) { Image(systemName: "checkmark.circle.fill"); Text("Signed in") }
+            HStack(spacing: 5) { Image(systemName: "checkmark.circle.fill"); Text("Connecté") }
                 .font(.system(size: 12.5, weight: .semibold)).foregroundStyle(MacFlightPalette.good)
         }
     }
@@ -94,16 +94,16 @@ struct SignInRows: View {
     static func note(_ plan: String, maker: String, signedIn: [MacAccount], now: MacBrain.SignIn?, listed: Bool = false) -> String {
         if let now, now.maker == maker {
             switch now.step {
-            case "installing": return "Getting it from its maker. This can take a minute or two…"
-            case "browser": return "Finish signing in in your browser."
-            case "noinstall": return "It couldn’t be installed. Check your connection and try again."
-            case "nosignin": return "The sign-in didn’t finish. Try again."
+            case "installing": return "Téléchargement auprès de l’éditeur. Cette opération peut prendre une à deux minutes…"
+            case "browser": return "Terminez la connexion dans votre navigateur."
+            case "noinstall": return "Échec de l’installation. Vérifiez la connexion et réessayez."
+            case "nosignin": return "Connexion interrompue. Réessayez."
             default: break
             }
         }
         // Settings lists each account below.
-        if listed, signedIn.count == 1 { return "1 account" }
-        return signedIn.first.map { $0.email.isEmpty ? plan : signedIn.count > 1 ? "\(signedIn.count) accounts" : $0.email } ?? plan
+        if listed, signedIn.count == 1 { return "1 compte" }
+        return signedIn.first.map { $0.email.isEmpty ? plan : signedIn.count > 1 ? "\(signedIn.count) comptes" : $0.email } ?? plan
     }
 
     private func catchUp() async {
@@ -121,7 +121,7 @@ struct SignInRows: View {
         working = true
         trouble = ""
         Task {
-            do { try await work() } catch { trouble = "Couldn’t do that. If an older Kestrel bridge is running on this Mac, quit it and try again." }
+            do { try await work() } catch { trouble = "Opération impossible. Si une ancienne version du pont Kestrel fonctionne sur ce Mac, quittez-la et réessayez." }
             working = false
         }
     }

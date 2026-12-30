@@ -27,11 +27,11 @@ struct LiveView: View {
     @State private var micDenied = AVAudioApplication.shared.recordPermission == .denied
 
     private enum Panel: String, Identifiable {
-        case settings = "Settings"
-        case providers = "Your AI"
+        case settings = "Réglages"
+        case providers = "Votre IA"
         case router = "OpenRouter"
-        case computer = "Your computer"
-        case update = "Update Kestrel"
+        case computer = "Votre ordinateur"
+        case update = "Mettre à jour Kestrel"
         var id: String { rawValue }
     }
 
@@ -117,7 +117,7 @@ struct LiveView: View {
             // of presented controllers. Push it only after the sheet is gone.
             .navigationDestination(isPresented: $showTest) {
                 FlightView(model: setup)
-                    .navigationTitle("Test one tap")
+                    .navigationTitle("Tester un appui")
                     .navigationBarTitleDisplayMode(.inline)
                     .navigationBarBackButtonHidden(setup.busy || setup.pairing)
                     .toolbar(.visible, for: .navigationBar)
@@ -226,10 +226,10 @@ struct LiveView: View {
                     completedSetup = true
                 } label: { symbol("xmark") }.buttonStyle(.plain)
                     .disabled(!idle).opacity(idle ? 1 : 0).accessibilityHidden(!idle)
-                    .accessibilityLabel("Close setup").accessibilityIdentifier("flight.skip")
+                    .accessibilityLabel("Fermer la configuration").accessibilityIdentifier("flight.skip")
             } else if live {
                 Text(elapsed).font(.headline.monospacedDigit()).frame(minHeight: 46)
-                    .accessibilityLabel("Call time").accessibilityValue(elapsed)
+                    .accessibilityLabel("Durée de l’appel").accessibilityValue(elapsed)
             }
             if !live {
                 Button { sheet = .settings } label: { symbol("slider.horizontal.3") }.buttonStyle(.plain)
@@ -268,38 +268,38 @@ struct LiveView: View {
 
     private var headline: String {
         if setup.pairing || setup.busy { return setup.title }
-        if model.signingIn { return "Finish signing in" }
+        if model.signingIn { return "Terminez la connexion" }
         switch model.phase {
         case .idle:
             if interrupted, let fault = model.fault { return fault.title.here }
-            if !setup.paired { return setup.title.isEmpty ? "Your \(DeviceForm.name), by voice" : setup.title }
-            if model.checked { return "Controls verified" }
-            if shouldCheck { return "Check \(DeviceForm.name) controls" }
-            if !model.signedIn { return "Connect your account" }
-            return micDenied ? "Microphone is off" : ""
-        case .waking, .connecting: return model.checking ? "Checking controls" : "Warming up"
-        case .sharing: return "Share your screen"
+            if !setup.paired { return setup.title.isEmpty ? "Votre \(DeviceForm.name) à la voix" : setup.title }
+            if model.checked { return "Commandes vérifiées" }
+            if shouldCheck { return "Vérifier les commandes de votre \(DeviceForm.name)" }
+            if !model.signedIn { return "Connecter votre compte" }
+            return micDenied ? "Micro désactivé" : ""
+        case .waking, .connecting: return model.checking ? "Vérification des commandes" : "Préparation"
+        case .sharing: return "Partager votre écran"
         case .live:
-            if model.ask != nil { return "Allow this step?" }
-            if model.dive.working { return model.dive.paused ? "Waiting" : model.dive.newest ?? model.dive.asked }
-            return "I’m listening"
-        case .testing: return "Checking controls"
-        case .stopping: return model.status.isEmpty ? "Ending session" : "Warming up"
+            if model.ask != nil { return "Autoriser cette étape ?" }
+            if model.dive.working { return model.dive.paused ? "En attente" : model.dive.newest ?? model.dive.asked }
+            return "Je vous écoute"
+        case .testing: return "Vérification des commandes"
+        case .stopping: return model.status.isEmpty ? "Fin de la session" : "Préparation"
         }
     }
     private var detail: String {
         if setup.pairing || setup.busy { return setup.info }
-        if model.signingIn { return "Return here after approving in Safari." }
+        if model.signingIn { return "Revenez ici après validation dans Safari." }
         if interrupted { return model.fault?.message.here ?? "" }
         if !model.status.isEmpty && model.phase != .idle { return model.status }
         switch model.phase {
         case .idle:
             if !setup.paired { return setup.info }
             if shouldCheck || !model.signedIn || model.checked { return "" }
-            return micDenied ? "Turn it on in Settings." : ""
-        case .sharing: return "Turn on Microphone, choose Share Entire Screen, then close the panel."
-        case .live: return model.dive.paused ? "Say “continue” when you’re ready." : ""
-        case .waking, .connecting, .testing: return "Keep Kestrel open."
+            return micDenied ? "Activez-le dans les réglages." : ""
+        case .sharing: return "Activez le micro, choisissez « Partager tout l’écran » et fermez le panneau."
+        case .live: return model.dive.paused ? "Dites « reprends » pour continuer." : ""
+        case .waking, .connecting, .testing: return "Gardez Kestrel ouvert."
         case .stopping: return ""
         }
     }
@@ -307,10 +307,10 @@ struct LiveView: View {
         if let answer {
             BigWords(answer).privacySensitive()
                 .contextMenu {
-                    Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = answer }
-                    Button("Clear", systemImage: "xmark", action: reset)
+                    Button("Copier", systemImage: "doc.on.doc") { UIPasteboard.general.string = answer }
+                    Button("Effacer", systemImage: "xmark", action: reset)
                 }
-                .accessibilityAction(named: "Clear", reset).accessibilityIdentifier("flight.answer")
+                .accessibilityAction(named: "Effacer", reset).accessibilityIdentifier("flight.answer")
         } else if live, model.ask == nil, !model.dive.working, let words = model.heard {
             BigWords(words).privacySensitive().accessibilityIdentifier("flight.heard")
         } else if let said, !model.dive.working {
@@ -332,7 +332,7 @@ struct LiveView: View {
     }
     private var answering: some View {
         HStack(spacing: 8) {
-            TextField("Type instead", text: $draft, axis: .vertical).lineLimit(1...4)
+            TextField("Saisir au clavier", text: $draft, axis: .vertical).lineLimit(1...4)
                 .focused($writing).submitLabel(.send).multilineTextAlignment(.leading)
                 .onChange(of: draft) { _, text in
                     if text.hasSuffix("\n") { send() }
@@ -346,7 +346,7 @@ struct LiveView: View {
             }
             .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .opacity(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.35 : 1)
-            .accessibilityLabel("Send").accessibilityIdentifier("flight.send").padding(.trailing, 7)
+            .accessibilityLabel("Envoyer").accessibilityIdentifier("flight.send").padding(.trailing, 7)
         }
         .foregroundStyle(FlightPalette.ink)
         .background(FlightPalette.paper, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
@@ -356,19 +356,19 @@ struct LiveView: View {
     @ViewBuilder private var action: some View {
         if live, model.ask != nil {
             HStack(spacing: 12) {
-                Button("Don’t Allow") { model.allow(false) }.buttonStyle(FlightButton(.quiet))
+                Button("Refuser") { model.allow(false) }.buttonStyle(FlightButton(.quiet))
                     .accessibilityIdentifier("flight.deny")
-                Button("Allow") { model.allow(true) }.buttonStyle(FlightButton())
+                Button("Autoriser") { model.allow(true) }.buttonStyle(FlightButton())
                     .accessibilityIdentifier("flight.allow")
             }
         } else if live, typing || said != nil { answering }
         if interrupted, let fault = model.fault {
             HStack(spacing: 28) {
                 FaultDetailsButton(fault: fault, report: model.report)
-                Button("Dismiss", action: model.dismissError)
+                Button("Fermer", action: model.dismissError)
                     .buttonStyle(FlightTextButton()).accessibilityIdentifier("flight.dismiss")
                 if fault == .borrowedVPN {
-                    Button("Get Clash Mi") { UIApplication.shared.open(LoopbackApp.store) }
+                    Button("Obtenir Clash Mi") { UIApplication.shared.open(LoopbackApp.store) }
                         .buttonStyle(FlightTextButton()).accessibilityIdentifier("flight.loopback.store")
                 }
             }
@@ -378,9 +378,9 @@ struct LiveView: View {
             if live, model.ask == nil, !typing, said == nil {
                 Button { typing = true; writing = true } label: { Image(systemName: "keyboard") }
                     .buttonStyle(FlightButton(.quiet)).frame(width: 76)
-                    .accessibilityLabel("Type instead").accessibilityIdentifier("flight.type")
+                    .accessibilityLabel("Saisir au clavier").accessibilityIdentifier("flight.type")
             }
-            primary(live ? "Stop" : "Cancel", id: "stop", secondary: !live) {
+            primary(live ? "Arrêter" : "Annuler", id: "stop", secondary: !live) {
                 if setup.pairing || setup.busy {
                     setup.stop()
                 } else if model.signingIn {
@@ -391,21 +391,21 @@ struct LiveView: View {
             }.disabled(model.phase == .stopping || model.supportStep == .installing)
             }
         } else if interrupted, let fault = model.fault, fault.fix == .appSettings {
-            primary("Open Settings", id: "settings.open", perform: AppSettings.open)
+            primary("Ouvrir les réglages", id: "settings.open", perform: AppSettings.open)
         } else if interrupted, let fault = model.fault, fault.fix == .pair {
-            primary("Pair again", id: "repair", perform: setup.pair)
+            primary("Répéter le jumelage", id: "repair", perform: setup.pair)
         } else if !setup.paired {
-            primary("Pair this \(DeviceForm.name)", id: "pair", perform: setup.pair)
+            primary("Jumeler cet \(DeviceForm.name)", id: "pair", perform: setup.pair)
         } else if shouldCheck {
-            primary("Check connection", id: "verify", perform: model.checkConnection)
+            primary("Vérifier la connexion", id: "verify", perform: model.checkConnection)
         } else if !model.signedIn {
-            primary("Connect \(model.brain.account)", id: "connect") { connect() }
+            primary("Connecter \(model.brain.account)", id: "connect") { connect() }
         } else if micDenied {
-            primary("Open Settings", id: "microphone", perform: AppSettings.open)
+            primary("Ouvrir les réglages", id: "microphone", perform: AppSettings.open)
         } else if interrupted {
-            primary("Try again", id: "start", perform: model.start)
+            primary("Réessayer", id: "start", perform: model.start)
         } else {
-            primary("Talk", id: "start", perform: model.start)
+            primary("Parler", id: "start", perform: model.start)
         }
     }
     private func primary(_ name: String, id: String, secondary: Bool = false, perform: @escaping () -> Void) -> some View {

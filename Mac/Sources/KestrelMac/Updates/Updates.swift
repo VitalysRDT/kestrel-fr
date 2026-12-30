@@ -71,8 +71,8 @@ final class Updates {
         state = .checking
         let data = try? await NewRelease.fetch(feed)
         offline = data == nil
-        guard let data else { state = .stuck("Couldn’t look for updates. Check the internet connection."); return }
-        guard let new = NewRelease.read(data) else { state = .stuck("The update didn’t come from Kestrel, so it wasn’t used."); return }
+        guard let data else { state = .stuck("Recherche des mises à jour impossible. Vérifiez votre connexion."); return }
+        guard let new = NewRelease.read(data) else { state = .stuck("La provenance de la mise à jour n’a pas été vérifiée. Elle n’a pas été installée."); return }
         guard new.build > NewRelease.own, new.mac != nil else { state = .newest; return }
         if automatic { await get(new) } else { state = .offered(new) }
     }
@@ -96,9 +96,9 @@ final class Updates {
             state = .ready(new.version)
         } catch {
             let why = switch error as? MacUpdate.Fault {
-            case .damaged: "The download was damaged. Try again."
-            case .foreign: "The update didn’t come from Kestrel, so it wasn’t used."
-            default: "The update couldn’t be downloaded. Try again."
+            case .damaged: "Téléchargement endommagé. Réessayez."
+            case .foreign: "La provenance de la mise à jour n’a pas été vérifiée. Elle n’a pas été installée."
+            default: "Impossible de télécharger la mise à jour. Réessayez."
             }
             state = .stuck(why)
         }
@@ -116,7 +116,7 @@ final class Updates {
         guard let new = fresh else { return false }
         fresh = nil
         do { try MacUpdate.swap(new); return true } catch {
-            state = .stuck("macOS didn’t let Kestrel replace itself. Download the new version and drag it to Applications.")
+            state = .stuck("macOS a refusé le remplacement de Kestrel. Téléchargez la nouvelle version et placez-la dans Applications.")
             return false
         }
     }

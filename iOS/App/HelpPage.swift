@@ -3,38 +3,38 @@ import SwiftUI
 struct HelpPage: View {
     let close: () -> Void
     var body: some View {
-        FlightPage(title: "How it works", id: "help.done", close: close) {
-            FlightSection(title: "In three steps") {
-                HelpStep(title: "Start", words: "Tap Talk, turn on the microphone and share your entire screen.")
-                HelpStep(title: "Talk", words: DeviceForm.pad
-                    ? "Use any app and say what you want. Open Kestrel or check the Lock Screen Live Activity to see what it’s doing."
-                    : "Use any app and say what you want. The bird in the Dynamic Island hovers while it listens and dives while it works.")
-                HelpStep(title: "Steer", words: "Say “wait” and it holds still, “continue” and it goes on, “stop” and it drops the task. Say anything else and it changes course.")
+        FlightPage(title: "Mode d’emploi", id: "help.done", close: close) {
+            FlightSection(title: "En trois étapes") {
+                HelpStep(title: "Démarrer", words: "Touchez « Parler », activez le micro et partagez tout l’écran.")
+                HelpStep(title: "Parler", words: DeviceForm.pad
+                    ? "Dans n’importe quelle app, dites ce que vous voulez faire. Suivez la progression dans Kestrel ou dans l’activité en direct sur l’écran verrouillé."
+                    : "Dans n’importe quelle app, dites ce que vous voulez faire. Dans la Dynamic Island, le faucon plane quand il écoute et plonge quand il agit.")
+                HelpStep(title: "Guider Kestrel", words: "Dites « attends » pour suspendre la tâche, « reprends » pour continuer ou « arrête » pour l’interrompre. Vous pouvez aussi préciser votre demande.")
             }
-            FlightSection(title: "Try saying") {
-                ForEach(["Play a cooking video on YouTube", "Text Sam that I’m ten minutes late", "Find a coffee shop open near me", "Multiply 47 by 29 in Calculator"], id: \.self) { FlightRow(title: "“\($0)”") }
+            FlightSection(title: "Exemples de demandes") {
+                ForEach(["Lance une vidéo de cuisine sur YouTube", "Envoie un message à Sam pour dire que j’ai dix minutes de retard", "Trouve un café ouvert près de moi", "Multiplie 47 par 29 dans Calculatrice"], id: \.self) { FlightRow(title: "“\($0)”") }
             }
-            FlightSection(title: "Good to know") {
+            FlightSection(title: "Bon à savoir") {
                 if !DeviceForm.pad {
-                    HelpTopic(title: "Action button", words: "\(ActionButton.steps)")
+                    HelpTopic(title: "Bouton Action", words: "\(ActionButton.steps)")
                 }
-                HelpTopic(title: "Control Center", words: "\(ControlButton.steps)")
-                HelpTopic(title: "What your AI receives",
-                    words: "Pictures of your entire screen during a call, including notifications, and your words. Your voice stays on this \(DeviceForm.name). It can also control this \(DeviceForm.name) until the call ends. Keep sensitive information offscreen.")
-                HelpTopic(title: "Pairing",
-                    words: "On trusted Wi-Fi, tap Pair this \(DeviceForm.name) and allow Local Network. In Settings → Privacy & Security → Developer Mode, select Kestrel. If Developer Mode isn’t listed, wait 10 seconds while Kestrel is pairing and reopen Settings. If you need to turn it on, restart, confirm after unlocking and pair again.")
-                HelpTopic(title: "The one-time download",
-                    words: "If \(DeviceForm.os) needs Apple’s control files, Kestrel downloads 20.5 MB and installs them. Keep the app open until it finishes. Speak replies also gets its voice once, 28 MB.")
-                HelpTopic(title: "Your AI",
-                    words: "Use Claude Code, Codex or Antigravity on your own Mac or PC, the ChatGPT plan you have, or an API key from OpenAI, Claude, Gemini or OpenRouter. Change it any time in Settings.")
-                HelpTopic(title: "Your own VPN",
-                    words: "\(DeviceForm.os) runs one VPN at a time, so Kestrel Local replaces yours during a call. Reconnect yours afterward if needed. If your VPN app can return 10.7.0.1 to this \(DeviceForm.name), Kestrel uses it instead and leaves it connected. Clash, sing-box and Surge support this. Fix a problem has the setting.")
-                HelpTopic(title: "Cellular data",
-                    words: "\(DeviceForm.os) opens controls on Wi-Fi or in Airplane Mode, not on cellular alone. When asked, turn on Airplane Mode for a moment, then turn it off again. The call keeps working on cellular.")
+                HelpTopic(title: "Centre de contrôle", words: "\(ControlButton.steps)")
+                HelpTopic(title: "Ce que reçoit votre IA",
+                    words: "Votre IA reçoit vos paroles transcrites et des images de tout l’écran, notifications comprises. Votre voix reste sur cet \(DeviceForm.name). L’IA peut contrôler cet \(DeviceForm.name) jusqu’à la fin de l’appel. Masquez les informations sensibles.")
+                HelpTopic(title: "Jumelage",
+                    words: "Sur un réseau Wi-Fi de confiance, touchez « Jumeler cet \(DeviceForm.name) » et autorisez le réseau local. Choisissez Kestrel dans Réglages → Confidentialité et sécurité → Mode développeur. Si l’option manque, attendez dix secondes pendant le jumelage et rouvrez Réglages. Après activation, redémarrez, déverrouillez, confirmez et recommencez le jumelage.")
+                HelpTopic(title: "Téléchargement initial",
+                    words: "Si \(DeviceForm.os) a besoin des fichiers Apple, Kestrel télécharge et installe 20,5 Mo. Gardez l’app ouverte jusqu’à la fin. La voix française est incluse ou téléchargée à la première utilisation.")
+                HelpTopic(title: "Votre IA",
+                    words: "Utilisez Claude Code, Codex ou Antigravity sur votre Mac ou PC, votre abonnement ChatGPT ou une clé API OpenAI, Claude, Gemini ou OpenRouter. Vous pouvez changer d’IA dans les réglages.")
+                HelpTopic(title: "Votre VPN habituel",
+                    words: "\(DeviceForm.os) ne gère qu’un VPN à la fois. Kestrel Local remplace donc le vôtre pendant l’appel. Reconnectez-le ensuite si nécessaire. Si votre VPN peut rediriger 10.7.0.1 vers cet \(DeviceForm.name), Kestrel l’utilise sans le déconnecter. Cette option existe dans Clash, sing-box et Surge. Consultez le dépannage.")
+                HelpTopic(title: "Données cellulaires",
+                    words: "\(DeviceForm.os) active les commandes en Wi-Fi ou en mode Avion. Si nécessaire, activez le mode Avion un instant puis désactivez-le. L’appel se poursuivra sur le réseau mobile.")
             }
-            FlightSection(footer: "Every problem shows a code such as MD-31. Tap Details for steps and a report you can share.") {
+            FlightSection(footer: "Chaque erreur possède un code, par exemple MD-31. Touchez « Détails » pour consulter les étapes et le rapport à partager.") {
                 Link(destination: FlightFault.guide) {
-                    FlightRow(title: "Fix a problem", note: "Open the troubleshooting guide") {
+                    FlightRow(title: "Dépannage", note: "Ouvrir le guide de dépannage") {
                         RowArrow(leaves: true)
                     }
                 }

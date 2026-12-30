@@ -12,19 +12,19 @@ import Foundation
                 let pair: MacPair
                 do { pair = try await link.traded(id: device, name: DeviceForm.name) } catch {
                     return switch (error as? ProviderFault)?.kind {
-                    case .key: "That code was already used, or ran out. Show a new one on your computer."
-                    case .busy: "Your computer is busy, or has no room for another device. You can remove one there."
-                    default: link.away == nil ? "Couldn’t reach your computer. Is Kestrel running there, on the same Wi-Fi?" : "Couldn’t reach your computer. Is it awake, online and running Kestrel?"
+                    case .key: "Code expiré ou déjà utilisé. Affichez un nouveau code sur votre ordinateur."
+                    case .busy: "L’ordinateur est occupé ou a atteint sa limite d’appareils. Vous pouvez en retirer un."
+                    default: link.away == nil ? "Ordinateur inaccessible. Vérifiez que Kestrel est ouvert et connecté au même Wi-Fi." : "Ordinateur inaccessible. Vérifiez qu’il est allumé, connecté et que Kestrel est ouvert."
                     }
                 }
                 // The code is spent now, so this is kept whatever comes next.
                 try ProviderVault.write(try JSONEncoder().encode(pair), kind.rawValue)
                 if sharedMemory, (try? await SharedMemory.ask(.init(), through: pair))?.on != true {
-                    return "Connected. Now turn on Shared memory in Kestrel Settings on your computer."
+                    return "Connexion établie. Activez la mémoire partagée dans les réglages de Kestrel sur l’ordinateur."
                 }
             } else { try ProviderVault.save(text, for: kind) }
             return nil
-        } catch { return (error as? GlideError)?.message ?? "Couldn’t save it." }
+        } catch { return (error as? GlideError)?.message ?? "Enregistrement impossible." }
     }
     /// So pairing again replaces this device on the computer's list instead of adding another.
     private static var device: String {
@@ -36,15 +36,15 @@ import Foundation
     /// Where a link leads, or nothing when it isn’t one of ours.
     static func address(of link: String) -> String? { (try? MacPair(link))?.host }
     static func remove(_ kind: ProviderKind) -> String? {
-        do { try ProviderVault.remove(kind); return nil } catch { return (error as? GlideError)?.message ?? "Couldn’t remove it." }
+        do { try ProviderVault.remove(kind); return nil } catch { return (error as? GlideError)?.message ?? "Suppression impossible." }
     }
     /// The saved facts, or why there are none to show.
     static func memory() async -> (facts: [MemoryFact], note: String?) {
         let notes = SharedMemory.phone
         await notes.sync()
         let note: String? = switch notes.state {
-        case .off: "Shared memory is off. Turn it on in Kestrel Settings on your computer."
-        case .unreachable, .unknown: "Couldn’t reach your computer. This is the copy on this \(DeviceForm.name)."
+        case .off: "Activez la mémoire partagée dans les réglages de Kestrel sur l’ordinateur."
+        case .unreachable, .unknown: "Ordinateur inaccessible. Voici la copie sur cet \(DeviceForm.name)."
         case .on, .unpaired: nil
         }
         return (notes.facts, note)
@@ -78,11 +78,11 @@ import Foundation
             for try await text in line.ask(turn) {
                 for raw in reader.add(text) {
                     first = first ?? ContinuousClock.now - start
-                    guard case .tap(let target) = try PlanStep.read(raw).act, let spot = target.spot else { return "It answered, but didn’t tap." }
-                    return ProviderPicture.six.contains(spot) ? String(format: "Works. First step after %.1f seconds.", first! / .seconds(1)) : "It answered, but tapped the wrong place."
+                    guard case .tap(let target) = try PlanStep.read(raw).act, let spot = target.spot else { return "Le modèle a répondu sans effectuer d’appui." }
+                    return ProviderPicture.six.contains(spot) ? String(format: "Test réussi. Première étape après %.1f s.", first! / .seconds(1)) : "Le modèle a répondu mais a manqué la cible."
                 }
             }
-            return "It answered, but not with a plan."
+            return "Le modèle a répondu sans proposer de plan."
         } catch { return PlanCall.explain(error as? ProviderFault ?? ProviderFault(kind: .service, code: "test"), kind).message }
     }
 }

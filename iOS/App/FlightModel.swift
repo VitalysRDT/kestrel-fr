@@ -89,13 +89,13 @@ final class TestRun:@unchecked Sendable {
     }
     func pair(){
         guard !busy, !pairing else {return}
-        hit=false;fault=nil;pairing=true;title="Preparing";info="Allow Local Network if asked."
+        hit=false;fault=nil;pairing=true;title="Préparation";info="Autorisez l’accès au réseau local si nécessaire."
         let request=SelfPair()
         pending=request
         events=[];mark("pair-started")
         request.onPublished={ [weak self] in
-            self?.title="Choose Kestrel"
-            self?.info="Open Settings → Privacy & Security → Developer Mode. Choose Kestrel, approve the pairing and come back. If Developer Mode isn’t there yet, wait 10 seconds and reopen Settings."
+            self?.title="Sélectionnez Kestrel"
+            self?.info="Ouvrez Réglages → Confidentialité et sécurité → Mode développeur. Choisissez Kestrel, confirmez le jumelage et revenez ici. Si le mode développeur manque, attendez dix secondes et rouvrez Réglages."
             self?.mark("advertised")
         }
         request.start { [weak self] result in
@@ -103,7 +103,7 @@ final class TestRun:@unchecked Sendable {
             self.pending=nil;self.pairing=false
             do {
                 try PairStore.save(result.get())
-                self.paired=true;self.repairSuggested=false;self.pairingRevision &+= 1; self.title="Paired";self.info=""
+                self.paired=true;self.repairSuggested=false;self.pairingRevision &+= 1; self.title="Jumelé";self.info=""
                 self.mark("paired")
             } catch is CancellationError {
                 self.title="";self.info=""
@@ -130,7 +130,7 @@ final class TestRun:@unchecked Sendable {
             defer {busy=false}
             do {
                 try await tunnel.remove();try PairStore.clear()
-                paired=false;repairSuggested=false;hit=false;title="Pairing removed";info="Remove Kestrel in Developer Mode to revoke the iOS pairing too."
+                paired=false;repairSuggested=false;hit=false;title="Jumelage supprimé";info="Retirez également Kestrel du mode développeur pour révoquer le jumelage iOS."
                 mark("removed")
             } catch {fail((error as? FlightFault) ?? .vpnStop)}
         }
@@ -174,12 +174,12 @@ final class TestRun:@unchecked Sendable {
     func test(){
         guard !busy,!pairing,paired,center() != nil else {
             if !busy && !pairing {
-                title="Show the target"
-                info=DeviceForm.pad ? "Make Kestrel full screen with the blue target visible and try again." : "Leave the blue target visible and try again."
+                title="Afficher la cible"
+                info=DeviceForm.pad ? "Passez Kestrel en plein écran, laissez la cible bleue visible et réessayez." : "Laissez la cible bleue visible et réessayez."
             }
             return
         }
-        busy=true;hit=false;touched=false;armed=false;fault=nil;title="Preparing";info="Stay in Kestrel."
+        busy=true;hit=false;touched=false;armed=false;fault=nil;title="Préparation";info="Restez dans Kestrel."
         events=[]
         mark("test-requested")
         task=Task { [self] in
@@ -191,7 +191,7 @@ final class TestRun:@unchecked Sendable {
                 waitActive:{try await self.waitActive($0)},
                 say:{self.info=$0},
                 renewed:{self.tunnel=$0;self.run=$1}))
-            var result="Test stopped",detail="Keep Kestrel visible and try again."
+            var result="Test arrêté",detail="Gardez Kestrel visible et réessayez."
             var routeStarted=false,problem:FlightFault?
             do {
                 let pairing=try PairStore.read()
@@ -200,14 +200,14 @@ final class TestRun:@unchecked Sendable {
                 mark("route-active")
                 try await waitActive(4)
                 guard center() != nil else {throw FlightFault.panelOpen}
-                run=connector.driver;title="Connecting";info=DeviceForm.pad ? "Keep Kestrel open." : "Keep the phone upright."
+                run=connector.driver;title="Connexion";info=DeviceForm.pad ? "Gardez Kestrel ouvert." : "Gardez le téléphone à la verticale."
                 try await connector.open(pairing)
                 let connection=connector.driver
                 if let pose=await connection.readPose(),pose.adapts {path.fact("Screens",pose.note)}
                 try Task.checkCancellation()
                 repairSuggested=false
                 mark("paired-service-ready")
-                title="Testing";info="Don’t touch the target."
+                title="Test en cours";info="Ne touchez pas la cible."
                 try await Task.sleep(for:.milliseconds(450))
                 guard let point=center() else {throw FlightFault.panelOpen}
                 expected=point;issued=now;armed=true
@@ -228,19 +228,19 @@ final class TestRun:@unchecked Sendable {
                 guard center()==point else {throw FlightFault.panelOpen}
                 if receipt.verified(touched:touched,elapsed:now-issued) {
                     hit=true
-                    result="Touch verified";detail="One tap landed on the target."
+                    result="Appui vérifié";detail="Un appui a atteint la cible."
                     mark("passed")
                 } else {
-                    result=touched ? "Touch detected":"No verified tap"
-                    if touched {detail="The button responded without a timely confirmation. No retry."}
-                    else if receipt == .accepted {detail="iOS accepted the tap, but the button didn’t receive it. Close anything covering the target and test again."}
+                    result=touched ? "Appui détecté":"Appui non confirmé"
+                    if touched {detail="Le bouton a réagi sans confirmation dans le délai prévu. Aucun nouvel essai."}
+                    else if receipt == .accepted {detail="iOS a accepté l’appui mais le bouton ne l’a pas reçu. Dégagez la cible et recommencez."}
                     else {
                         // The link works, so an unsent tap points at missing
                         // or half-started developer support.
                         let support=await connection.support()
                         path.mark("support-\(support)")
                         if support == .developerDisabled {problem = .developerMode}
-                        detail="Controls connected, but iOS didn’t confirm a tap. Go back and choose Check connection to finish setup."
+                        detail="Commandes connectées, mais iOS n’a pas confirmé l’appui. Revenez en arrière et choisissez « Vérifier la connexion » pour terminer."
                     }
                     mark("no-confirmation")
                 }
@@ -254,7 +254,7 @@ final class TestRun:@unchecked Sendable {
             path.mark(off ? "closed":"vpn-check")
             if !off {problem = .vpnStop}
             if let problem {fail(problem,path:path)}
-            else {title=result;info=detail+(routeStarted && !connector.route.shared ? " Local VPN off.":"")}
+            else {title=result;info=detail+(routeStarted && !connector.route.shared ? " VPN local désactivé.":"")}
             path.close()
             busy=false;task=nil
         }

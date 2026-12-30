@@ -180,7 +180,7 @@ import os
             }
         } catch {
             guard active, callEpoch == myEpoch else { return }
-            let message = (error as? LocalizedError)?.errorDescription ?? "Microphone or speech recognition couldn’t start."
+            let message = (error as? LocalizedError)?.errorDescription ?? "Impossible de démarrer le micro ou la reconnaissance vocale."
             // When microphone or speech permission is refused, keep the call live in muted
             // text-only mode so typed requests still work.
             if let earsFailure = error as? MacEars.Failure,
@@ -275,11 +275,11 @@ import os
                 listen(heard)
             }
             if active, callEpoch == epoch, !Task.isCancelled {
-                fail("Speech recognition stopped unexpectedly.")
+                fail("La reconnaissance vocale s’est interrompue.")
             }
         } catch {
             if !active || callEpoch != epoch || Task.isCancelled || error is CancellationError { return }
-            let message = (error as? LocalizedError)?.errorDescription ?? "Speech recognition stopped working."
+            let message = (error as? LocalizedError)?.errorDescription ?? "La reconnaissance vocale ne répond plus."
             fail(message)
         }
     }
@@ -464,7 +464,7 @@ import os
 
     private func navigationHints(_ words: String) -> String {
         let edges = recipes.map.relevant(to: words, foreground: navigationApp, mac: true)
-        Self.onNote?("Navigation hints: \(edges.count)")
+        Self.onNote?("Suggestions de navigation : \(edges.count)")
         return NavigationMemory.context(edges)
     }
 
@@ -558,7 +558,7 @@ import os
 
     private func local(_ command: MacCommand) async -> MacOutcome {
         _ = await waited()
-        guard active, !Task.isCancelled else { return .held("Cancelled.") }
+        guard active, !Task.isCancelled else { return .held("Annulé.") }
         let resolved: MacCommand
         let foreground = body.foregroundToken
         if case .repeatScroll(let far) = command {
@@ -625,7 +625,7 @@ import os
                 state.step = step.told ?? ""
                 let outcome: MacOutcome
                 if let foreground, body.foregroundToken != foreground {
-                    outcome = .held("The foreground app changed during replay.")
+                    outcome = .held("L’app au premier plan a changé pendant la répétition.")
                 } else {
                     outcome = await body.runLocal(.step(step))
                 }
@@ -685,7 +685,7 @@ import os
                 let encodeStart = now
                 guard let encoded = await encode(look) else {
                     answered = true
-                    fail("Couldn’t read the screen picture.")
+                    fail("Image de l’écran illisible.")
                     return
                 }
                 let encodeMS = Int((now - encodeStart) * 1000)
@@ -767,7 +767,7 @@ import os
                     if let edge = navigator.observe(action, in: navigationApp, showing: label, worked: outcome.fine),
                        recipes.map.record(edge, worked: outcome.fine) {
                         recipes.save(to: recipeFile)
-                        Self.onNote?("Navigation memory updated")
+                        Self.onNote?("Mémoire de navigation actualisée")
                     }
                 }
                 let stepMS = Int((now - stepStart) * 1000)
@@ -938,7 +938,7 @@ import os
                     try? await Task.sleep(for: .milliseconds(100))
                     continue
                 }
-                let msg = (error as? LocalizedError)?.errorDescription ?? "Couldn’t capture the screen."
+                let msg = (error as? LocalizedError)?.errorDescription ?? "Capture d’écran impossible."
                 fail(msg)
                 return nil
             }

@@ -13,8 +13,8 @@ struct VoiceOrb: View {
         artwork
             .aspectRatio(1, contentMode: .fit)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Microphone level")
-            .accessibilityValue("\(Int(level * 100)) percent")
+            .accessibilityLabel("Niveau du micro")
+            .accessibilityValue("\(Int(level * 100)) pour cent")
             .accessibilityHidden(!live)
     }
 

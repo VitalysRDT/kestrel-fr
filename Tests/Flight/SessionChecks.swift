@@ -347,7 +347,7 @@ extension SessionChecks {
         got=try await run("turn",["type":"computer.stop"])
         precondition(got==["succeeded"])
         // What is shown is one clean, short line.
-        precondition(OwnerAsk([:]).text=="Take the next step on this screen.")
+        precondition(OwnerAsk([:]).text=="Effectuer l’étape suivante sur cet écran.")
         precondition(OwnerAsk(["title":"Send\u{7}\n it","message":"SEND it"]).text=="Send it")
         precondition(OwnerAsk(["text":String(repeating:"a",count:900)]).text.count==240)
         func data(_ body:[String:Any])->Data {try! JSONSerialization.data(withJSONObject:body)}

@@ -6,27 +6,27 @@ struct AdvancedPage: View {
     @Binding var setup: RouterSetup
 
     var body: some View {
-        ChoicePage(title: "Advanced") {
+        ChoicePage(title: "Avancé") {
             OwnModel(setup: $setup)
-            FlightSection(title: "Settings") {
-                Option(title: "Thinking", choice: $setup.tuning.thinking, choices: [(.off, "Off")] + [
-                    (.minimal, "Minimal"), (.low, "Low"), (.medium, "Medium"), (.high, "High")])
-                Option(title: "Picture size", choice: $setup.tuning.side, choices: [(768, "Small"), (1024, "Medium"), (1536, "Large")])
-                Option(title: "Tap positions", choice: $setup.tuning.pixels, choices: [(true, "Pixels"), (false, "Thousandths")])
-                Option(title: "Temperature", choice: $setup.tuning.temperature, choices: [0, 0.3, 0.7, 1].map { ($0, $0.formatted()) })
+            FlightSection(title: "Réglages") {
+                Option(title: "Réflexion", choice: $setup.tuning.thinking, choices: [(.off, "Désactivé")] + [
+                    (.minimal, "Minimale"), (.low, "Faible"), (.medium, "Moyenne"), (.high, "Élevée")])
+                Option(title: "Taille de l’image", choice: $setup.tuning.side, choices: [(768, "Petite"), (1024, "Moyenne"), (1536, "Grande")])
+                Option(title: "Coordonnées des appuis", choice: $setup.tuning.pixels, choices: [(true, "Pixels"), (false, "Millièmes")])
+                Option(title: "Température", choice: $setup.tuning.temperature, choices: [0, 0.3, 0.7, 1].map { ($0, $0.formatted()) })
             }
-            FlightSection(title: "Timing") {
-                Switch(title: "Start before I finish", note: "Opens apps as you name them", on: $setup.eager)
-                Switch(title: "Instant commands", note: "Such as “Open Maps”, in English", on: $setup.instant)
+            FlightSection(title: "Réactivité") {
+                Switch(title: "Commencer avant la fin de ma phrase", note: "Ouvre les apps dès que vous les nommez", on: $setup.eager)
+                Switch(title: "Commandes instantanées", note: "Par exemple « Ouvre Safari »", on: $setup.instant)
             }
-            FlightSection(title: "Extra instructions") {
-                Words(text: $setup.tuning.words.words, prompt: "Always use metric units.", id: "ai.words")
+            FlightSection(title: "Consignes supplémentaires") {
+                Words(text: $setup.tuning.words.words, prompt: "Toujours utiliser les unités métriques.", id: "ai.words")
             }
-            FlightSection(title: "Request JSON", footer: trouble) {
+            FlightSection(title: "Requête JSON", footer: trouble) {
                 Words(text: $setup.tuning.json.words, prompt: #"{"top_p": 0.9}"#, code: true, id: "ai.json")
             }
             if setup.changes > 0 {
-                Button("Reset settings") {
+                Button("Réinitialiser les réglages") {
                     withAnimation { setup.tuning = .init(); setup.eager = true; setup.instant = true }
                 }
                 .buttonStyle(FlightButton(.quiet)).accessibilityIdentifier("ai.reset")
@@ -36,7 +36,7 @@ struct AdvancedPage: View {
     }
     private var trouble: LocalizedStringKey? {
         let json = setup.tuning.json?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return json.isEmpty || RouterTuning.object(json) != nil ? nil : "Not valid JSON yet, so it’s left out."
+        return json.isEmpty || RouterTuning.object(json) != nil ? nil : "Le JSON est invalide et sera ignoré."
     }
 }
 
@@ -59,14 +59,14 @@ private struct OwnModel: View {
     private var fresh: Bool { !typed.isEmpty && typed != setup.hands.id }
 
     var body: some View {
-        FlightSection(title: "Model", footer: "It has to see pictures and use tools.") {
+        FlightSection(title: "Modèle", footer: "Le modèle doit analyser les images et utiliser des outils.") {
             HStack(spacing: 10) {
                 TextField("maker/model", text: $name).font(.body.monospaced()).focused($writing)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL).submitLabel(.done)
                     .onSubmit { if fresh { look() } }
-                    .accessibilityLabel("Model name").accessibilityIdentifier("ai.model")
+                    .accessibilityLabel("Nom du modèle").accessibilityIdentifier("ai.model")
                 if fresh {
-                    Button("Use", action: look).font(.body.weight(.semibold)).foregroundStyle(FlightPalette.action)
+                    Button("Utiliser", action: look).font(.body.weight(.semibold)).foregroundStyle(FlightPalette.action)
                         .disabled(state == .looking).accessibilityIdentifier("ai.model.use")
                 }
             }
@@ -74,8 +74,8 @@ private struct OwnModel: View {
             HStack(spacing: 10) {
                 note.font(.subheadline).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                 if state == .looking || state == .testing { ProgressView() }
-                else if state == .unknown { action("Use anyway") { take(.named(typed)) } }
-                else if !fresh { action("Test", test).accessibilityIdentifier("ai.model.test") }
+                else if state == .unknown { action("Utiliser quand même") { take(.named(typed)) } }
+                else if !fresh { action("Tester", test).accessibilityIdentifier("ai.model.test") }
             }
             .padding(.vertical, 8).frame(minHeight: 54)
         }
@@ -88,11 +88,11 @@ private struct OwnModel: View {
     }
     private var note: Text {
         switch state {
-        case .looking: Text("Looking it up…").foregroundStyle(FlightPalette.detail)
-        case .testing: Text("Asking for one tap…").foregroundStyle(FlightPalette.detail)
-        case .unknown: Text("OpenRouter lists no such model that sees and uses tools.").foregroundStyle(FlightPalette.detail)
+        case .looking: Text("Recherche…").foregroundStyle(FlightPalette.detail)
+        case .testing: Text("Test d’un appui…").foregroundStyle(FlightPalette.detail)
+        case .unknown: Text("Aucun modèle OpenRouter de ce nom ne prend en charge les images et les outils.").foregroundStyle(FlightPalette.detail)
         case .said(let words, let good): Text(words).foregroundStyle(good ? FlightPalette.good : FlightPalette.ink)
-        case .none: Text(fresh ? "Not in use yet" : "In use: \(setup.hands.name)").foregroundStyle(FlightPalette.detail)
+        case .none: Text(fresh ? "Pas encore utilisé" : "Modèle actif : \(setup.hands.name)").foregroundStyle(FlightPalette.detail)
         }
     }
     private func look() {
@@ -104,7 +104,7 @@ private struct OwnModel: View {
                 let list = try await RouterCatalog.models()
                 guard !Task.isCancelled, wanted == typed else { state = .none; return }
                 if let found = RouterCatalog.find(wanted, in: list) { take(found) } else { state = .unknown }
-            } catch { state = .said("Couldn’t reach OpenRouter. Try again.", good: false) }
+            } catch { state = .said("OpenRouter est injoignable. Réessayez.", good: false) }
         }
     }
     private func take(_ model: RouterModel) {
@@ -119,11 +119,11 @@ private struct OwnModel: View {
             let outcome = await RouterProbe.run(setup)
             guard !Task.isCancelled else { return }
             switch outcome {
-            case .hit(let seconds): state = .said("Hit the target in \(ModelPrice.seconds(seconds)).", good: true)
+            case .hit(let seconds): state = .said("Cible atteinte en \(ModelPrice.seconds(seconds)).", good: true)
             case .turned(let pixels):
                 setup.tuning.pixels = pixels
-                state = .said("Hit the target counting in \(pixels ? "pixels" : "thousandths"), so taps now do too.", good: true)
-            case .missed: state = .said("Missed the target. It may not suit this.", good: false)
+                state = .said("La cible a été atteinte en \(pixels ? "pixels" : "millièmes"). Cette unité sera utilisée pour les appuis.", good: true)
+            case .missed: state = .said("Cible manquée. Ce modèle est peut-être inadapté.", good: false)
             case .failed(let why): state = .said("\(why)", good: false)
             }
         }
@@ -139,7 +139,7 @@ private struct Option<Value: Hashable>: View {
         HStack {
             Text(title).font(.body.weight(.medium)).frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
             Picker(title, selection: $choice) {
-                Text("Automatic").tag(Value?.none)
+                Text("Automatique").tag(Value?.none)
                 ForEach(choices, id: \.value) { Text($0.name).tag(Value?.some($0.value)) }
             }
             .labelsHidden().pickerStyle(.menu).tint(choice == nil ? FlightPalette.detail : FlightPalette.action)

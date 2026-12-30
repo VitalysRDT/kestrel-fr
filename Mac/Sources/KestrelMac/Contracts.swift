@@ -52,7 +52,7 @@ extension MacBodyControl {
     var foregroundToken: String? { nil }
     var foregroundBundle: String? { nil }
     func runLocal(_ command: MacCommand) async -> MacOutcome {
-        guard case .step(let step) = command else { return .held("That command needs the foreground app.") }
+        guard case .step(let step) = command else { return .held("Cette commande nécessite l’app au premier plan.") }
         return await run(step)
     }
 }

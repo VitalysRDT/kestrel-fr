@@ -627,7 +627,7 @@ private final class FakeEars: MacEarsListening, @unchecked Sendable {
 
     @Test func aClickThatWorksButChangesNothingIsStopped() async {
         let end = await runaway { _ in [#"{"do":"click","on":"Refresh"}"#] }
-        #expect(end.reply == "I got stuck on this screen, so I stopped.")
+        #expect(end.reply == "Je suis bloqué sur cet écran. Je m’arrête.")
         #expect(end.plans < 20)
         #expect(end.prompts.contains { $0.contains("try another way") }, "it is told to try something else first")
     }
@@ -636,7 +636,7 @@ private final class FakeEars: MacEarsListening, @unchecked Sendable {
         let end = await runaway(look: { FakeBody.makeLook(window: $0 % 2 == 0 ? "Inbox" : "Settings", tint: $0 % 2 == 0 ? 0.1 : 0.9) }) {
             [$0 % 2 == 0 ? #"{"do":"click","on":"Settings"}"# : #"{"do":"click","on":"Inbox"}"#]
         }
-        #expect(end.reply == "I got stuck on this screen, so I stopped.")
+        #expect(end.reply == "Je suis bloqué sur cet écran. Je m’arrête.")
         #expect(end.plans < 20)
     }
 
@@ -677,7 +677,7 @@ private final class FakeEars: MacEarsListening, @unchecked Sendable {
         await call.start()
         call.say("open Notes")
         #expect(await waitUntil { brain.turns.count == 2 && state.phase == .thinking })
-        #expect(state.step == "Open Notes", "no flash between two plans")
+        #expect(state.step == "Ouvrir Notes", "no flash between two plans")
         call.pause()
         #expect(state.phase == .paused)
         call.resume()
@@ -709,7 +709,7 @@ private final class FakeEars: MacEarsListening, @unchecked Sendable {
             return false
         })
         if case .failed(let message) = state.phase {
-            #expect(message == "Your AI allowance has run out for now.")
+            #expect(message == "Votre quota IA est épuisé pour le moment.")
             #expect(state.reply == message)
         }
         #expect(!state.live)
@@ -1058,7 +1058,7 @@ private final class FakeEars: MacEarsListening, @unchecked Sendable {
         #expect(state.phase == .listening)
         #expect(state.live)
         #expect(state.muted == true)
-        #expect(state.reply.contains("Microphone access is turned off"))
+        #expect(state.reply.contains("Autorisez Kestrel dans Réglages Système → Confidentialité et sécurité → Microphone"))
 
         // Typed request must still work end-to-end.
         call.say("open Safari")

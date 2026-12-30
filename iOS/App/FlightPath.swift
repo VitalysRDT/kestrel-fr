@@ -72,12 +72,12 @@ import OSLog
     /// Text the owner can read, copy and send. The same fixed words and numbers
     /// as above, plus the model and iOS version.
     func report(_ fault:FlightFault?)->String {
-        var lines=[FlightReport.heading(fault),FlightReport.device,"Network: \(kind.rawValue)"]
+        var lines=[FlightReport.heading(fault),FlightReport.device,"Réseau : \(kind.rawValue)"]
         lines+=facts.map{"\($0.0): \($0.1)"}
-        if let trace=fault?.trace {lines.append("Cause: \(trace)")}
-        lines.append("Steps:")
+        if let trace=fault?.trace {lines.append("Cause : \(trace)")}
+        lines.append("Étapes :")
         lines+=rows.suffix(60).map { row in
-            let note=row.note.map{" · "+$0} ?? "", mask=row.mask>=0 ? " · route \(row.mask)":""
+            let note=row.note.map{" · "+$0} ?? "", mask=row.mask>=0 ? " · itinéraire \(row.mask)":""
             return String(format:"%6.1fs  ",Double(row.ms)/1000)+row.stage+(row.stage=="path" ? " "+row.path:"")+note+mask
         }
         return lines.joined(separator:"\n")

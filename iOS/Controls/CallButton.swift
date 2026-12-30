@@ -31,13 +31,13 @@ private extension DiveCallAttributes.ContentState {
     /// Says what goes on without saying what about.
     var status: LocalizedStringKey {
         switch mode {
-        case .connecting: "Connecting"
-        case .listening: "Listening"
-        case .hearing: "Hearing you"
-        case .working: step > 0 ? "Step \(step)" : "On it"
-        case .held: "Waiting"
-        case .asking: "Needs your OK"
-        case .done: "Done"
+        case .connecting: "Connexion"
+        case .listening: "Écoute"
+        case .hearing: "À votre écoute"
+        case .working: step > 0 ? "Étape \(step)" : "En cours"
+        case .held: "En attente"
+        case .asking: "Accord requis"
+        case .done: "Terminé"
         }
     }
 }
@@ -62,11 +62,11 @@ private struct CallActivityWidget: Widget {
         switch call.mode {
         case .listening:
             if let start = call.connectedAt { Text(start, style: .timer).monospacedDigit().multilineTextAlignment(.trailing).frame(width: 46) }
-        case .hearing: Image(systemName: "waveform").foregroundStyle(sky).accessibilityLabel("Hearing you")
-        case .connecting: Image(systemName: "ellipsis").accessibilityLabel("Connecting")
-        case .held: Image(systemName: "pause.fill").accessibilityLabel("Waiting")
-        case .done: Image(systemName: "checkmark").foregroundStyle(paper).accessibilityLabel("Done")
-        case .asking: Image(systemName: "questionmark").accessibilityLabel("Needs your OK")
+        case .hearing: Image(systemName: "waveform").foregroundStyle(sky).accessibilityLabel("À votre écoute")
+        case .connecting: Image(systemName: "ellipsis").accessibilityLabel("Connexion")
+        case .held: Image(systemName: "pause.fill").accessibilityLabel("En attente")
+        case .done: Image(systemName: "checkmark").foregroundStyle(paper).accessibilityLabel("Terminé")
+        case .asking: Image(systemName: "questionmark").accessibilityLabel("Accord requis")
         case .working: Text(call.status).contentTransition(.numericText())
         }
     }
@@ -81,7 +81,7 @@ private struct CallActivityWidget: Widget {
                     Text(context.state.status).font(.subheadline).opacity(0.8)
                 }
                 Spacer()
-                button(.stop, "Stop", main: true).frame(width: 96)
+                button(.stop, "Arrêter", main: true).frame(width: 96)
             }
             .padding(16).foregroundStyle(.white).activityBackgroundTint(ink).activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
@@ -96,9 +96,9 @@ private struct CallActivityWidget: Widget {
                 DynamicIslandExpandedRegion(.bottom) {
                     HStack(spacing: 10) {
                         if context.state.mode == .working || context.state.mode == .held {
-                            button(.hold, context.state.mode == .held ? "Continue" : "Wait", main: false)
+                            button(.hold, context.state.mode == .held ? "Continuer" : "Attendre", main: false)
                         }
-                        button(.stop, "Stop", main: true)
+                        button(.stop, "Arrêter", main: true)
                     }.padding(.top, 6)
                 }
             } compactLeading: { bird(context.state, 38) } compactTrailing: {
@@ -119,15 +119,15 @@ struct CallButton: ControlWidget {
         StaticControlConfiguration(kind: CallControl.kind, provider: Provider()) { phase in
             ControlWidgetButton(action: DiveControlIntent(phase.action)) {
                 switch phase {
-                case .idle: Label("Talk", image: .kestrel)
-                case .starting: Label("Cancel Start", systemImage: "xmark.circle.fill")
-                case .live: Label("Stop", systemImage: "stop.circle.fill")
-                case .stopping: Label("Ending…", systemImage: "hourglass")
+                case .idle: Label("Parler", image: .kestrel)
+                case .starting: Label("Annuler le démarrage", systemImage: "xmark.circle.fill")
+                case .live: Label("Arrêter", systemImage: "stop.circle.fill")
+                case .stopping: Label("Fin de l’appel…", systemImage: "hourglass")
                 }
             }
             .tint(phase == .stopping ? .orange : phase == .live ? .red : sky)
         }
         .displayName("Kestrel")
-        .description("Start or stop talking to Kestrel.")
+        .description("Démarrer ou terminer un appel Kestrel.")
     }
 }

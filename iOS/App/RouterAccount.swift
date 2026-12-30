@@ -19,17 +19,17 @@ enum RouterVault {
     }
     static func write(_ key: String) throws {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard key.hasPrefix("sk-or-"), key.utf8.count < 400 else { throw GlideError.account("That isn’t an OpenRouter key.") }
+        guard key.hasPrefix("sk-or-"), key.utf8.count < 400 else { throw GlideError.account("Clé OpenRouter non valide.") }
         let fields: [String: Any] = [kSecValueData as String: Data(key.utf8),
                                      kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]
         var status = SecItemUpdate(query as CFDictionary, fields as CFDictionary)
         if status == errSecItemNotFound { status = SecItemAdd(query.merging(fields) { _, new in new } as CFDictionary, nil) }
-        guard status == errSecSuccess else { throw GlideError.account("Unlock your phone to save the key.") }
+        guard status == errSecSuccess else { throw GlideError.account("Déverrouillez votre téléphone pour enregistrer la clé.") }
     }
     static func clear() throws {
         let status = SecItemDelete(query as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw GlideError.account("Couldn’t remove the saved key. Unlock your iPhone and try again.")
+            throw GlideError.account("Impossible de supprimer la clé. Déverrouillez votre iPhone et réessayez.")
         }
     }
     static var saved: Bool { read() != nil }
@@ -54,7 +54,7 @@ enum RouterLogin {
         let (data, response) = try await URLSession(configuration: .ephemeral).data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200,
               let key = ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["key"] as? String else {
-            throw GlideError.account("OpenRouter didn’t finish the sign-in. Try again.")
+            throw GlideError.account("OpenRouter n’a pas terminé la connexion. Réessayez.")
         }
         return key
     }

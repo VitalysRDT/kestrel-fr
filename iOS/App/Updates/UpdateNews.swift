@@ -50,8 +50,8 @@ struct UpdateBanner: View {
         HStack(spacing: 0) {
             Button(action: open) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Kestrel \(release.version) is out").font(.body.weight(.semibold))
-                    Text("See how to install it").font(.subheadline).foregroundStyle(FlightPalette.detail)
+                    Text("Kestrel \(release.version) est disponible").font(.body.weight(.semibold))
+                    Text("Consulter les instructions d’installation").font(.subheadline).foregroundStyle(FlightPalette.detail)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 18).padding(.vertical, 12).contentShape(Rectangle())
@@ -60,7 +60,7 @@ struct UpdateBanner: View {
             Button(action: dismiss) {
                 Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).frame(width: 50, height: 50).contentShape(Rectangle())
             }
-            .buttonStyle(RowButton()).accessibilityLabel("Not now").accessibilityIdentifier("flight.update.dismiss")
+            .buttonStyle(RowButton()).accessibilityLabel("Plus tard").accessibilityIdentifier("flight.update.dismiss")
         }
         .multilineTextAlignment(.leading).foregroundStyle(FlightPalette.ink)
         .background(FlightPalette.paper, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -73,19 +73,19 @@ struct UpdatePage: View {
     let release: NewRelease
     let close: () -> Void
     var body: some View {
-        FlightPage(title: "Update Kestrel", id: "update.done", close: close) {
-            FlightSection(title: "Kestrel \(release.version)", footer: "\(DeviceForm.os) doesn’t let Kestrel update itself, so the new version comes from your computer, like this one did.") {
-                FlightRow(title: "1. Download it", note: "On your computer, open the download page and get Kestrel.ipa.")
-                FlightRow(title: "2. Install it the same way as before", note: "Use the new file, or ask the agent that installed Kestrel to do it again.")
-                FlightRow(title: "3. Keep this copy until then", note: "The new one replaces it. Your pairing and settings stay.")
+        FlightPage(title: "Mettre à jour Kestrel", id: "update.done", close: close) {
+            FlightSection(title: "Kestrel \(release.version)", footer: "\(DeviceForm.os) ne permet pas à Kestrel de se mettre à jour automatiquement. Passez par votre ordinateur, comme lors de la première installation.") {
+                FlightRow(title: "1. Téléchargez la mise à jour", note: "Sur votre ordinateur, ouvrez la page des versions et téléchargez Kestrel-FR-iOS.ipa.")
+                FlightRow(title: "2. Réinstallez l’app comme précédemment", note: "Utilisez le nouveau fichier ou demandez à l’assistant qui a installé Kestrel de recommencer.")
+                FlightRow(title: "3. Gardez cette version jusque-là", note: "La mise à jour la remplacera en conservant le jumelage et les réglages.")
             }
             FlightSection {
                 ShareLink(item: NewRelease.page) {
-                    FlightRow(title: "Send the page to your computer", note: "With AirDrop, a message or a note") { RowArrow() }
+                    FlightRow(title: "Envoyer la page à votre ordinateur", note: "Par AirDrop, message ou note") { RowArrow() }
                 }
                 .buttonStyle(RowButton()).accessibilityIdentifier("update.share")
                 Link(destination: NewRelease.page) {
-                    FlightRow(title: "See what’s new", note: "Opens the download page") { RowArrow(leaves: true) }
+                    FlightRow(title: "Voir les nouveautés", note: "Ouvre la page de téléchargement") { RowArrow(leaves: true) }
                 }
                 .buttonStyle(RowButton())
             }

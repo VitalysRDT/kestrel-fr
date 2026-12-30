@@ -12,32 +12,32 @@ enum ProviderKind: String, CaseIterable, Codable, Sendable {
 
     var name: String {
         switch self {
-        case .chatGPT: "ChatGPT plan"
-        case .mac: "Your computer"
-        case .openAI: "OpenAI API"
-        case .claude: "Claude API"
-        case .gemini: "Gemini API"
+        case .chatGPT: "Abonnement ChatGPT"
+        case .mac: "Votre ordinateur"
+        case .openAI: "API OpenAI"
+        case .claude: "API Claude"
+        case .gemini: "API Gemini"
         case .openRouter: "OpenRouter"
-        case .compatible: "Other server"
+        case .compatible: "Autre serveur"
         }
     }
     var note: String {
         switch self {
-        case .chatGPT: "Uses your ChatGPT subscription"
-        case .mac: "Claude, Codex or Antigravity, signed in on your Mac or PC"
-        case .openAI, .claude, .gemini, .openRouter: "Your own API key"
-        case .compatible: "Ollama, LM Studio or anything similar"
+        case .chatGPT: "Utilise votre abonnement ChatGPT"
+        case .mac: "Claude, Codex ou Antigravity, sur votre Mac ou PC"
+        case .openAI, .claude, .gemini, .openRouter: "Votre clé API"
+        case .compatible: "Ollama, LM Studio ou équivalent"
         }
     }
     /// Who gets the picture of the screen.
     var maker: String {
         switch self {
         case .chatGPT, .openAI: "OpenAI"
-        case .mac: "Your computer, and the service it is signed in to,"
+        case .mac: "Votre ordinateur et le service auquel il est connecté"
         case .claude: "Anthropic"
         case .gemini: "Google"
         case .openRouter: "OpenRouter"
-        case .compatible: "The server you chose"
+        case .compatible: "Le serveur choisi"
         }
     }
     var base: String {
@@ -94,9 +94,13 @@ struct ModelChoice: Codable, Hashable, Identifiable, Sendable {
     /// How hard to think, in words.
     static func level(_ effort: String?) -> String {
         switch effort {
-        case nil: "Its own choice"
-        case "none": "None"
-        case "xhigh": "Extra high"
+        case nil: "Choix du modèle"
+        case "none": "Aucun"
+        case "minimal": "Minimal"
+        case "low": "Faible"
+        case "medium": "Moyen"
+        case "high": "Élevé"
+        case "xhigh": "Très élevé"
         case let word?: word.prefix(1).uppercased() + word.dropFirst()
         }
     }

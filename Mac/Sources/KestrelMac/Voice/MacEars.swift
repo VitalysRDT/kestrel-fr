@@ -182,10 +182,10 @@ final class MacEars: MacEarsListening, @unchecked Sendable {
 
         var errorDescription: String? {
             switch self {
-            case .micDenied: "Microphone access is turned off. Allow Kestrel in System Settings, Privacy & Security, Microphone."
-            case .speechDenied: "Speech recognition access is turned off. Allow Kestrel in System Settings, Privacy & Security, Speech Recognition."
-            case .speechUnavailable: "On-device speech recognition isn’t available for your language on this Mac."
-            case .audioStartFailed: "Couldn’t start the microphone on this Mac."
+            case .micDenied: "Autorisez Kestrel dans Réglages Système → Confidentialité et sécurité → Microphone."
+            case .speechDenied: "Autorisez Kestrel dans Réglages Système → Confidentialité et sécurité → Reconnaissance vocale."
+            case .speechUnavailable: "La dictée locale en français est indisponible sur ce Mac."
+            case .audioStartFailed: "Impossible de démarrer le micro sur ce Mac."
             }
         }
     }

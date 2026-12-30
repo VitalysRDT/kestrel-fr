@@ -210,29 +210,29 @@ struct PlanReader {
 extension PlanStep {
     /// The step as its owner reads it. Nil when there is nothing to watch.
     var told: String? {
-        func named(_ target: Target, _ verb: String) -> String { target.words.map { "\(verb) \($0)" } ?? "\(verb) the screen" }
+        func named(_ target: Target, _ verb: String) -> String { target.words.map { "\(verb) \($0)" } ?? "\(verb) l’écran" }
         switch act {
-        case .open(let app): return "Open \(app)"
-        case .tap(let target): return named(target, "Tap")
-        case .hold(let target, _): return named(target, "Hold")
-        case .set(let target, let on): return named(target, on ? "Turn on" : "Turn off")
-        case .type(let text, _, _): return text.isEmpty ? "Press return" : "Type “\(text.count > 40 ? text.prefix(38) + "…" : text)”"
+        case .open(let app): return "Ouvrir \(app)"
+        case .tap(let target): return named(target, "Toucher")
+        case .hold(let target, _): return named(target, "Maintenir")
+        case .set(let target, let on): return named(target, on ? "Activer" : "Désactiver")
+        case .type(let text, _, _): return text.isEmpty ? "Appuyer sur Entrée" : "Saisir « \(text.count > 40 ? text.prefix(38) + "…" : text) »"
         case .move(let gestures):
             switch gestures.first {
-            case .home: return "Go to the Home Screen"
+            case .home: return "Revenir à l’accueil"
             case let .drag(x, y, u, v, d) where d < 0.15:
-                if abs(v - y) >= abs(u - x) { return v < y ? "Swipe up" : "Swipe down" }
-                return u < x ? "Swipe left" : "Swipe right"
-            case .drag: return "Move the page"
-            case .spotlight: return "Open Search"
-            case .switcher: return "Show open apps"
-            case .page(let address): return SettingsAddress.all.first { $0.address == address }.map { "Open \($0.names[0].capitalized) settings" } ?? "Open Settings"
-            default: return "Press a key"
+                if abs(v - y) >= abs(u - x) { return v < y ? "Balayer vers le haut" : "Balayer vers le bas" }
+                return u < x ? "Balayer à gauche" : "Balayer à droite"
+            case .drag: return "Faire défiler la page"
+            case .spotlight: return "Ouvrir la recherche"
+            case .switcher: return "Afficher les apps ouvertes"
+            case .page: return "Ouvrir les réglages"
+            default: return "Appuyer sur une touche"
             }
-        case .wait(let words, _): return words.map { "Wait for \($0)" }
-        case .all(let sweep): return "Turn \(sweep.on ? "on" : "off") every \(sweep.only ?? "switch")"
-        case .remember: return "Remember that"
-        case .forget: return "Forget that"
+        case .wait(let words, _): return words.map { "Attendre \($0)" }
+        case .all(let sweep): return sweep.on ? "Activer les options" : "Désactiver les options"
+        case .remember: return "Mémoriser"
+        case .forget: return "Oublier"
         case .look, .say, .ask, .answer, .done, .ignore, .hangUp: return nil
         }
     }

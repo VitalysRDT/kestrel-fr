@@ -15,18 +15,18 @@ enum PermissionKind: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .microphone: "Microphone"
-        case .speech: "Speech Recognition"
-        case .accessibility: "Accessibility"
-        case .screenRecording: "Screen Recording"
+        case .speech: "Reconnaissance vocale"
+        case .accessibility: "Accessibilité"
+        case .screenRecording: "Enregistrement de l’écran"
         }
     }
 
     var note: String {
         switch self {
-        case .microphone: "Hear your voice during a call."
-        case .speech: "Turn what you say into text."
-        case .accessibility: "Click, type, and notice when you take over."
-        case .screenRecording: "See what is on screen so Kestrel knows where to click."
+        case .microphone: "Écouter votre voix pendant un appel."
+        case .speech: "Transcrire vos paroles."
+        case .accessibility: "Cliquer, saisir du texte et détecter la reprise en main."
+        case .screenRecording: "Lire l’écran pour savoir où cliquer."
         }
     }
 
@@ -52,9 +52,9 @@ enum PermissionStatus: Equatable {
 
     var label: String {
         switch self {
-        case .granted: "Allowed"
-        case .notAsked: "Allow"
-        case .denied: "Open Settings"
+        case .granted: "Autorisé"
+        case .notAsked: "Autoriser"
+        case .denied: "Ouvrir les réglages"
         }
     }
 }
@@ -145,10 +145,10 @@ struct FirstRunView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Set up Kestrel")
+                Text("Configurer Kestrel")
                     .font(MacFlightFont.serif(28))
                     .foregroundStyle(MacFlightPalette.ink)
-                Text("Kestrel needs four Mac permissions to listen, see the screen, and act for you. Press \(shortcutLabel) any time to start or end a call.")
+                Text("Quatre autorisations permettent à Kestrel de vous écouter, de voir l’écran et d’agir pour vous. Appuyez sur \(shortcutLabel) pour démarrer ou terminer un appel.")
                     .font(.system(size: 13))
                     .foregroundStyle(MacFlightPalette.detail)
                     .fixedSize(horizontal: false, vertical: true)
@@ -181,22 +181,22 @@ struct FirstRunView: View {
 
             if model.relaunchSuggested || model.statuses[.screenRecording] != .granted || model.statuses[.accessibility] != .granted {
                 HStack(spacing: 10) {
-                    Text("macOS may ask you to relaunch Kestrel after turning on Screen Recording or Accessibility.")
+                    Text("Après avoir autorisé l’enregistrement de l’écran ou l’accessibilité, macOS peut demander de relancer Kestrel.")
                         .font(.system(size: 12))
                         .foregroundStyle(MacFlightPalette.detail)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
-                    Button("Relaunch") { model.relaunchApp() }
+                    Button("Relancer") { model.relaunchApp() }
                         .buttonStyle(MacQuietButtonStyle())
                 }
             }
 
             HStack {
-                Text(model.allGranted ? "All permissions are on." : "You can finish these later in Settings.")
+                Text(model.allGranted ? "Toutes les autorisations sont accordées." : "Vous pourrez terminer plus tard dans les réglages.")
                     .font(.system(size: 12))
                     .foregroundStyle(model.allGranted ? MacFlightPalette.good : MacFlightPalette.detail)
                 Spacer()
-                Button(model.allGranted ? "Done" : "Continue", action: onDone)
+                Button(model.allGranted ? "Terminé" : "Continuer", action: onDone)
                     .buttonStyle(MacPrimaryButtonStyle())
                     .keyboardShortcut(.defaultAction)
             }
@@ -215,10 +215,10 @@ struct FirstRunView: View {
 
     private var aiRow: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Your AI")
+            Text("Votre IA")
                 .font(.system(size: 13.5, weight: .semibold))
                 .foregroundStyle(MacFlightPalette.ink)
-            Text("Sign in to at least one. During a call it sees your whole screen, notifications too. Kestrel can send, buy and delete without asking you again.")
+            Text("Connectez au moins une IA. Elle verra tout l’écran, notifications comprises. Kestrel peut envoyer des messages, effectuer des achats et supprimer des données sans nouvelle confirmation.")
                 .font(.system(size: 12))
                 .foregroundStyle(MacFlightPalette.detail)
                 .fixedSize(horizontal: false, vertical: true)
@@ -247,12 +247,12 @@ struct FirstRunView: View {
             if status == .granted {
                 HStack(spacing: 5) {
                     Image(systemName: "checkmark.circle.fill")
-                    Text("Allowed")
+                    Text("Autorisé")
                 }
                 .font(.system(size: 12.5, weight: .semibold))
                 .foregroundStyle(MacFlightPalette.good)
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(kind.title): Allowed")
+                .accessibilityLabel("\(kind.title) : autorisé")
             } else {
                 HStack(spacing: 6) {
                     Button(status.label) { model.request(kind) }
@@ -267,8 +267,8 @@ struct FirstRunView: View {
                                 .foregroundStyle(MacFlightPalette.detail)
                         }
                         .buttonStyle(.plain)
-                        .help("Open System Settings")
-                        .accessibilityLabel("Open System Settings for \(kind.title)")
+                        .help("Ouvrir Réglages Système")
+                        .accessibilityLabel("Ouvrir Réglages Système pour \(kind.title)")
                     }
                 }
             }
@@ -329,7 +329,7 @@ final class FirstRunWindowController {
         }
         let host = NSHostingController(rootView: view)
         let win = NSWindow(contentViewController: host)
-        win.title = "Kestrel Setup"
+        win.title = "Configuration de Kestrel"
         win.styleMask = [.titled, .closable]
         win.isReleasedWhenClosed = false
         win.titlebarAppearsTransparent = true
