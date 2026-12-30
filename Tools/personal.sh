@@ -7,7 +7,7 @@
 # themselves with iloader, on Windows too.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ "${IPA:-0}" == 1 ]]; then TEAM=KESTRELIPA BUNDLE=io.github.afreedy.kestrel DEVICE=""; fi
+if [[ "${IPA:-0}" == 1 ]]; then TEAM=KESTRELIPA BUNDLE=fr.altorbe.kestreloriginal DEVICE=""; fi
 : "${TEAM:?Your Apple team id}"
 repo="$PWD"
 bash Tools/prepare.sh

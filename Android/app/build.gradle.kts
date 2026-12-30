@@ -10,8 +10,9 @@ android {
         applicationId = "fr.altorbe.kestrel"
         minSdk = 31
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = providers.environmentVariable("KESTREL_BUILD").orNull?.toInt() ?: 1
+        versionName = providers.environmentVariable("KESTREL_VERSION").orNull ?: "0.1.0"
+        if (System.getenv("KESTREL_PREVIEW") == "true") applicationId = "fr.altorbe.kestrel.preview"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

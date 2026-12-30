@@ -104,7 +104,7 @@ cat > "$CONTENTS/Info.plist" <<PLIST
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>KestrelUpdates</key>
-    <$([[ "${RELEASE:-0}" == 1 ]] && echo true || echo false)/>
+    <$([[ "${RELEASE:-0}" == 1 && "${KESTREL_FR_PACKAGE:-0}" != 1 ]] && echo true || echo false)/>
     <key>NSContactsUsageDescription</key>
     <string>Kestrel uses the names to write them right when you say them. They stay on this Mac.</string>
     <key>NSMicrophoneUsageDescription</key>
@@ -115,6 +115,12 @@ cat > "$CONTENTS/Info.plist" <<PLIST
 </plist>
 PLIST
 
+# Kestrel FR uses ad hoc signing for public builds, without personal identities.
+if [[ "${KESTREL_FR_PACKAGE:-0}" == 1 ]]; then
+    codesign --force --sign - --timestamp=none "$APP_DIR"
+    codesign --verify --deep --strict "$APP_DIR"
+    exit
+fi
 # Sign with the first Apple Development identity when available, otherwise ad hoc.
 if [[ "${RELEASE:-0}" == 1 ]]; then
     read -r IDENTITY CHAIN <<<"$(bash "$MAC_DIR/Tools/identity.sh")"
