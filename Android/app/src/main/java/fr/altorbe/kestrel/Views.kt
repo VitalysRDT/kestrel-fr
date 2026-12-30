@@ -214,6 +214,7 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
     Column(Modifier.safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal=18.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Header("Réglages",a)
+        Permissions(a)
         AiOptions(a)
         Section("Voix française") {
             Row(verticalAlignment=Alignment.CenterVertically) {
@@ -315,5 +316,64 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
         }
         if (a.busy) TextButton(onClick={a.stopAll();a.bridgeNote="Opération interrompue."}) { Text("Arrêter") }
         if (provider!=Engine.MAC && a.bridgeNote.isNotBlank()) Text(a.bridgeNote,color=Blue)
+    }
+}
+
+@Composable private fun Permissions(a: MainActivity) {
+    var expanded by remember { mutableStateOf(false) }
+    var revision by remember { mutableIntStateOf(0) }
+    val request = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { revision++ }
+    DisposableEffect(a) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) revision++
+        }
+        a.lifecycle.addObserver(observer)
+        onDispose { a.lifecycle.removeObserver(observer) }
+    }
+    val details = {
+        a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            android.net.Uri.fromParts("package",a.packageName,null)))
+    }
+    val grants = remember(revision,expanded) {
+        buildList {
+            add("Microphone" to android.Manifest.permission.RECORD_AUDIO)
+            add("Notifications" to android.Manifest.permission.POST_NOTIFICATIONS)
+            add("Envoi de SMS" to android.Manifest.permission.SEND_SMS)
+            val lan = "android.permission.ACCESS_LOCAL_NETWORK"
+            if (a.packageManager.getPackageInfo(a.packageName,android.content.pm.PackageManager.GET_PERMISSIONS)
+                    .requestedPermissions?.contains(lan)==true) add("Réseau local" to lan)
+        }.map { (title,id) ->
+            Triple(title,id,if (id==android.Manifest.permission.POST_NOTIFICATIONS) a.notificationsEnabled()
+                else a.checkSelfPermission(id)==android.content.pm.PackageManager.PERMISSION_GRANTED)
+        }
+    }
+    val access = Hands.active != null
+    val enabled = grants.count { it.third } + if (access) 1 else 0
+    Section("Autorisations") {
+        Row(Modifier.fillMaxWidth().clickable { expanded = !expanded },verticalAlignment=Alignment.CenterVertically) {
+            Text("$enabled sur ${grants.size+1} activées", Modifier.weight(1f),color=Muted)
+            TextButton(onClick={expanded = !expanded}) { Text(if(expanded) "Réduire" else "Gérer") }
+        }
+        if (expanded) {
+            for ((title,id,ok) in grants) {
+                HorizontalDivider()
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Text(title, Modifier.weight(1f))
+                    TextButton(onClick={
+                        if (ok || (id==android.Manifest.permission.POST_NOTIFICATIONS && android.os.Build.VERSION.SDK_INT<33))
+                            details() else request.launch(id)
+                    }) { Text(if(ok) "Autorisé" else "Autoriser") }
+                }
+            }
+            HorizontalDivider()
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Text("Navigation par accessibilité", Modifier.weight(1f))
+                TextButton(onClick={a.showConsent=true}) { Text(if(access) "Activée" else "Configurer") }
+            }
+            Text("Le micro démarre à ta demande. Chaque SMS exige ta confirmation. Android te demande de choisir la fenêtre à chaque capture et le numéro pour chaque contact.",color=Muted)
+            OutlinedButton(onClick=details,modifier=Modifier.fillMaxWidth()) { Text("Réglages Android de Kestrel") }
+        }
     }
 }

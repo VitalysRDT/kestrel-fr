@@ -17,6 +17,10 @@ Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRD
 | Brouillon | « Ouvre Horloge puis envoie un SMS à Léa : à demain ». Le SMS doit être la dernière étape. Choisis un numéro via Android ou indique-le dans ta demande. Si Android permet l’envoi direct, accorde la permission SMS puis confirme chaque message avec « Envoyer ce SMS » dans les 30 secondes. Sinon ouvre le brouillon dans Messages. Des frais opérateur sont possibles. |
 | Interruption | Bouton carré pendant une demande ou notification d’arrêt si autorisée. Une action déjà transmise à Android ne peut pas être annulée par Kestrel. |
 
+## Autorisations
+
+Dans Réglages, touche **Gérer** sous **Autorisations** pour vérifier le microphone, les notifications, les SMS, la navigation et, selon Android, le réseau local. Le bouton **Réglages Android de Kestrel** permet de revoir les choix refusés. Les captures et le choix d’un contact restent ponctuels.
+
 ## Choisir une IA sans Mac
 
 Dans les réglages, ouvre **Intelligence artificielle**. Le mode choisi est indiqué au-dessus du champ de saisie.
