@@ -263,6 +263,15 @@ def release(tag):
     # Inclut les brouillons de l’utilisateur connecté, même après une coupure réseau.
     return next((r for r in pages("releases") if r["tag_name"]==tag),None)
 
+def wait_for_draft(tag):
+    # GitHub can briefly serve the pre-creation list to an authenticated caller.
+    for seconds in (1, 2, 4, 8, 15):
+        time.sleep(seconds)
+        draft = release(tag)
+        if draft is not None:
+            return draft
+    raise RuntimeError("Brouillon GitHub pas encore visible")
+
 def publish(job,folder):
     tag,sha=tag_for(job),job["sha"]
     main=job["ref"]==MAIN
@@ -284,7 +293,7 @@ def publish(job,folder):
         note=(HERE/"notes.md").read_text().replace("@SHA@",sha).replace("@APK@",apk)
         if not main: note+="\nPréversion Android indépendante, signée avec une clé temporaire.\n"
         gh("create",tag,"--draft","--target",sha,"--title",f"Kestrel FR · build {job['num']}","--notes",note)
-        record=release(tag)
+        record=wait_for_draft(tag)
     valid=same(record)
     if record["draft"]:
         if not valid:
@@ -293,7 +302,10 @@ def publish(job,folder):
                   a["name"] in hashes and a.get("digest")==hashes[a["name"]]}
             missing=[name for name in files if name not in good]
             if missing: gh("upload",tag,*missing,"--clobber")
-            if not same(api("releases/"+str(record["id"]))): raise RuntimeError("Empreintes distantes incorrectes")
+            for seconds in (0, 2, 4, 8):
+                time.sleep(seconds)
+                if same(api("releases/"+str(record["id"]))): break
+            else: raise RuntimeError("Empreintes distantes incorrectes")
         latest=main and api("commits/main")["sha"]==sha
         flags=["--latest"] if latest else ["--latest=false"]
         if not main: flags.append("--prerelease")

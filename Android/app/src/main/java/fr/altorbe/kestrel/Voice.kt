@@ -7,6 +7,9 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.os.Handler
+import android.os.Looper
 import java.util.Locale
 
 class Voice(private val context: Context) {
@@ -14,6 +17,9 @@ class Voice(private val context: Context) {
     private var tts: TextToSpeech? = null
     private var ready = false
     private var run = 0
+    private val handler = Handler(Looper.getMainLooper())
+    private var currentId: String? = null
+    private var onRead: (() -> Unit)? = null
     init {
         tts = TextToSpeech(context) { status ->
             val engine = tts ?: return@TextToSpeech
@@ -23,11 +29,28 @@ class Voice(private val context: Context) {
                     .maxByOrNull { it.quality + (if (it.locale.country == "FR") 1000 else 0) }
                 if (best != null) ready = engine.setVoice(best) == TextToSpeech.SUCCESS
                 engine.setSpeechRate(0.98f)
+                engine.setOnUtteranceProgressListener(object: UtteranceProgressListener() {
+                    override fun onStart(id: String?) = Unit
+                    override fun onError(id: String?) { handler.post { if (id==currentId) onRead = null } }
+                    override fun onDone(id: String?) {
+                        handler.postDelayed({
+                            if (id == currentId) {
+                                val done = onRead
+                                onRead = null
+                                done?.invoke()
+                            }
+                        }, 450)
+                    }
+                })
             }
         }
     }
-    fun say(text: String): Boolean = ready && tts?.speak(text.take(2000), TextToSpeech.QUEUE_FLUSH, null, "kestrel") == TextToSpeech.SUCCESS
-    fun stop() { run++; speech?.destroy(); speech = null; tts?.stop() }
+    fun say(text: String, onEnd: (() -> Unit)? = null): Boolean {
+        currentId = java.util.UUID.randomUUID().toString()
+        onRead = onEnd
+        return ready && tts?.speak(text.take(2000), TextToSpeech.QUEUE_FLUSH, null, currentId) == TextToSpeech.SUCCESS
+    }
+    fun stop() { currentId=null; onRead=null; run++; speech?.destroy(); speech = null; tts?.stop() }
     fun release() { stop(); tts?.shutdown(); tts = null }
     fun listen(partial: (String) -> Unit, end: (String?,String?) -> Unit) {
         stop()

@@ -14,8 +14,8 @@ sealed interface Command {
     data class Timer(val seconds: Int) : Command
     data class Ask(val text: String, val plan: Boolean = false) : Command
     data class Info(val text: String) : Command
-    enum class Nav : Command { DOWN, UP, BACK, HOME, READ }
-    enum class Simple : Command { STOP, PAUSE, RESUME, TIME, DATE, HELP, SETTINGS, APPS }
+    enum class Nav : Command { DOWN, UP, BACK, HOME, READ, SUMMARY, LIBRARY, SUBSCRIPTIONS, FAVORITES, HISTORY }
+    enum class Simple : Command { STOP, PAUSE, RESUME, TIME, DATE, HELP, SETTINGS, APPS, SCREEN, UNKNOWN }
     enum class Site { WEB, YOUTUBE, MAPS }
 }
 
@@ -32,6 +32,11 @@ object French {
     private fun nav(text: String) = when (key(text)) {
         "descends", "descend", "defile vers le bas", "fais defiler vers le bas", "fais defiler" -> Command.Nav.DOWN
         "monte", "remonte", "defile vers le haut", "fais defiler vers le haut" -> Command.Nav.UP
+        "resume l ecran", "resume cette page", "resume cet ecran" -> Command.Nav.SUMMARY
+        "ouvre la bibliotheque", "appuie sur bibliotheque" -> Command.Nav.LIBRARY
+        "appuie sur abonnements", "va dans abonnements" -> Command.Nav.SUBSCRIPTIONS
+        "appuie sur favoris", "va dans favoris" -> Command.Nav.FAVORITES
+        "appuie sur historique", "va dans historique" -> Command.Nav.HISTORY
         "retour", "reviens en arriere", "page precedente" -> Command.Nav.BACK
         "accueil", "ecran d accueil", "retour a l accueil", "reviens a l accueil" -> Command.Nav.HOME
         "lis l ecran", "lis la page", "lis cet ecran", "que vois tu" -> Command.Nav.READ
@@ -43,7 +48,7 @@ object French {
         if (line.length > 500 || line.contains('\n') || line.contains('\r')) return null
         val cmd = parse(line)
         return when (cmd) {
-            is Command.Open -> if (cmd.next != Command.Nav.READ && key(cmd.app).length >= 2 &&
+            is Command.Open -> if (cmd.next in listOf(null,Command.Nav.DOWN,Command.Nav.UP) && key(cmd.app).length >= 2 &&
                 (" " + key(owner) + " ").contains(" " + key(cmd.app) + " ")) cmd else null
             is Command.Search -> if (key(cmd.text).length >= 2 && key(owner).contains(key(cmd.text))) cmd else null
             Command.Simple.TIME, Command.Simple.DATE -> cmd
@@ -63,6 +68,7 @@ object French {
             "date", "quel jour sommes nous", "on est quel jour", "quelle est la date" -> return Command.Simple.DATE
             "aide", "commandes", "que sais tu faire" -> return Command.Simple.HELP
             "ouvre les parametres", "ouvre les reglages", "parametres", "reglages" -> return Command.Simple.SETTINGS
+            "analyse l ecran", "analyse cet ecran", "regarde mon ecran", "capture l ecran" -> return Command.Simple.SCREEN
             "applications", "mes applications", "mes applis", "liste des applications" -> return Command.Simple.APPS
         }
         if (normal.startsWith("fais ") || normal.startsWith("demande a l ia "))
@@ -90,10 +96,12 @@ object French {
             if (next == null || next == Command.Nav.BACK || next == Command.Nav.HOME) return Command.Open(name)
             return Command.Open(parts.first().trimEnd(','), next)
         }
+        if (normal.substringBefore(' ') in setOf("achete","supprime","paie","vire","transfere","efface","valide","autorise","confirme"))
+            return Command.Info("Cette action sensible doit être réalisée manuellement.")
         val question = raw.replace(Regex("""^(?:question|demande à l[’']ia)\s*[: ,]\s*""", options), "")
         if (raw.startsWith("question", true) || raw.endsWith("?") || normal.substringBefore(' ') in
             setOf("comment", "explique", "pourquoi", "quelle", "quelles", "quel", "quels", "quand", "qui", "combien", "ou", "resume", "traduis", "donne"))
             return Command.Ask(question)
-        return Command.Info("Je ne reconnais pas cette commande. $help")
+        return Command.Simple.UNKNOWN
     }
 }

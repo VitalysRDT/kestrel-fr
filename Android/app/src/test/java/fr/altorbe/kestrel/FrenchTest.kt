@@ -28,6 +28,13 @@ class FrenchTest {
         assertTrue(French.parse("Supprime les photos") is Command.Info)
         assertTrue(French.parse("Achète cet article") is Command.Info)
     }
+    @Test fun localScreenAndTabs() {
+        assertEquals(Command.Nav.SUMMARY, French.parse("Résume cet écran"))
+        assertEquals(Command.Open("YouTube",Command.Nav.SUBSCRIPTIONS),French.parse("Ouvre YouTube puis appuie sur Abonnements"))
+        assertEquals(Command.Simple.UNKNOWN,French.parse("Appuie sur confirmer"))
+        assertNull(French.planned("Ouvre YouTube puis appuie sur Abonnements","Fais ouvrir YouTube"))
+        assertNull(French.planned("Ouvre Notes puis résume cet écran","Fais ouvrir Notes"))
+    }
     @Test fun restrictedPlans() {
         assertEquals(Command.Open("Firefox",Command.Nav.DOWN), French.planned("Ouvre Firefox puis descends","Fais défiler dans Firefox"))
         assertNull(French.planned("Ouvre Terminal", "Fais une recherche sur Nantes"))

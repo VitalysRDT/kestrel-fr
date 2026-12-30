@@ -82,7 +82,13 @@ class LocalRelease(unittest.TestCase):
             self.assertEqual("public",self.jobs()[0]["url"])
             self.assertEqual("done",self.jobs()[0]["status"])
 
-    def test_never_publish_incomplete_upload(self):
+    def test_delayed_draft(self):
+        draft={"id":17,"draft":True}
+        with patch.object(agent,"release",side_effect=[None,None,draft]), patch.object(agent.time,"sleep"):
+            self.assertEqual(draft,agent.wait_for_draft("build-4-test"))
+
+    @patch.object(agent.time,"sleep")
+    def test_never_publish_incomplete_upload(self,sleep):
         agent.observe(self.db,[push(2)],{})
         job=self.jobs()[0]
         for file in agent.APPLE+["Kestrel-FR-Android.apk"]:

@@ -48,6 +48,21 @@ class Vault(context: Context) {
             .setBlockModes("GCM").setEncryptionPaddings("NoPadding").build())
         return gen.generateKey()
     }
+    private val secrets = context.getSharedPreferences("direct", Context.MODE_PRIVATE)
+    fun storeSecret(id: String, value: String?) {
+        if (value==null) { check(secrets.edit().remove(id).commit()); return }
+        val c = Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(Cipher.ENCRYPT_MODE, key())
+        c.updateAAD(id.toByteArray())
+        check(secrets.edit().putString(id, encode(c.iv+c.doFinal(value.toByteArray()))).commit())
+    }
+    fun secret(id: String): String? = runCatching {
+        val box = Base64.decode(secrets.getString(id,null) ?: return null, Base64.DEFAULT)
+        val c = Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(Cipher.DECRYPT_MODE,key(),GCMParameterSpec(128,box,0,12))
+        c.updateAAD(id.toByteArray())
+        String(c.doFinal(box,12,box.size-12),Charsets.UTF_8)
+    }.getOrNull()
     fun save(pair: Pairing) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key())

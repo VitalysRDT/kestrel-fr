@@ -1,6 +1,6 @@
 # Kestrel FR pour Android
 
-Alpha 0.1.0 • Kotlin et Jetpack Compose • Android 12 minimum • paquet fr.altorbe.kestrel.
+Alpha • Kotlin et Jetpack Compose • Android 12 minimum • paquet fr.altorbe.kestrel.
 
 ## Installation
 
@@ -17,6 +17,19 @@ Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRD
 | Brouillon | « SMS à Léa : à demain ». Le brouillon expire après 30 secondes. Les noms doivent être choisis dans la messagerie. Aucun accès aux contacts. |
 | Interruption | Bouton carré pendant une demande ou notification d’arrêt si autorisée. Une action déjà transmise à Android ne peut pas être annulée par Kestrel. |
 
+## Choisir une IA sans Mac
+
+Dans les réglages, ouvre **Intelligence artificielle**. Le mode choisi est indiqué au-dessus du champ de saisie.
+
+- **Gemini Nano** utilise le téléphone. Il est proposé par défaut sur les appareils compatibles lorsqu’aucun choix n’est enregistré. Tu peux préparer le modèle depuis les réglages. Le traitement local dépend d’AICore et des ressources disponibles. Un échec ne provoque aucun envoi à un autre fournisseur.
+- **ChatGPT** utilise ton abonnement directement via Internet. Touche « Utiliser ChatGPT sans Mac » puis « Continuer avec ChatGPT ». Valide sur la page officielle d’OpenAI et reviens dans Kestrel. Choisis un modèle dans la liste renvoyée par ton compte. Certaines offres ou régions peuvent ne pas être éligibles. La connexion suit [le parcours public OpenAI](https://developers.openai.com/siwc/token-sharing-open-source/sign-in) avec PKCE et validation du jeton d’identité. Aucune clé de développeur OpenAI n’est intégrée.
+- **API OpenAI, Claude, Gemini ou OpenRouter** nécessitent une clé personnelle et l’identifiant du modèle choisi. La facturation est distincte des abonnements grand public.
+- **Commandes locales** conserve le lancement d’applications, les recherches et les minuteurs sans utiliser de modèle.
+
+Une fois l’IA choisie, pose ta question librement. Les trois derniers échanges textuels servent de contexte. Touche « Nouvelle conversation » pour repartir à zéro. Active « Conversation vocale » pour reprendre la dictée au premier plan après une réponse vocale. « Fais ouvrir Firefox » demande un plan limité aux opérations autorisées. Les réponses aux questions et aux images ne sont pas exécutées comme des commandes.
+
+Pour une image, utilise le sélecteur, la fonction Partager d’Android ou « Analyser l’écran ». Pour la capture, sélectionne uniquement l’application utile dans la boîte Android. Reviens dans Kestrel pour vérifier l’image en touchant sa miniature. Elle reste sur le téléphone jusqu’à l’envoi. Avec Gemini Nano, l’inférence elle-même reste locale.
+
 ## IA via le Mac
 
 1. Sur le Mac, ouvre Kestrel et connecte un fournisseur, par exemple Codex, Claude Code ou Antigravity.
@@ -24,13 +37,13 @@ Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRD
 3. Relie les deux appareils au même réseau de confiance. Dans les réglages Android, colle le lien et touche **Associer le Mac**. Le pont local doit être joignable à son adresse privée. Choisis un modèle dans la liste.
 4. Essaie « Question : comment se forment les marées ? ». Pour une image, utilise le sélecteur puis vérifie le texte avant envoi. Choisis un modèle compatible avec les images. « Fais ouvrir Firefox » peut demander au modèle de reformuler une action autorisée. Les réponses aux questions et les analyses d’image sont toujours du texte, jamais des commandes.
 
-Le protocole utilise les trames authentifiées de Bridge/mac.mjs, avec une clé par appareil protégée par Android Keystore. L’adresse réseau est fixe. Si elle change, refais l’association. Pour révoquer l’accès, retire le téléphone sur le Mac et oublie le Mac sur Android. Le mode distant Tailscale et les clés API directes ne sont pas pris en charge dans cette alpha.
+Le protocole utilise les trames authentifiées de Bridge/mac.mjs, avec une clé par appareil protégée par Android Keystore. L’adresse réseau est fixe. Si elle change, refais l’association. Pour révoquer l’accès, retire le téléphone sur le Mac et oublie le Mac sur Android. Le mode distant Tailscale du pont ne fait pas partie de cette alpha.
 
 ## Permissions et limites
 
-Le microphone ne sert que pour une phrase demandée. La navigation facultative requiert un service d’accessibilité qui peut lire les éléments de la fenêtre active. Il ne traite pas les événements en continu. Il n’appuie sur aucun bouton et ne saisit pas de texte. N’emploie pas la lecture sur un écran sensible. Les filtres sur les mots de passe et les groupes de chiffres restent imparfaits. Certaines applications ne fournissent aucun libellé utilisable. Android peut restreindre cette autorisation pour les APK hors magasin. L’application reste utilisable sans ce service.
+Le microphone écoute une phrase à la fois. La conversation vocale enchaîne les tours au premier plan. La navigation facultative requiert un service d’accessibilité qui peut lire les éléments de la fenêtre active. Il ne traite pas les événements en continu. Il peut activer un onglet explicitement nommé et reconnu sans ambiguïté (Bibliothèque, Abonnements, Favoris, Historique). Il ne saisit pas de texte. Les clics arbitraires et les achats autonomes ne sont pas pris en charge. N’emploie pas la lecture sur un écran sensible. Les filtres sur les mots de passe et les groupes de chiffres restent imparfaits. Certaines applications ne fournissent aucun libellé utilisable. Android peut restreindre cette autorisation pour les APK hors magasin. L’application reste utilisable sans ce service.
 
-Aucune capture automatique. Les images choisies et les questions sont adressées au fournisseur sélectionné. Il n’y a pas de conversation persistante ni de collecte analytique dans ce client. Les applications appelées et le fournisseur ont leurs propres règles. La commande de minuteur dépend de l’application Horloge.
+« Résume cet écran » lit les libellés accessibles via Gemini Nano uniquement. Un partage ponctuel de l’écran utilise une autorisation système séparée et ne déclenche aucun envoi automatique. Les demandes et les images validées vont au modèle sélectionné. Kestrel ne conserve pas de conversation sur disque. Les applications appelées et le fournisseur ont leurs propres règles. La commande de minuteur dépend de l’application Horloge.
 
 ## Compilation
 

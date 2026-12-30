@@ -1,6 +1,18 @@
 # Confidentialité de Kestrel FR
 
-Sur Android, la dictée et la lecture utilisent les services locaux disponibles. Les questions et les images validées transitent via le Mac vers le service IA choisi. Le texte des fenêtres d’accessibilité ne passe pas par ce pont. Le téléphone conserve sa clé d’association sous forme chiffrée avec Android Keystore. Consulte le [guide Android](Android/README.md) pour le détail des commandes, des autorisations et de la révocation. Les informations qui suivent décrivent les clients amont.
+## Android
+
+La dictée et la lecture vocale utilisent les services locaux disponibles. Le mode conversation, facultatif, réactive le micro après une réponse à une question vocale tant que l’app reste au premier plan. Le bouton carré interrompt la tâche. Les trois derniers échanges textuels peuvent servir de contexte aux questions suivantes. Ils restent en mémoire jusqu’au changement de service, à une nouvelle conversation ou à la fermeture de l’activité.
+
+- **Commandes locales** : pas d’IA pour les commandes reconnues. Les applications lancées et les recherches peuvent utiliser Internet.
+- **Gemini Nano** : traitement par le modèle du téléphone. Android peut télécharger des ressources. Les bibliothèques Google peuvent transmettre des données techniques selon leurs règles. Aucun remplacement silencieux par un service distant.
+- **ChatGPT et API** : la demande et son contexte sont transmis directement au fournisseur choisi. Les images choisies ou capturées ne partent qu’après validation du message. Les limites et politiques du fournisseur s’appliquent. L’option store est désactivée pour les requêtes Responses, sans garantie d’absence de journaux.
+- **Pont Mac** : les demandes passent par le Mac appairé avant de rejoindre le service sélectionné.
+- **Accessibilité** : seuls les libellés demandés sont lus ou résumés localement. Un résumé ne peut utiliser que Gemini Nano. La fonction de capture Android est indépendante, ponctuelle, déclenchée par l’utilisateur et soumise à l’autorisation du système. Masquez vos informations sensibles.
+
+Les jetons de connexion, les clés API et le jumelage sont chiffrés avec une clé Android Keystore. Déconnectez ChatGPT dans l’app pour effacer les jetons locaux. Révoquez également l’autorisation du côté du fournisseur si nécessaire. [Guide Android](Android/README.md).
+
+Les informations qui suivent concernent les clients amont.
 
 # Privacy
 

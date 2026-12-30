@@ -47,10 +47,15 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
                 else -> Home(a)
             }
         }
+        if (a.askCapture) AlertDialog(
+            onDismissRequest={a.askCapture=false}, title={Text("Analyser une fenêtre")},
+            text={Text("Choisis une seule application dans le panneau Android. Kestrel prendra une image puis arrêtera le partage. Évite les informations sensibles. Reviens ici pour vérifier l’aperçu et choisir de l’envoyer ou de le supprimer.")},
+            confirmButton={Button(onClick=a::captureScreen) {Text("Choisir la fenêtre")}},
+            dismissButton={TextButton(onClick={a.askCapture=false}) {Text("Annuler")}})
         if (a.showConsent) AlertDialog(
             onDismissRequest = { a.showConsent = false },
             title = { Text("Navigation facultative") },
-            text = { Text("Le service d’accessibilité peut lire le contenu de la fenêtre active. Sur ta demande, il fait défiler, revient en arrière ou lit les libellés à voix haute. Le texte reste sur ce téléphone. Aucun clic, aucune saisie, aucune surveillance continue. Tu peux le désactiver à tout moment dans Android. Les autres commandes fonctionnent sans lui.") },
+            text = { Text("Le service d’accessibilité peut lire le contenu de la fenêtre active. Sur ta demande, il fait défiler, revient en arrière lit les libellés, les résume localement ou sélectionne un onglet de navigation demandé (Historique, Favoris, Bibliothèque, Abonnements). Le texte reste sur ce téléphone. Aucune saisie ni surveillance continue. Tu peux le désactiver à tout moment dans Android. Les autres commandes fonctionnent sans lui.") },
             confirmButton = { TextButton(onClick = { a.showConsent = false; a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) { Text("Ouvrir les réglages") } },
             dismissButton = { TextButton(onClick = { a.showConsent = false }) { Text("Plus tard") } })
         a.pending?.let { d ->
@@ -70,7 +75,13 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
     val keyboard = LocalSoftwareKeyboardController.current
     val moving = rememberInfiniteTransition(label = "vol")
     val dy by moving.animateFloat(-5f,5f,infiniteRepeatable(tween(2500,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="altitude")
+    var largeImage by remember { mutableStateOf(false) }
     val idle = a.result.isEmpty() && a.photo == null
+    if (largeImage) a.photo?.let { image ->
+        AlertDialog(onDismissRequest={largeImage=false},text={Image(image.asImageBitmap(),"Aperçu de la capture",Modifier.fillMaxWidth().heightIn(max=530.dp))},
+            confirmButton={TextButton(onClick={largeImage=false}){ Text("Fermer") }},
+            dismissButton={TextButton(onClick={largeImage=false; a.removePhoto();a.draft=""}){ Text("Supprimer") }})
+    }
     Box(Modifier.fillMaxSize()) {
         Image(painterResource(R.drawable.sky),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xff14376A).copy(.44f),Color.Transparent,Color(0xff102856).copy(.1f)))))
@@ -95,7 +106,7 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
                 Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal=22.dp).padding(top=23.dp,bottom=17.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Box(Modifier.size(9.dp).background(if(a.listening) Color.Red else Color(0xff158765),CircleShape))
-                        Text(if(a.listening) "Écoute en cours" else if(a.busy) "En cours" else if(a.linked && a.model.isNotBlank()) "Français  ·  Mac associé" else "Français  ·  Mode local",Modifier.padding(start=8.dp).weight(1f),color=Muted,fontSize=13.sp)
+                        Text(if(a.listening) "Écoute en cours" else if(a.awaitingSpeech) "Réponse vocale" else if(a.busy) "En cours" else a.engine.title,Modifier.padding(start=8.dp).weight(1f).clickable { a.page="settings" },color=Muted,fontSize=13.sp)
                         IconButton(onClick={a.setAudio(!a.speaking)},modifier=Modifier.size(38.dp)) {
                             Icon(if(a.speaking) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,"Lecture audio",tint=Blue)
                         }
@@ -105,16 +116,22 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
                     } else {
                         if(a.last.isNotBlank()) Text(a.last, color=Muted,fontSize=14.sp,maxLines=2)
                         if(a.photo!=null) Row(verticalAlignment=Alignment.CenterVertically) {
-                            a.photo?.let { Image(it.asImageBitmap(),"Image choisie",Modifier.size(54.dp).clip(RoundedCornerShape(10.dp))) }
-                            Text("L’image sera transmise à ton IA via le Mac.",Modifier.padding(horizontal=8.dp).weight(1f),fontSize=13.sp)
+                            a.photo?.let { Image(it.asImageBitmap(),"Image choisie",Modifier.size(68.dp).clip(RoundedCornerShape(10.dp)).clickable { largeImage=true }) }
+                            Text(if (a.engine==Engine.NANO) "Analyse locale par Gemini Nano." else if(a.engine==Engine.OFF) "Choisis une IA dans Réglages." else "Image à envoyer à ${a.engine.title}.",Modifier.padding(horizontal=8.dp).weight(1f),fontSize=13.sp)
                             IconButton(onClick=a::removePhoto) { Icon(Icons.Rounded.Close,"Retirer") }
                         }
                         if(a.result.isNotEmpty()) Text(a.result,Modifier.heightIn(max=155.dp).verticalScroll(rememberScrollState()),fontSize=19.sp,lineHeight=25.sp)
+                        if(a.turns > 0 && !a.busy) TextButton(onClick=a::resetContext) { Text("Nouvelle conversation") }
                         if (a.busy) LinearProgressIndicator(modifier=Modifier.fillMaxWidth())
                     }
-                    Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                        listOf("Quelle heure est-il ?" to Icons.Rounded.Schedule,"Ouvre YouTube" to Icons.Rounded.PlayArrow,"Aide" to Icons.AutoMirrored.Rounded.HelpOutline).forEach { (title, icon) ->
-                            Surface(onClick={a.removePhoto(); a.submit(title)}, shape=CircleShape,color=Paper) {
+                    if (idle && !a.busy && a.engine!=Engine.CHATGPT) {
+                        TextButton(onClick=a::configureChat, contentPadding=PaddingValues(0.dp)) {
+                            Text("Utiliser ChatGPT sans Mac"); Icon(Icons.Rounded.NorthEast,null,Modifier.size(17.dp))
+                        }
+                    }
+                    if (a.photo==null && !a.capturing && !a.busy && !a.listening) Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                        listOf("Analyser l’écran" to Icons.Rounded.CropFree,"Quelle heure est-il ?" to Icons.Rounded.Schedule,"Ouvre YouTube" to Icons.Rounded.PlayArrow,"Aide" to Icons.AutoMirrored.Rounded.HelpOutline).forEach { (title, icon) ->
+                            Surface(onClick={a.removePhoto(); a.submit(if (title=="Analyser l’écran") "Analyse l’écran" else title)}, shape=CircleShape,color=Paper) {
                                 Row(Modifier.padding(horizontal=14.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically) {
                                     Icon(icon,null,Modifier.size(17.dp),tint=Blue)
                                     Text(title,Modifier.padding(start=6.dp),fontSize=13.sp)
@@ -131,7 +148,7 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
                             placeholder={ Text("Écrire ici…") },
                             leadingIcon={IconButton(onClick=a::choosePhoto) { Icon(Icons.Rounded.AddPhotoAlternate,"Joindre une image") }},
                             keyboardOptions=KeyboardOptions(imeAction=ImeAction.Send),keyboardActions=KeyboardActions(onSend={ send() }))
-                        val stop = a.listening || a.busy
+                        val stop = a.listening || a.busy || a.awaitingSpeech || a.capturing
                         val typed = a.draft.isNotBlank()
                         FilledIconButton(onClick={if(stop) a.stopAll() else if(typed) send() else a.startVoice()},
                             modifier=Modifier.size(60.dp),colors=IconButtonDefaults.filledIconButtonColors(containerColor=if(stop) Color(0xffB92A42) else Blue)) {
@@ -180,13 +197,17 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
     Column(Modifier.safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal=18.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Header("Réglages",a)
+        AiOptions(a)
         Section("Voix française") {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text("Lire les réponses",Modifier.weight(1f)); Switch(a.speaking,a::setAudio)
             }
-            Text("Dictée et voix Android hors connexion. Le micro s’arrête après une phrase.",color=Muted)
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Text("Conversation vocale",Modifier.weight(1f)); Switch(a.conversation,a::talkMode)
+            }
+            Text("Dictée française locale. En mode conversation, après une question dictée, le micro reprend à la fin de la réponse tant que Kestrel est visible. Touche le carré pour arrêter.",color=Muted)
         }
-        Section("IA via ton Mac") {
+        if (a.engine==Engine.MAC) Section("IA via ton Mac") {
             Text("Les questions, les consignes « Fais… » et les images que tu joins sont transmises au fournisseur choisi via Kestrel. Les commandes locales restent sur le téléphone.",color=Muted)
             if(!a.linked) {
                 Text("Même Wi-Fi • Sur le Mac, ouvre Réglages → iPhone et iPad → Afficher le code → Copier le lien. Colle le lien à usage unique ici.")
@@ -201,15 +222,80 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
                 }
                 Row { TextButton(onClick=a::refresh,enabled=!a.busy){ Text("Actualiser") }; TextButton(onClick=a::forget){ Text("Oublier ce Mac") } }
             }
-            if(a.busy) TextButton(onClick={a.stopAll();a.bridgeNote="Opération interrompue."}) { Text("Arrêter") }
+
             if(a.bridgeNote.isNotEmpty()) Text(a.bridgeNote,color=Blue)
         }
         Section("Navigation") {
-            Text("« Lis l’écran », « descends », « retour » ou « ouvre Notes puis descends ». La lecture des libellés visibles est locale et peut divulguer leur contenu à voix haute.", color=Muted)
+            Text("« Lis l’écran », « descends », « retour » ou « ouvre Notes puis descends », « ouvre YouTube puis appuie sur Abonnements ». Avec Gemini Nano, essaie « résume cet écran ». La lecture des libellés visibles est locale et peut divulguer leur contenu à voix haute.", color=Muted)
             OutlinedButton(onClick={a.showConsent=true}) { Text(if(a.access) "Gérer l’accès activé" else "Configurer l’accessibilité") }
             Text("Ajoute la tuile Kestrel FR aux réglages rapides pour ouvrir l’assistant depuis une autre application.",color=Muted)
             if(!a.notificationsEnabled()) TextButton(onClick=a::notificationPermission) { Text("Autoriser la notification d’arrêt") }
         }
         Text("Kestrel FR ${BuildConfig.VERSION_NAME}  ·  Android\nAltorbe • D’après Kestrel d’afreedy • Apache 2.0", modifier=Modifier.padding(bottom=24.dp),color=Muted,fontSize=13.sp)
+    }
+}
+
+
+@Composable private fun AiOptions(a: MainActivity) {
+    var expanded by remember { mutableStateOf(false) }
+    var modelsOpen by remember { mutableStateOf(false) }
+    val provider = a.engine
+    Section("Intelligence artificielle") {
+        Box {
+            OutlinedButton(onClick={expanded=true},modifier=Modifier.fillMaxWidth()) {
+                Text(provider.title); Spacer(Modifier.weight(1f)); Icon(Icons.Rounded.ArrowDropDown,null)
+            }
+            DropdownMenu(expanded=expanded,onDismissRequest={expanded=false}) {
+                Engine.entries.forEach { e -> DropdownMenuItem(text={Text(e.title)},onClick={expanded=false;a.selectEngine(e)}) }
+            }
+        }
+        if (provider==Engine.OFF) {
+            Text("Ouvre des apps et lance des recherches sans compte. Pour discuter, choisis une IA ci-dessus.", color=Muted)
+            Button(onClick={a.selectEngine(Engine.CHATGPT)}) { Text("Configurer ChatGPT") }
+        } else if (provider==Engine.NANO) {
+            LaunchedEffect(Unit) { a.nanoCheck() }
+            Text("Le modèle fonctionne sur le téléphone. Un téléchargement initial peut être nécessaire. Aucune bascule automatique vers le cloud.",color=Muted)
+            Text(a.nanoStatus)
+            OutlinedButton(enabled=!a.busy,onClick=a::prepareNano) { Text("Préparer le modèle local") }
+        } else {
+            Text("Les demandes non reconnues localement et les images jointes seront transmises au service choisi. Les trois derniers échanges de texte restent en mémoire pour les questions de suivi.",color=Muted)
+        }
+        if (provider==Engine.CHATGPT) {
+            Text("Connexion directe à OpenAI, sans Mac. L’accès dépend de ton abonnement et de ses limites.",color=Muted)
+            if (a.loginLabel.isBlank()) {
+                Button(onClick={a.signIn()},enabled=!a.busy,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=Color.Black)) {
+                    Text("Continuer avec ChatGPT")
+                }
+            } else {
+                Text(a.loginLabel, fontWeight=FontWeight.SemiBold)
+                Box {
+                    OutlinedButton(onClick={if(a.chatModels.isEmpty()) a.refreshChat() else modelsOpen=true}, enabled=!a.busy) {
+                        Text(a.chatModels.find { it.first==a.chatModel }?.second ?: a.chatModel.ifBlank { "Charger les modèles" })
+                    }
+                    DropdownMenu(expanded=modelsOpen,onDismissRequest={modelsOpen=false}) {
+                        a.chatModels.forEach { option -> DropdownMenuItem(text={Text(option.second)},onClick={a.selectChat(option.first);modelsOpen=false}) }
+                    }
+                }
+                TextButton(onClick=a::refreshChat, enabled=!a.busy) { Text("Actualiser les modèles") }
+                TextButton(onClick={a.signIn()}, enabled=!a.busy) { Text("Renouveler la connexion") }
+                TextButton(onClick={a.signIn(true)},enabled=!a.busy) { Text("Changer de compte") }
+                TextButton(onClick=a::signOut) { Text("Se déconnecter") }
+            }
+        }
+        if (provider.api) {
+            var token by remember(provider) { mutableStateOf("") }
+            var model by remember(provider) { mutableStateOf(a.apiName(provider)) }
+            Text("Facturation API distincte. La clé est chiffrée sur cet appareil.",color=Muted)
+            OutlinedTextField(model,{model=it.take(140)},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Identifiant du modèle")})
+            OutlinedTextField(token,{token=it.take(1024)},modifier=Modifier.fillMaxWidth(),singleLine=true,
+                visualTransformation=PasswordVisualTransformation(),label={Text("Clé API")},
+                keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password))
+            Row {
+                Button(onClick={a.saveApi(model,token);token=""},enabled=!a.busy){ Text("Enregistrer") }
+                TextButton(onClick={a.deleteApi();token="";model=""}) { Text("Supprimer") }
+            }
+        }
+        if (a.busy) TextButton(onClick={a.stopAll();a.bridgeNote="Opération interrompue."}) { Text("Arrêter") }
+        if (provider!=Engine.MAC && a.bridgeNote.isNotBlank()) Text(a.bridgeNote,color=Blue)
     }
 }

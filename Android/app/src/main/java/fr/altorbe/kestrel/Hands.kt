@@ -29,6 +29,14 @@ class Hands : AccessibilityService() {
         }
         val queue = ArrayDeque<AccessibilityNodeInfo>()
         queue.add(root)
+        val wanted = when(nav) {
+            Command.Nav.SUBSCRIPTIONS -> setOf("abonnements","subscriptions")
+            Command.Nav.LIBRARY -> setOf("bibliotheque","library")
+            Command.Nav.FAVORITES -> setOf("favoris","favorites")
+            Command.Nav.HISTORY -> setOf("historique","history")
+            else -> emptySet()
+        }
+        val choices = mutableListOf<AccessibilityNodeInfo>()
         val labels = linkedSetOf<String>()
         val scrolls = mutableListOf<AccessibilityNodeInfo>()
         var budget = 280
@@ -36,7 +44,10 @@ class Hands : AccessibilityService() {
             val node = queue.removeFirst()
             if (node.isPassword) return "Écran protégé. Lecture interrompue."
             if (node.isVisibleToUser && node.isScrollable) scrolls.add(node)
-            if (nav == Command.Nav.READ && node.isVisibleToUser && !node.isEditable && labels.size < 12) {
+            if (wanted.isNotEmpty() && node.isVisibleToUser && node.isEnabled && node.isClickable &&
+                !node.isEditable && !node.isCheckable && node.packageName?.toString() == expected &&
+                key((node.text ?: node.contentDescription)?.toString().orEmpty()) in wanted) choices.add(node)
+            if ((nav == Command.Nav.READ || nav == Command.Nav.SUMMARY) && node.isVisibleToUser && !node.isEditable && labels.size < 20) {
                 val label = (node.text ?: node.contentDescription)?.toString()?.trim().orEmpty()
                 if (label.isNotBlank() && !Regex("\\d{4,}").containsMatchIn(label)) labels.add(label.take(100))
             }
@@ -46,7 +57,15 @@ class Hands : AccessibilityService() {
             }
         }
         if (foreground() != expected) return "Lecture interrompue, l’application a changé."
+        if (wanted.isNotEmpty()) {
+            val node = choices.singleOrNull() ?: return "Onglet absent ou ambigu."
+            if (queue.isNotEmpty() || !node.refresh() || !node.isVisibleToUser || node.isPassword || node.isCheckable ||
+                !node.isClickable || node.isEditable || node.packageName?.toString()!=expected ||
+                key((node.text ?: node.contentDescription)?.toString().orEmpty()) !in wanted) return "Onglet non confirmé."
+            return if (node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) "Onglet sélectionné." else "Onglet inaccessible."
+        }
         return when (nav) {
+            Command.Nav.SUMMARY -> if(labels.isEmpty()) "Aucun texte." else "LOCAL:" + labels.joinToString(". ").take(1200)
             Command.Nav.READ -> labels.joinToString(". ").take(600).ifBlank { "Aucun texte accessible." }
             else -> {
                 val action = if (nav == Command.Nav.DOWN) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD

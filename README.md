@@ -8,14 +8,17 @@
 
 ## Essayer sur Android
 
-La première alpha fonctionne sur Android 12 ou plus récent. Une fois l’APK installé, écris « Quelle heure est-il ? » ou touche le micro. Pour une première commande, aucun compte IA n’est nécessaire.
+Cette alpha fonctionne sur Android 12 ou plus récent. Une fois l’APK installé, écris « Quelle heure est-il ? » ou touche le micro. Pour une première commande, aucun compte IA n’est nécessaire.
 
 - **Ouvrir une application** avec « Ouvre Spotify » ou en choisissant son nom dans la grille.
 - **Chercher** avec « Cherche la côte bretonne sur YouTube » ou « Cherche Nantes sur Google Maps ».
 - **Gérer le temps** avec « Mets un minuteur de cinq minutes ».
 - **Préparer un message** avec « Message à Léa : j’arrive dans dix minutes ». Vérifie le destinataire dans la messagerie. L’envoi est manuel.
 - **Naviguer** avec « Descends », « Retour » ou « Ouvre Notes puis lis l’écran ». Ces commandes demandent le service d’accessibilité facultatif. La lecture est locale.
-- **Poser une question à l’IA** après association au Mac. Une photo ou une capture peut être choisie explicitement avant l’envoi.
+- **Interroger ChatGPT sans Mac** en touchant « Utiliser ChatGPT sans Mac » puis « Continuer avec ChatGPT ». Le traitement nécessite Internet et un compte éligible.
+- **Utiliser Gemini Nano sur l’appareil** quand AICore est compatible. Le traitement des requêtes reste alors sur le téléphone. Aucune bascule automatique vers le cloud.
+- **Analyser une fenêtre** après autorisation Android. Examine l’aperçu puis confirme l’envoi. Tu peux aussi partager une image vers Kestrel.
+- **Poursuivre la conversation** avec des questions de suivi, ou activer le mode vocal dans les réglages.
 
 La dictée et la synthèse utilisent les voix locales d’Android. Le moteur et les langues installées varient selon le téléphone. Le clavier reste utilisable sans microphone. L’APK est une préversion hors Play Store.
 
@@ -25,7 +28,7 @@ La dictée et la synthèse utilisent les voix locales d’Android. Le moteur et 
 
 | Plateforme | Disponibilité | Particularités |
 |---|---|---|
-| [Android](Android/README.md) | APK et sources · Android 12+ | Commandes locales, navigation limitée, IA via le Mac sur le réseau local |
+| [Android](Android/README.md) | APK et sources · Android 12+ | Gemini Nano, ChatGPT direct, clés API ou pont Mac facultatif |
 | [iPhone et iPad](Docs/Setup.md) | IPA à signer et sources · iOS et iPadOS 27+ | Dictée française en deux passes, voix Siwis et planificateur d’origine |
 | [Mac](Docs/Mac.md#build-it) | DMG et sources · Apple Silicon, macOS 26+ | Raccourci ⌃⌥K, voix Siwis et pont pour les appareils mobiles |
 
@@ -33,7 +36,7 @@ Pour les paquets Apple en français, consulte le [guide d’installation](Docs/I
 
 ## Ce qui sort de l’appareil
 
-**Sur Android**, le pont est facultatif. Les questions, les consignes précédées de « Fais » qui ne sont pas des commandes locales et les images que tu joins peuvent être envoyées à l’IA choisie via ton Mac. Une recherche ouvre le service demandé. Le texte lu par l’accessibilité n’est pas envoyé au modèle.
+**Sur Android**, le pont est facultatif. Avec une IA distante, les demandes non reconnues localement, le contexte de la conversation et les images validées sont transmis au fournisseur sélectionné directement ou via le Mac. Une recherche ouvre le service demandé. Les libellés de l’accessibilité peuvent être résumés par Gemini Nano uniquement sur le téléphone.
 
 **Sur Mac et iOS**, le moteur amont peut partager des captures de l’écran entier, notifications comprises, avec le fournisseur choisi. Il peut exécuter des actions importantes sans nouvelle confirmation. Reste présent durant une session. Les restrictions du client Android ne s’appliquent pas aux clients Apple.
 
