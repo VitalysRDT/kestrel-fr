@@ -101,3 +101,26 @@ class ChatTest {
         assertNull(Navigation.tab("appuie sur Envoyer"))
     }
 }
+
+class WhatsAppVoiceTest {
+    @Test fun consentIsExactAndSingleUse() {
+        for (text in listOf("je confirme 37","Je confirme trois sept.","Je confirme 3 7")) {
+            val check = WhatsAppConsent(3,7)
+            assertTrue(check.accept(text))
+            assertFalse(check.accept(text))
+        }
+        for (text in listOf("oui","je confirme","je confirme 38","non je confirme 37","je confirme 37 annule","")) {
+            val check = WhatsAppConsent(3,7)
+            assertFalse(check.accept(text))
+            assertFalse(check.accept("je confirme 37"))
+        }
+    }
+    @Test fun exactContact() {
+        assertTrue(matchesRecipient("Exemple (vous)","moi-même"))
+        assertFalse(matchesRecipient("Moi","moi-même"))
+        assertTrue(matchesRecipient("Léa","léa"))
+        assertFalse(matchesRecipient("Léa Martin","Léa"))
+        assertEquals(Command.Message("moi","Test Kestrel",false,Chat.WA),
+            French.parse("Envoie un message WhatsApp à moi pour dire Test Kestrel"))
+    }
+}

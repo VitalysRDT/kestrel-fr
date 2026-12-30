@@ -47,6 +47,10 @@ class DirectTest {
         val callback = Uri.parse(request.getQueryParameter("redirect_uri"))
         Assert.assertEquals("127.0.0.1",callback.host)
         Assert.assertEquals("/auth/callback",callback.path)
+        java.net.Socket("127.0.0.1",callback.port).use {
+            delay(2200)
+            Assert.assertTrue("Une préconnexion sans requête doit être ignorée",task.isActive)
+        }
         val socket=java.net.Socket("127.0.0.1",callback.port)
         socket.use {
             val response = "GET /auth/callback?error=access_denied&state="+request.getQueryParameter("state")+" HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n"

@@ -115,3 +115,75 @@ suspend fun Hands.sendInOpenChat(d: Command.Message): String {
         !button.refresh() || !button.inApp(pkg) || foreground()!=pkg) return no
     return if (button.performAction(Node.ACTION_CLICK)) "Envoi demandé à ${chat.title}." else no
 }
+
+internal data class WhatsAppTarget(val title:String, val windowId:Int)
+
+internal fun Hands.sameConversation(target: WhatsAppTarget): Boolean {
+    val pkg = Chat.WA.pkg
+    val root = window(pkg) ?: return false
+    return root.windowId==target.windowId &&
+        root.byId(pkg,"conversation_contact_name").singleOrNull()?.text?.toString()==target.title
+}
+
+internal suspend fun Hands.openWhatsApp(name:String): WhatsAppTarget? {
+    val pkg = Chat.WA.pkg
+    fun page() = window(pkg)
+    fun conversation(): WhatsAppTarget? {
+        val root = page() ?: return null
+        val title = root.byId(pkg,"conversation_contact_name").singleOrNull()?.text?.toString() ?: return null
+        if (!matchesRecipient(title,name)) return null
+        return WhatsAppTarget(title,root.windowId)
+    }
+    suspend fun waitNode(id:String): Node? {
+        repeat(15) {
+            delay(140)
+            if (foreground()!=pkg) return null
+            page()?.byId(pkg,id)?.singleOrNull()?.let { return it }
+        }
+        return null
+    }
+    val start = contextLaunch(pkg) ?: return null
+    startActivity(start)
+    delay(650)
+    conversation()?.let { return it }
+    if (page()?.byId(pkg,"conversation_contact_name")?.singleOrNull()!=null) {
+        // Leave the conversation via its own toolbar, never dismiss a system prompt.
+        val home = page()?.byId(pkg,"whatsapp_toolbar_home")?.singleOrNull() ?: return null
+        if (!home.performAction(Node.ACTION_CLICK)) return null
+        delay(500)
+    }
+    val fab = waitNode("fab") ?: return null
+    if (key(fab.contentDescription?.toString().orEmpty()) !in
+        setOf("nouv discussion","nouvelle discussion","nouvelle conversation","new chat")) return null
+    if (!fab.isClickable || !fab.performAction(Node.ACTION_CLICK)) return null
+    val search = waitNode("menuitem_search") ?: return null
+    if (page()?.byId(pkg,"contact_picker_layout")?.size!=1) return null
+    if (!isSelfRequest(name)) {
+        if (!search.performAction(Node.ACTION_CLICK)) return null
+        val field = waitNode("search_src_text") ?: return null
+        if (!field.isEditable || !field.fill(name)) return null
+        delay(850)
+    }
+    fun match(): Node? {
+        val root = page() ?: return null
+        if (!isSelfRequest(name) && root.byId(pkg,"search_src_text").singleOrNull()?.text?.toString()!=name) return null
+        val rows = root.byId(pkg,"contactpicker_row_name")
+        val item = rows.singleOrNull { matchesRecipient(it.text?.toString().orEmpty(),name) } ?: return null
+        if (isSelfRequest(name) && rows.firstOrNull()!=item) return null
+        return item
+    }
+    val item = match() ?: return null
+    val label = item.text.toString()
+    val row = generateSequence(item) { it.parent }.take(8).firstOrNull {
+        it.viewIdResourceName=="$pkg:id/contactpicker_row_container" && it.inApp(pkg) && it.isClickable
+    } ?: return null
+    delay(300)
+    val current = match() ?: return null
+    if (current!=item || current.text.toString()!=label || !row.refresh() || !row.inApp(pkg) ||
+        !row.performAction(Node.ACTION_CLICK)) return null
+    waitNode("conversation_contact_name") ?: return null
+    return conversation()?.takeIf { it.title==label }
+}
+
+private fun Hands.contextLaunch(pkg:String) = packageManager.getLaunchIntentForPackage(pkg)
+    ?.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)

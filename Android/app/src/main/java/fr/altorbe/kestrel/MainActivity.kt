@@ -88,7 +88,10 @@ class MainActivity : ComponentActivity() {
             resetContext()
             loginLabel = record.optString("email").ifBlank { "Compte connecté" }
             if (another) selectChat("")
-            listChat()
+            bridgeNote = "Compte enregistré. Chargement des modèles…"
+            try { listChat() }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { bridgeNote = "ChatGPT est connecté. Recharge les modèles lorsque le réseau est disponible." }
         }
     }
     fun signOut() {
@@ -321,6 +324,7 @@ class MainActivity : ComponentActivity() {
     // Do not cancel a pending foreground start before Android delivers onStartCommand.
     private fun stopAudio() { AudioSession.running?.stopSelf() }
     fun stopAll() {
+        initialReview = null
         loop?.cancel(); loop = null; handsFree = false; diagnostic = false
         stopAudio()
         clearAction()
@@ -343,8 +347,85 @@ class MainActivity : ComponentActivity() {
             audioService(true)
         } else listenOnce()
     }
+    private var initialReview: Command.Message? = null
+    fun reviewByVoice(d:Command.Message) {
+        if (d.chat!=Chat.WA || !consume(d)) return
+        if (!notificationsEnabled() || checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED) {
+            result = "Autorise le microphone et les notifications dans les réglages."
+            return
+        }
+        stopAll()
+        handsFree = true
+        initialReview = d
+        idleSince = SystemClock.elapsedRealtime()
+        audioService(true)
+    }
+
+    private fun whatsappReview(d:Command.Message, single:Boolean) {
+        val service = Hands.active
+        if (service==null || d.body.length !in 1..500 || d.recipient.isBlank()) {
+            stopAll()
+            result = "Active la navigation et limite le message vocal à 500 caractères."
+            return
+        }
+        last = "WhatsApp"
+        result = "Recherche du contact…"
+        task {
+            var outcome = "Autorisation annulée. Aucun envoi."
+            try {
+                val target = withTimeoutOrNull(12000) { service.openWhatsApp(d.recipient) }
+                if (target==null) {
+                    outcome = "Contact WhatsApp absent ou ambigu, ou conversation non vérifiée. Aucun envoi."
+                    return@task
+                }
+                val challenge = WhatsAppConsent((1..9).random(),(1..9).random())
+                val who = if (isSelfRequest(d.recipient)) "toi-même" else target.title
+                val prompt = challenge.prompt(who,d.body)
+                result = "Confirmation vocale WhatsApp en attente"
+                if (!voice.say(prompt)) return@task
+                while (voice.playing) {
+                    delay(200)
+                    if (service!==Hands.active || !service.sameConversation(target)) return@task
+                }
+                if (!voice.completed) return@task
+                val expires = SystemClock.elapsedRealtime()+20000L
+                val reply = CompletableDeferred<String>()
+                listening = true
+                voice.listen({}) { text, _ -> reply.complete(text.orEmpty()) }
+                while (!reply.isCompleted && SystemClock.elapsedRealtime()<expires) {
+                    delay(160)
+                    if (service!==Hands.active || !service.sameConversation(target)) return@task
+                }
+                listening = false
+                if (!reply.isCompleted || SystemClock.elapsedRealtime()>=expires || !challenge.accept(reply.await())) return@task
+                if (service!==Hands.active || !service.sameConversation(target)) return@task
+                outcome = service.sendInOpenChat(d.copy(recipient=target.title))
+            } catch (e:CancellationException) {
+                throw e
+            } catch (_:Exception) {
+                outcome = "Impossible de vérifier l’envoi. Vérifie WhatsApp."
+            } finally {
+                if (currentCoroutineContext().isActive) {
+                    voice.stop()
+                    listening = false
+                    if (single) {
+                        loop?.cancel()
+                        loop = null
+                        handsFree = false
+                        stopAudio()
+                    }
+                    result = outcome
+                    if (!single && speaking && !getSystemService(KeyguardManager::class.java).isDeviceLocked)
+                        voice.say(outcome)
+                }
+            }
+        }
+    }
     fun onMicReady() {
         if (!handsFree || loop != null) return
+        val review = initialReview
+        initialReview = null
+        if (review!=null) whatsappReview(review,true)
         loop = scope.launch {
             while (handsFree) {
                 val elapsed = SystemClock.elapsedRealtime() - idleSince
@@ -455,6 +536,12 @@ class MainActivity : ComponentActivity() {
             return
         }
         val action = if (photo != null) Command.Ask(raw) else French.parse(raw)
+        if (fromVoice && handsFree && action is Command.Message && action.chat==Chat.WA) {
+            clearAction()
+            draft = ""
+            whatsappReview(action,false)
+            return
+        }
         val resolved = if (action == Command.Simple.UNKNOWN && engine != Engine.OFF) Command.Ask(raw) else action
         if (resolved == Command.Simple.STOP || resolved == Command.Simple.PAUSE || resolved is Command.Message ||
             resolved == Command.Simple.SCREEN) stopAll() else clearAction()
@@ -712,8 +799,12 @@ class MainActivity : ComponentActivity() {
                         if (!valid() || service.foreground()!=expected) { failed(); return@task }
                         if (step is Step.Review) {
                             if (!foreground) { failed(); return@task }
-                            stopAll()
-                            showMessage(step.draft)
+                            if (handsFree && step.draft.chat==Chat.WA) {
+                                scope.launch { yield(); if (handsFree && !busy) whatsappReview(step.draft,false) }
+                            } else {
+                                stopAll()
+                                showMessage(step.draft)
+                            }
                             return@task
                         }
                     }

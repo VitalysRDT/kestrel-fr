@@ -146,7 +146,8 @@ class Direct(context: Context) {
         if (nonce != null || data.has("id_token")) {
             val jwt = data.getString("id_token")
             val keys = JSONObject(execute(Request.Builder().url(Identity.issuer+"/.well-known/jwks.json").build()))
-            val claims = Identity.verified(jwt,keys,client,nonce,before?.getString("sub"))
+            val claims = try { Identity.verified(jwt,keys,client,nonce,before?.getString("sub")) }
+                catch (_:Exception) { throw AIProblem("Identité OpenAI non vérifiée. Aucune connexion enregistrée.") }
             record.put("sub",claims.getString("sub")).put("email",claims.optString("email"))
         } else record.put("sub",before!!.getString("sub")).put("email",before.optString("email"))
         synchronized(this) {
@@ -180,27 +181,44 @@ class Direct(context: Context) {
                 while (SystemClock.elapsedRealtime() < limit) {
                     ensureActive()
                     val socket = try { listener.accept() } catch (_:SocketTimeoutException) { continue }
-                    val auth = socket.use request@{ channel ->
-                        channel.soTimeout = 3000
-                        val buffer = channel.getInputStream().buffered()
-                        val first = StringBuilder()
-                        while (first.length < 16384) {
-                            val c = buffer.read()
-                            if (c == 10 || c == -1) break
-                            first.append(c.toChar())
+                    socket.use incoming@{ channel ->
+                        // Chrome may speculatively open a connection and leave it idle.
+                        // A stalled or unrelated socket must not cancel the login attempt.
+                        val uri = try {
+                            channel.soTimeout = 1800
+                            val buffer = channel.getInputStream().buffered()
+                            val first = StringBuilder()
+                            while (first.length < 16384) {
+                                val c = buffer.read()
+                                if (c == 10 || c == -1) break
+                                first.append(c.toChar())
+                            }
+                            val line = first.toString().split(' ')
+                            if (line.size!=3 || line[0]!="GET" || !line[1].startsWith("/auth/callback?")) return@incoming
+                            Uri.parse("http://127.0.0.1"+line[1])
+                        } catch (_:java.io.IOException) { return@incoming }
+                        if (uri.getQueryParameters("state") != listOf(state)) return@incoming
+                        fun respond(message: String) {
+                            val html = """<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kestrel FR</title><body style="font:18px/1.5 system-ui;padding:8%;color:#142647"><h1>Kestrel FR</h1><p>$message</p><p>Ferme cet onglet et reviens dans Kestrel pour continuer.</p></body></html>"""
+                            val reply = "HTTP/1.1 200 OK\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n"+html
+                            runCatching { channel.getOutputStream().write(reply.toByteArray()) }
                         }
-                        val line = first.toString().split(' ')
-                        if (line.size!=3 || line[0]!="GET" || !line[1].startsWith("/auth/callback?")) return@request null
-                        val uri = Uri.parse("http://127.0.0.1"+line[1])
-                        if (uri.getQueryParameter("state") != state) return@request null
-                        val message = "Retourne dans Kestrel FR pour vérifier la connexion. Tu peux fermer cet onglet."
-                        val reply = "HTTP/1.1 200 OK\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\n\r\n"+message
-                        runCatching { channel.getOutputStream().write(reply.toByteArray()) }
-                        Identity.callback(uri,state,previous)
-                    } ?: continue
-                    return@withContext exchange(FormBody.Builder().add("grant_type","authorization_code")
-                        .add("code",auth.second).add("code_verifier",verifier).add("redirect_uri",cb),
-                        auth.first,nonce,before,ticket)
+                        var stage = "Retour OpenAI"
+                        try {
+                            val auth = Identity.callback(uri,state,previous)
+                            stage = "Échange du code ChatGPT"
+                            val record = exchange(FormBody.Builder().add("grant_type","authorization_code")
+                                .add("code",auth.second).add("code_verifier",verifier).add("redirect_uri",cb),
+                                auth.first,nonce,before,ticket)
+                            respond("Compte ChatGPT connecté. Kestrel a enregistré la connexion sur ce téléphone.")
+                            return@withContext record
+                        } catch (e:CancellationException) { throw e }
+                        catch (e:Exception) {
+                            val reason = if (e is AIProblem) e.reason else "Vérification impossible. Réessaie depuis Kestrel."
+                            respond("$stage — $reason")
+                            throw AIProblem("$stage — $reason")
+                        }
+                    }
                 }
                 throw AIProblem("Le délai de connexion est écoulé.")
             } finally { if (server === listener) server = null }
@@ -218,9 +236,11 @@ class Direct(context: Context) {
     }
     suspend fun models(): List<Pair<String,String>> = withContext(Dispatchers.IO) {
         val source = execute(Request.Builder().url(Identity.resource+"/models").header("Authorization","Bearer "+token()).build())
-        val models = JSONObject(source).getJSONArray("models")
-        (0 until models.length()).map { models.getJSONObject(it) }.filter { it.optString("visibility")=="list" }
-            .map { it.getString("slug") to it.optString("display_name",it.getString("slug")) }
+        val payload = JSONObject(source)
+        val models = payload.optJSONArray("models") ?: payload.getJSONArray("data")
+        (0 until models.length()).map { models.getJSONObject(it) }.filter { it.optString("visibility","list")=="list" }
+            .map { val id = it.optString("slug").ifBlank { it.getString("id") }
+                id to it.optString("display_name",id) }
             .also { requireAI(it.isNotEmpty(),"Aucun modèle disponible avec ce compte.") }
     }
 

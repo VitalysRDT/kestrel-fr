@@ -68,6 +68,9 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
                     Text(d.body, Modifier.padding(vertical = 14.dp))
                     if (d.chat != null) {
                         Text("Choisis un contact dans la messagerie pour vérifier le destinataire et envoyer toi-même. Si la bonne discussion est déjà ouverte, tu peux autoriser Kestrel à envoyer ce seul message après vérification du nom exact et du texte.",style=MaterialTheme.typography.bodySmall)
+                        if (d.chat==Chat.WA) TextButton(onClick={a.reviewByVoice(d)}) {
+                            Text("Rechercher et confirmer à la voix")
+                        }
                         TextButton(onClick={a.forwardChat(d,false)}) { Text("Choisir dans ${d.chat.title}") }
                     } else if (!d.email) {
                         Text(if (direct) "L’envoi peut être facturé par ton opérateur. Confirme ce message uniquement."

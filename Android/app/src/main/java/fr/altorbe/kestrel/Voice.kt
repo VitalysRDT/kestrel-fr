@@ -19,6 +19,8 @@ class Voice(private val context: Context, private val playback: (Boolean) -> Uni
     private var run = 0
     private val handler = Handler(Looper.getMainLooper())
     private var currentId: String? = null
+    var completed = false
+        private set
     val playing get() = currentId != null
     companion object {
         const val SILENCE = "Aucune phrase détectée."
@@ -41,7 +43,7 @@ class Voice(private val context: Context, private val playback: (Boolean) -> Uni
                     override fun onError(id: String?) { handler.post { if (id==currentId) finishAudio() } }
                     override fun onDone(id: String?) {
                         handler.postDelayed({
-                            if (id == currentId) finishAudio()
+                            if (id == currentId && id != null) { completed = true; finishAudio() }
                         }, 450)
                     }
                 })
@@ -49,6 +51,7 @@ class Voice(private val context: Context, private val playback: (Boolean) -> Uni
         }
     }
     fun say(text: String): Boolean {
+        completed = false
         currentId = java.util.UUID.randomUUID().toString()
         val ok = ready && tts?.speak(text.take(2000), TextToSpeech.QUEUE_FLUSH, null, currentId) == TextToSpeech.SUCCESS
         if (ok) playback(true) else finishAudio()

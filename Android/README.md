@@ -17,6 +17,12 @@ Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRD
 | Brouillon | « Ouvre Horloge puis envoie un SMS à Léa : à demain ». Le SMS doit être la dernière étape. Choisis un numéro via Android ou indique-le dans ta demande. Si Android permet l’envoi direct, accorde la permission SMS puis confirme chaque message avec « Envoyer ce SMS » dans les 30 secondes. Sinon ouvre le brouillon dans Messages. Des frais opérateur sont possibles. |
 | Interruption | Bouton carré pendant une demande ou notification d’arrêt si autorisée. Une action déjà transmise à Android ne peut pas être annulée par Kestrel. |
 
+## WhatsApp en mains libres
+
+Active « Conversation mains libres », démarre le micro et dis « Envoie un message WhatsApp à Léa pour dire je serai là à midi ». Kestrel recherche un nom complet identique, ouvre la conversation et contrôle son titre. « À moi » désigne ton chat personnel. Un nom ambigu, un écran non reconnu ou un brouillon existant bloque l’envoi. En cas d’homonymes utilise des noms distincts.
+
+Écoute le nom et le message, puis dis « Je confirme » suivi des deux chiffres annoncés, dans l’ordre. Une seule réponse est acceptée. Une erreur de reconnaissance, un refus, le silence ou le changement de discussion annulent la demande. Le code expire au bout de 20 secondes et ne vérifie pas l’identité de la voix. La lecture peut être entendue autour de toi. Depuis une commande écrite, choisis « Rechercher et confirmer à la voix ».
+
 ## WhatsApp et Messenger
 
 « Envoie un message WhatsApp à Léa : J’arrive » ou « Ouvre Messenger puis envoie un message à Léa : Bonjour ». Vérifie le canal, le destinataire et le texte dans la fenêtre valable 30 secondes.
