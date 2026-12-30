@@ -392,8 +392,10 @@ class MainActivity : ComponentActivity() {
             Command.Simple.APPS -> showApps()
             is Command.Info -> answer(action.text, false)
             is Command.Open -> {
-                val found = apps.filter { key(it.label) == key(action.app) }
-                val choices = found.ifEmpty { apps.filter { key(it.label).startsWith(key(action.app) + " ") } }
+                val keys = French.appKeys(action.app)
+                val found = keys.asSequence().map { k -> apps.filter { key(it.label) == k } }
+                    .firstOrNull { it.isNotEmpty() }.orEmpty()
+                val choices = found.ifEmpty { apps.filter { app -> keys.any { k -> key(app.label).startsWith(k + " ") } } }
                 if (choices.size == 1) open(choices.single(), action.next)
                 else { result = "Choisis l’application à ouvrir."; showApps(if (choices.isEmpty()) "" else action.app) }
             }

@@ -55,6 +55,14 @@ object French {
             else -> null
         }
     }
+    /** Respecte le nom complet (ex. Le Monde), puis retire les articles dictés. */
+    fun appKeys(name: String): List<String> {
+        val full = key(name)
+        val short = full.removePrefix("l application ").removePrefix("l appli ")
+            .replaceFirst(Regex("^(?:l|la|le|les) "), "")
+            .replaceFirst(Regex(" (?:s il te plait|s il vous plait|stp)$"), "")
+        return listOf(full, short).filter { it.isNotBlank() }.distinct()
+    }
     fun parse(input: String): Command {
         val raw = input.trim().replace(Regex("""^(?:kestrel[, ]+|peux[- ]tu |pourrais[- ]tu |est-ce que tu peux )""", options), "")
         val text = raw.trimEnd('.', '!', '?', ' ')
@@ -70,6 +78,10 @@ object French {
             "ouvre les parametres", "ouvre les reglages", "parametres", "reglages" -> return Command.Simple.SETTINGS
             "analyse l ecran", "analyse cet ecran", "regarde mon ecran", "capture l ecran" -> return Command.Simple.SCREEN
             "applications", "mes applications", "mes applis", "liste des applications" -> return Command.Simple.APPS
+        }
+        if (normal.startsWith("fais ouvrir ") || normal.startsWith("fais lancer ")) {
+            val command = text.replaceFirst(Regex("^fais +",options), "")
+            if (command != text) return parse(command)
         }
         if (normal.startsWith("fais ") || normal.startsWith("demande a l ia "))
             return Command.Ask(raw, plan = true)

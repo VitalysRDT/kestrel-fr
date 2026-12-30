@@ -26,7 +26,7 @@ Dans les réglages, ouvre **Intelligence artificielle**. Le mode choisi est indi
 - **API OpenAI, Claude, Gemini ou OpenRouter** nécessitent une clé personnelle et l’identifiant du modèle choisi. La facturation est distincte des abonnements grand public.
 - **Commandes locales** conserve le lancement d’applications, les recherches et les minuteurs sans utiliser de modèle.
 
-Une fois l’IA choisie, pose ta question librement. Les trois derniers échanges textuels servent de contexte. Touche « Nouvelle conversation » pour repartir à zéro. Active « Conversation vocale » pour reprendre la dictée au premier plan après une réponse vocale. « Fais ouvrir Firefox » demande un plan limité aux opérations autorisées. Les réponses aux questions et aux images ne sont pas exécutées comme des commandes.
+Une fois l’IA choisie, pose ta question librement. Les trois derniers échanges textuels servent de contexte. Touche « Nouvelle conversation » pour repartir à zéro. Active « Conversation vocale » pour reprendre la dictée au premier plan après une réponse vocale. « Fais une recherche sur Nantes » demande un plan limité aux opérations autorisées. Les réponses aux questions et aux images ne sont pas exécutées comme des commandes.
 
 Pour une image, utilise le sélecteur, la fonction Partager d’Android ou « Analyser l’écran ». Pour la capture, sélectionne uniquement l’application utile dans la boîte Android. Reviens dans Kestrel pour vérifier l’image en touchant sa miniature. Elle reste sur le téléphone jusqu’à l’envoi. Avec Gemini Nano, l’inférence elle-même reste locale.
 

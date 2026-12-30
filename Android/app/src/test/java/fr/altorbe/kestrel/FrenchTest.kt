@@ -15,6 +15,14 @@ class FrenchTest {
         assertEquals(Command.Open("Notes", Command.Nav.READ), French.parse("Ouvre Notes, puis lis l’écran"))
         assertEquals(Command.Nav.UP, French.parse("Fais défiler vers le haut"))
     }
+    @Test fun appArticles() {
+        for (text in listOf("Fais ouvrir la calculatrice", "Ouvre la calculatrice", "Lance l’application Calculatrice s’il te plaît")) {
+            val app = French.parse(text) as Command.Open
+            assertTrue("calculatrice" in French.appKeys(app.app))
+        }
+        assertEquals(listOf("le monde","monde"),French.appKeys("Le Monde"))
+        assertEquals(listOf("l horloge","horloge"),French.appKeys("l’horloge"))
+    }
     @Test fun drafts() {
         assertEquals(Command.Message("Léa","J’arrive à Nantes !",false), French.parse("Envoie un message à Léa : J’arrive à Nantes !"))
         assertEquals(Command.Message("a@example.org","Merci",true), French.parse("Mail à a@example.org : Merci"))
