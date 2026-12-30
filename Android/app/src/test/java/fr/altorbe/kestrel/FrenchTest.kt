@@ -72,3 +72,15 @@ class RoutesTest {
         assertNull(Routes.parse("Explique le soleil puis la lune"))
     }
 }
+
+class MessageTest {
+    @Test fun reviewOnlyAtEnd() {
+        assertEquals(listOf(Step.Start("Horloge"), Step.Review(Command.Message("Léa","Salut !",false))),
+            Routes.parse("Ouvre Horloge puis envoie un SMS à Léa : Salut !"))
+        assertEquals(emptyList<Step>(),Routes.parse("Ouvre Horloge puis SMS à Léa : merci puis ouvre Maps"))
+        assertNull(smsNumber("Léa"))
+        assertNull(smsNumber("1234"))
+        assertNull(smsNumber("*1234567890#"))
+        assertEquals("+33600000000", smsNumber("+33 6 00 00 00 00"))
+    }
+}

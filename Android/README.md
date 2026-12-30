@@ -14,7 +14,7 @@ Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRD
 | Recherche | « Cherche un café sur Google Maps », « Cherche les marées sur YouTube ». |
 | Navigation facultative | « Retour », « Accueil », « Remonte », « Descends », « Lis l’écran ». La commande vise la fenêtre qui revient au premier plan. |
 | Séquence | « Ouvre Horloge puis affiche le chronomètre puis affiche les minuteurs puis ouvre la calculatrice puis reviens dans Kestrel ». Jusqu’à dix étapes explicites séparées par « puis » ou « ensuite ». Les applications sont résolues avant le départ. Une fenêtre inattendue interrompt la suite. |
-| Brouillon | « SMS à Léa : à demain ». Le brouillon expire après 30 secondes. Les noms doivent être choisis dans la messagerie. Aucun accès aux contacts. |
+| Brouillon | « Ouvre Horloge puis envoie un SMS à Léa : à demain ». Le SMS doit être la dernière étape. Choisis un numéro via Android ou indique-le dans ta demande. Si Android permet l’envoi direct, accorde la permission SMS puis confirme chaque message avec « Envoyer ce SMS » dans les 30 secondes. Sinon ouvre le brouillon dans Messages. Des frais opérateur sont possibles. |
 | Interruption | Bouton carré pendant une demande ou notification d’arrêt si autorisée. Une action déjà transmise à Android ne peut pas être annulée par Kestrel. |
 
 ## Choisir une IA sans Mac

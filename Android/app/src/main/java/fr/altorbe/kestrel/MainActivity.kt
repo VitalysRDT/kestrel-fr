@@ -485,9 +485,15 @@ class MainActivity : ComponentActivity() {
             is Command.Timer -> launch(Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH,action.seconds)
                 .putExtra(AlarmClock.EXTRA_SKIP_UI,true), "Minuteur demandé à l’horloge.")
             is Command.Message -> {
-                result = "Vérifie ton brouillon."
-                pending = action; messageAt = SystemClock.elapsedRealtime()
-                timeout = scope.launch { delay(30000); pending = null; result = "Brouillon expiré." }
+                if (!foreground) {
+                    val service = Hands.active
+                    if (service == null) { answer("Rouvre Kestrel pour préparer ton message."); return }
+                    task {
+                        service.startActivity(Intent(this@MainActivity,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        delay(600)
+                        if (foreground && service.foreground()==packageName) showMessage(action)
+                    }
+                } else showMessage(action)
             }
             is Command.Ask -> {
                 val provider = engine
@@ -530,7 +536,7 @@ class MainActivity : ComponentActivity() {
                             while (history.size > 3) history.removeFirst()
                             turns = history.size
                         }
-                        answer(reply, foreground)
+                        answer(reply, foreground || speaking)
                     } else {
                         val cmd = French.planned(reply, action.text)
                         if (cmd == null || !foreground) answer("Aucune action effectuée. Précise le nom de l’application ou ta recherche.", false)
@@ -540,9 +546,73 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+    private var choosingFor: Command.Message? = null
+    private var permissionFor: Command.Message? = null
+    private val phonePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { reply ->
+        val original = choosingFor
+        choosingFor = null
+        val uri = reply.data?.data
+        if (original != null && reply.resultCode == RESULT_OK && uri != null &&
+            uri.authority == android.provider.ContactsContract.AUTHORITY && fresh()) {
+            val phone = android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER
+            val number = runCatching {
+                contentResolver.query(uri, arrayOf(phone),null,null,null)?.use {
+                    if (it.count == 1 && it.moveToFirst()) it.getString(0) else null
+                }
+            }.getOrNull()?.let(::smsNumber)
+            if (number != null) showMessage(original.copy(recipient=number))
+            else result = "Numéro indisponible. Dicte ou saisis le numéro complet."
+        } else result = "Sélection annulée ou expirée."
+    }
+    private val smsPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        val original = permissionFor
+        permissionFor = null
+        if (original != null && fresh()) {
+            showMessage(original.copy())
+            if (!allowed) result = "Envoi direct indisponible. Ouvre le brouillon dans Messages."
+        }
+    }
+    private fun fresh() = SystemClock.elapsedRealtime() - messageAt < 30000 &&
+        !getSystemService(KeyguardManager::class.java).isDeviceLocked
+    private fun consume(d: Command.Message): Boolean {
+        if (d !== pending || !foreground || !fresh()) return false
+        pending = null
+        timeout?.cancel()
+        return true
+    }
+    fun hasSms() = checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
+    fun chooseNumber(d: Command.Message) {
+        if (d.email || !consume(d)) return
+        choosingFor = d
+        runCatching {
+            phonePicker.launch(Intent(Intent.ACTION_PICK).setType(android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_TYPE))
+        }.onFailure { choosingFor = null; result = "Sélecteur inaccessible. Indique un numéro." }
+    }
+    fun requestSms(d: Command.Message) {
+        if (d.email || !consume(d)) return
+        permissionFor = d
+        smsPermission.launch(Manifest.permission.SEND_SMS)
+    }
+    fun sendApproved(d: Command.Message) {
+        val number = smsNumber(d.recipient) ?: return
+        if (d.email || !hasSms() || !consume(d)) return
+        result = try {
+            val manager = getSystemService(android.telephony.SmsManager::class.java)
+            val parts = manager.divideMessage(d.body)
+            if (parts.size == 1) manager.sendTextMessage(number,null,d.body,null,null)
+            else manager.sendMultipartTextMessage(number,null,parts,null,null)
+            "Envoi demandé à Android. Vérifie le statut dans Messages."
+        } catch (_: RuntimeException) { "Échec de la demande d’envoi. Vérifie la carte SIM et les autorisations." }
+    }
+    private fun showMessage(d: Command.Message) {
+        last = "Brouillon"
+        result = "Vérifie ton brouillon."
+        pending = d
+        messageAt = SystemClock.elapsedRealtime()
+        timeout = scope.launch { delay(30000); pending = null; result = "Brouillon expiré." }
+    }
     fun approve(d: Command.Message) {
-        if (d !== pending || !foreground || SystemClock.elapsedRealtime() - messageAt >= 30000) return
-        pending = null; timeout?.cancel()
+        if (!consume(d)) return
         val scheme = if (d.email) "mailto" else "smsto"
         val valid = if (d.email) android.util.Patterns.EMAIL_ADDRESS.matcher(d.recipient).matches()
                     else d.recipient.matches(Regex("""\+?[0-9][0-9 .()\-]{2,23}"""))
@@ -581,14 +651,14 @@ class MainActivity : ComponentActivity() {
             else -> Unit
         }
         task {
-            var expected = packageName
+            var expected = if (foreground) packageName else service.foreground() ?: return@task
             for ((i, step) in steps.withIndex()) {
                 fun valid() = Hands.active === service && !getSystemService(KeyguardManager::class.java).isDeviceLocked
                 fun failed() = answer("Arrêt à l’étape ${i+1} sur ${steps.size}. Vérifie l’écran et les commandes.")
                 if (!valid() || service.foreground()!=expected) { failed(); return@task }
                 result = "Étape ${i+1} sur ${steps.size}"
                 when (step) {
-                    is Step.Start, Step.Return -> {
+                    is Step.Start, Step.Return, is Step.Review -> {
                         val intent = if (step is Step.Start) {
                             val component = screens.getValue(step)
                             expected = component.packageName
@@ -605,6 +675,12 @@ class MainActivity : ComponentActivity() {
                         var tries = 12
                         while (valid() && service.foreground()!=expected && tries-- > 0) delay(150)
                         if (!valid() || service.foreground()!=expected) { failed(); return@task }
+                        if (step is Step.Review) {
+                            if (!foreground) { failed(); return@task }
+                            stopAll()
+                            showMessage(step.draft)
+                            return@task
+                        }
                     }
                     is Step.Clock -> if (!service.clockTab(step.tab)) { failed(); return@task }
                     is Step.Move -> {

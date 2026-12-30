@@ -59,13 +59,30 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
             confirmButton = { TextButton(onClick = { a.showConsent = false; a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) { Text("Ouvrir les réglages") } },
             dismissButton = { TextButton(onClick = { a.showConsent = false }) { Text("Plus tard") } })
         a.pending?.let { d ->
-            AlertDialog(onDismissRequest = a::stopAll, title = { Text(if (d.email) "Préparer un mail ?" else "Préparer un SMS ?") },
+            val number = if (d.email) null else smsNumber(d.recipient)
+            val direct = number != null && a.hasSms()
+            AlertDialog(onDismissRequest = a::stopAll,
+                title = { Text(when { d.email -> "Préparer un mail ?"; direct -> "Envoyer ce SMS ?"; else -> "Préparer un SMS ?" }) },
                 text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text("À " + d.recipient, fontWeight = FontWeight.Bold)
+                    Text("À " + (number ?: d.recipient), fontWeight = FontWeight.Bold)
                     Text(d.body, Modifier.padding(vertical = 14.dp))
-                    Text("Vérifie ou sélectionne le destinataire dans l’application de messagerie. L’envoi reste manuel.", style = MaterialTheme.typography.bodySmall)
+                    if (!d.email) {
+                        Text(if (direct) "L’envoi peut être facturé par ton opérateur. Confirme ce message uniquement."
+                            else if (number == null) "Sélectionne le numéro du destinataire avant de confirmer."
+                            else "L’autorisation Android active l’envoi direct. Chaque SMS exige ensuite ta confirmation.",
+                            style = MaterialTheme.typography.bodySmall)
+                        if (number != null) TextButton(onClick={a.chooseNumber(d)}) { Text("Changer le numéro") }
+                        TextButton(onClick={a.approve(d)}) { Text("Ouvrir le brouillon dans Messages") }
+                    }
                 } },
-                confirmButton = { Button(onClick = { a.approve(d) }) { Text("Ouvrir le brouillon") } },
+                confirmButton = {
+                    when {
+                        d.email -> Button(onClick={a.approve(d)}) { Text("Ouvrir le brouillon") }
+                        number == null -> Button(onClick={a.chooseNumber(d)}) { Text("Choisir le numéro") }
+                        !direct -> Button(onClick={a.requestSms(d)}) { Text("Autoriser les SMS") }
+                        else -> Button(onClick={a.sendApproved(d)}) { Text("Envoyer ce SMS") }
+                    }
+                },
                 dismissButton = { TextButton(onClick = a::stopAll) { Text("Annuler") } })
         }
     }

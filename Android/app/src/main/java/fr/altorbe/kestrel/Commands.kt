@@ -117,3 +117,8 @@ object French {
         return Command.Simple.UNKNOWN
     }
 }
+
+fun smsNumber(value: String): String? {
+    val digits = value.replace(Regex("""[ .()\-]"""),"")
+    return digits.takeIf { it.matches(Regex("""(?:\+[1-9][0-9]{7,14}|[0-9]{10,15})""")) }
+}

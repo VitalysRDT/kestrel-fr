@@ -5,6 +5,7 @@ sealed interface Step {
     data class Start(val app: String): Step
     data class Move(val nav: Command.Nav): Step
     data class Clock(val tab: String): Step
+    data class Review(val draft: Command.Message): Step
     data object Return: Step
 }
 
@@ -14,7 +15,7 @@ object Routes {
     private val tabs = mapOf("chronometre" to "stopwatch", "minuteurs" to "timer", "minuteur" to "timer",
         "alarmes" to "alarm", "alarme" to "alarm", "horloge mondiale" to "clock", "coucher" to "bedtime")
     fun parse(input: String): List<Step>? {
-        val parts = split.split(input.trim().trimEnd('.', '?', '!'))
+        val parts = split.split(input.trim())
         if (parts.size < 2) return null
         val initial = French.parse(parts.first())
         if (initial !is Command.Open && initial != Command.Simple.SETTINGS) return null
@@ -27,6 +28,7 @@ object Routes {
             steps += when {
                 i > 0 && label in setOf("reviens dans kestrel","retour a kestrel","reviens sur kestrel","ouvre kestrel") ->
                     if (i == parts.lastIndex) Step.Return else return emptyList()
+                cmd is Command.Message && !cmd.email && i == parts.lastIndex -> Step.Review(cmd)
                 i > 0 && tab != null -> Step.Clock(tab)
                 cmd == Command.Simple.SETTINGS -> Step.Start("parametres")
                 cmd is Command.Open && cmd.next == null -> Step.Start(cmd.app)
