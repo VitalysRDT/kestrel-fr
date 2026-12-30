@@ -545,13 +545,16 @@ class MainActivity : ComponentActivity() {
         if (service!=null && pkg==packageName && ScreenPlanner.refersToScreen(words)) throw AIProblem("Ouvre la page et relance ta demande.")
         val report = mutableListOf<String>()
         val performed = mutableSetOf<String>()
-        repeat(4) { round ->
+        repeat(9) { round ->
             currentCoroutineContext().ensureActive()
             if (engine!=Engine.CHATGPT || image==null && !screenEnabled) throw CancellationException()
+            val window = service?.let { VisualWindow(it,pkg) }
+            window?.mark()
             val picture = image ?: requireNotNull(service).frame(pkg)
+            val fingerprint = picture.contentHashCode()
             val request = ScreenPlanner.prompt(words,previous,pkg,report.joinToString("\n"))
             val response = try {
-                direct.ask(Engine.CHATGPT,model,request,picture,false,screen=true)
+                direct.ask(Engine.CHATGPT,model,request,picture,false,screen=true,live=service!=null)
             } finally { if (image==null) picture.fill(0) }
             currentCoroutineContext().ensureActive()
             service?.checkScreen(pkg)
@@ -566,34 +569,47 @@ class MainActivity : ComponentActivity() {
                     "ask","answer","done" -> return text.ifBlank { "Je ne peux pas confirmer ce résultat." }
                     "say" -> continue
                     "ignore" -> return ""
-                    "look" -> if (round==0 && service!=null) {
+                    "look","wait" -> {
+                        if (round>0 && report.lastOrNull()?.startsWith("look:")==true)
+                            throw AIProblem("Je n’ai pas pu vérifier l’écran.")
+                        delay(if (op=="wait") step.optLong("seconds",1).coerceIn(1,5)*1000 else 150)
                         report.add("look: refreshed")
                         changed = true
                     }
                     else -> {
+                        if (service==null || window==null || !VisualPolicy.actionRequest(words))
+                            throw AIProblem("Aucun geste autorisé pour cette demande.")
                         val label = when(op) {
-                            "tap" -> step.optString("on")
+                            "tap","hold" -> step.optString("on")
+                            "type" -> step.optString("into")
                             "open" -> step.optString("app")
-                            "scroll" -> step.optString("way")
-                            else -> ""
+                            "scroll","swipe" -> step.optString("way")
+                            "press" -> step.optString("key")
+                            else -> throw AIProblem("Ce geste n’est pas disponible sur Android.")
                         }
-                        if (round>=3 || service==null || !ScreenPlanner.allowedMove(words,op,label) ||
-                            !performed.add("$pkg/$op/$label")) throw AIProblem("Action non autorisée ou déjà tentée. Précise ta demande.")
+                        if (round>=8 || !performed.add("$pkg/$op/$label/"+step.optString("at")+"/$fingerprint"))
+                            throw AIProblem("Geste déjà tenté sur cet écran. Je m’arrête.")
                         service.checkScreen(pkg)
-                        val ok = when(op) {
-                            "tap" -> service.selectTab(pkg,key(label))
-                            "scroll" -> service.run(if(label=="down") Command.Nav.DOWN else Command.Nav.UP,pkg)=="Défilement effectué."
-                            "open" -> {
-                                val app = apps.singleOrNull { key(it.label)==key(label) } ?: throw AIProblem("Application ambiguë ou absente.")
-                                service.startActivity(Intent.makeMainActivity(app.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                pkg = app.component.packageName
-                                delay(700)
-                                service.foreground()==pkg
+                        val ok = if (op=="open") {
+                            val names = French.appKeys(label) + when(key(label)) {
+                                "settings" -> listOf("parametres")
+                                "clock" -> listOf("horloge")
+                                "calculator" -> listOf("calculatrice")
+                                else -> emptyList()
                             }
-                            else -> false
-                        }
+                            val app = apps.singleOrNull { key(it.label) in names } ?: throw AIProblem("Application ambiguë ou absente.")
+                            service.startActivity(Intent.makeMainActivity(app.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            pkg = app.component.packageName
+                            delay(750)
+                            service.foreground()==pkg
+                        } else window.perform(step,words)
+                        delay(550)
+                        if (ok && op=="press" && step.optString("key") in setOf("home","back") && service.foreground()!=pkg)
+                            return "Navigation effectuée."
                         service.checkScreen(pkg)
-                        report.add("$op ${org.json.JSONObject.quote(label)}: " + if (ok) "ok" else "NOT DONE")
+                        val verified = ok && VisualWindow(service,pkg).check(step.opt("expect"))
+                        report.add("$op ${org.json.JSONObject.quote(label)}: " +
+                            if (verified) "ok" else if (ok) "SENT, NOT CONFIRMED. Verify visually." else "NOT DONE. Try a different control.")
                         changed = true
                     }
                 }
@@ -610,14 +626,17 @@ class MainActivity : ComponentActivity() {
         if (raw.length > 2000) { result = "Limite de 2 000 caractères par demande."; return }
         if (photo != null && French.parse(raw) == Command.Simple.STOP) { removePhoto(); stopAll(); draft = ""; return }
         if (fromVoice) idleSince = SystemClock.elapsedRealtime()
-        if (photo == null) Routes.parse(raw)?.let { steps ->
+        val dynamic = engine==Engine.CHATGPT && screenEnabled && (handsFree || ScreenPlanner.refersToScreen(raw))
+        if (photo == null) Routes.parse(raw)?.takeUnless { route -> dynamic && route.isEmpty() }?.let { steps ->
             clearAction(); draft = ""; page = "home"; last = "Séquence"
             sequence(steps)
             return
         }
-        val action = if (photo != null || (engine==Engine.CHATGPT && screenEnabled &&
+        val local = French.parse(raw)
+        val visualOpen = dynamic && local is Command.Open && French.appKeys(local.app).none { name -> apps.any { key(it.label)==name } }
+        val action = if (photo != null || visualOpen || (engine==Engine.CHATGPT && screenEnabled &&
                 key(raw) in setOf("que vois tu","analyse l ecran","analyse cet ecran","regarde mon ecran","resume cet ecran","resume l ecran","resume cette page")))
-            Command.Ask(raw) else French.parse(raw)
+            Command.Ask(raw) else local
         if (fromVoice && handsFree && action is Command.Message && action.chat==Chat.WA) {
             clearAction()
             draft = ""

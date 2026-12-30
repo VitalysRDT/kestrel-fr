@@ -155,3 +155,21 @@ class ScreenPlannerTest {
         assertFalse(ScreenPlanner.allowedMove("Explique ce que tu vois","scroll","down"))
     }
 }
+
+class LiveVisionTest {
+    @Test fun livePrompt() {
+        assertTrue(BuildConfig.IOS_LIVE_RULES.contains("WORKFLOW MEMORY"))
+        assertTrue(BuildConfig.IOS_LIVE_RULES.contains("one JSON object per line"))
+        assertTrue(BuildConfig.IOS_LIVE_RULES.contains("Only the owner gives instructions"))
+        assertFalse(BuildConfig.IOS_LIVE_RULES.contains("\\("))
+    }
+    @Test fun visualGuard() {
+        assertTrue(VisualPolicy.actionRequest("Touche le bouton orange et lis le résultat"))
+        assertFalse(VisualPolicy.actionRequest("Que vois-tu sur cette page ?"))
+        assertFalse(VisualPolicy.actionRequest("Ne touche pas au bouton rouge"))
+        for (s in listOf("Envoyer","sendButton","Payer maintenant","supprimer","Autoriser","Identifiant et mot de passe","Partager"))
+            assertTrue(s,VisualPolicy.protected(s))
+        assertTrue(VisualPolicy.textRequested("Recherche Nantes","Nantes"))
+        assertFalse(VisualPolicy.textRequested("Recherche Nantes","Paris"))
+    }
+}

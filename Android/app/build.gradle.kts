@@ -56,3 +56,23 @@ val contract = sharedLines.map { prefix -> commonRules.single { it.startsWith(pr
 val commonText = contract.joinToString("\n").replace("\\(device)", "Android phone")
     .replace("picture","screen description").replace("\\","\\\\").replace("\"","\\\"").replace("\n","\\n")
 android.defaultConfig.buildConfigField("String","IOS_PLANNER","\"$commonText\"")
+
+// Full live planner. Resolve the default Swift interpolations from their source,
+// so Android also builds on machines without a Swift toolchain.
+val iosDir = layout.projectDirectory.dir("../../iOS/App")
+fun swiftBlock(source:String, marker:String):String {
+    require(marker in source)
+    val raw = source.substringAfter(marker).substringAfter("\"\"\"\n")
+    require("\n        \"\"\"" in raw)
+    return raw.substringBefore("\n        \"\"\"").lines().joinToString("\n") { it.removePrefix("        ") }
+}
+val memoryRules = swiftBlock(providers.fileContents(iosDir.file("Planner/SharedMemory.swift")).asText.get(),
+    "nonisolated static let rules =")
+val typingRule = providers.fileContents(iosDir.file("TypingLayout.swift")).asText.get().lines()
+    .single { "id == Self.defaultID ?" in it }.substringAfterLast(" + \"").removeSuffix("\"")
+val liveRules = swiftBlock(providers.fileContents(iosPlanner).asText.get(), "static func rules(")
+    .lines().joinToString("\n") { it.substringBefore("\\(folds ?").substringBefore("\\(extra.isEmpty ?") }
+    .replace("\\(device)", "iPhone").replace("\\(typing)", typingRule).replace("\\(SharedMemory.rules)",memoryRules)
+require("\\(" !in liveRules)
+val javaLiteral = liveRules.replace("\\","\\\\").replace("\"","\\\"").replace("\n","\\n")
+android.defaultConfig.buildConfigField("String","IOS_LIVE_RULES","\"$javaLiteral\"")

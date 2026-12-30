@@ -21,7 +21,9 @@ Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRD
 
 Dans Réglages, choisis ChatGPT puis active **Écran complet avec ChatGPT**. Le service de navigation doit être actif. Pendant une session mains libres, une question adressée au modèle inclut une image de la fenêtre et du reste de l’écran, même si tu ne dis pas « écran ». Les notifications visibles sont incluses. Au clavier, demande « Que vois-tu sur mon écran ? » pour revenir à la dernière application. Un fichier joint reste prioritaire. Les commandes locales et la confirmation de messages restent indépendantes du modèle.
 
-La compilation Android extrait les règles communes de `iOS/App/Planner/PlanPrompt.swift`. Le planificateur reçoit une image, les derniers échanges et un rapport d’exécution. Il peut vérifier une ouverture, une sélection d’onglet ou un défilement explicitement demandé. Chaque changement invalide les étapes calculées sur l’image précédente. Les gestes arbitraires et les actions sensibles ne sont pas exécutés par le modèle.
+En pilotage visuel en direct avec ChatGPT, Android utilise le prompt iPhone complet de `PlanPrompt.rules()` avec les paramètres par défaut. La vérification `python3 Android/tools/check-ios-prompt.py` compare le rendu Swift à la chaîne de compilation Android après assemblage sur Mac. Les images jointes manuellement restent en lecture seule.
+
+Exemple à la voix dans une autre application : « Touche le bouton orange puis dis-moi quel nombre apparaît ». Kestrel contrôle l’identité de la fenêtre et retrouve les éléments par leur libellé ou leurs coordonnées à l’écran. Après une action il demande un nouveau plan sur une image actualisée. Le pilote accepte les contrôles exposés par Android, notamment les boutons, champs vides, listes et onglets. Un changement de fenêtre imprévu ou un contrôle introuvable peut interrompre le plan. Les autorisations, les envois et les commandes sensibles restent gérés en dehors du prompt. Les commandes de mémoire partagée et certains gestes iOS ne sont pas exécutés.
 
 ## WhatsApp en mains libres
 

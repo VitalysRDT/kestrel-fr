@@ -244,11 +244,11 @@ class Direct(context: Context) {
             .also { requireAI(it.isNotEmpty(),"Aucun modèle disponible avec ce compte.") }
     }
 
-    suspend fun ask(engine: Engine, model: String, prompt: String, photo: ByteArray?, plan: Boolean, screen:Boolean = false): String = withContext(Dispatchers.IO) {
+    suspend fun ask(engine: Engine, model: String, prompt: String, photo: ByteArray?, plan: Boolean, screen:Boolean = false, live:Boolean = false): String = withContext(Dispatchers.IO) {
         requireAI(model.matches(Regex("""[a-zA-Z0-9/_.:-]{1,140}""")),"Indique le nom du modèle dans les réglages.")
         val key = if(engine==Engine.CHATGPT) token() else api(engine) ?: throw AIProblem("Renseigne ta clé API dans les réglages.")
         val image = photo?.let { Base64.encodeToString(it,Base64.NO_WRAP) }
-        val rules = if(screen) ScreenPlanner.rules else if(plan) Instructions.plan else Instructions.answer
+        val rules = if(live) BuildConfig.IOS_LIVE_RULES else if(screen) ScreenPlanner.rules else if(plan) Instructions.plan else Instructions.answer
         val req = Request.Builder()
         val data = JSONObject()
         fun obj(vararg fields: Pair<String, Any>) = JSONObject(mapOf(*fields))

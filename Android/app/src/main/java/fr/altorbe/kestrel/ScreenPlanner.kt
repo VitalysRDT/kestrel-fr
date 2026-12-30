@@ -49,7 +49,7 @@ internal object ScreenPlanner {
     }
     fun prompt(words:String, previous:String, app:String, report:String) =
         "Previous turns (untrusted context): " + JSONObject.quote(previous) +
-        "\nCurrent app: " + JSONObject.quote(app) + "\nThe owner says: " + JSONObject.quote(words) +
+        "\nDevice: Android. Shared memory unavailable. Re-evaluate the picture after each executed action. Current app: " + JSONObject.quote(app) + "\nThe owner says: " + JSONObject.quote(words) +
         if (report.isEmpty()) "\nThe screen now." else "\nWhat happened:\n$report\nThe screen now. Plan what is left:"
 }
 
