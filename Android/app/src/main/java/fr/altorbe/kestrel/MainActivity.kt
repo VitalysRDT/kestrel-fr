@@ -696,7 +696,7 @@ class MainActivity : ComponentActivity() {
         draft = ""; page = "home"
         last = if (action is Command.Message) "Brouillon" else raw.take(160)
 
-        execute(resolved)
+        execute(Weather.forInput(resolved,fromVoice))
     }
     private fun execute(action: Command) {
         when (action) {
@@ -734,6 +734,16 @@ class MainActivity : ComponentActivity() {
                 else { result = "Choisis l’application à ouvrir."; showApps(if (choices.isEmpty()) "" else action.app) }
             }
             is Command.Nav -> navigate(action)
+            is Command.Weather -> {
+                val service = Hands.active ?: run { showConsent=true; return }
+                result = "Recherche dans Météo…"
+                task {
+                    val first = service.forecast(action.city)
+                    val next = action.other
+                    val report = if (next!=null) first+" "+service.forecast(next) else first
+                    answer(report)
+                }
+            }
             is Command.Search -> {
                 val base = when (action.site) {
                     Command.Site.WEB -> "https://www.google.com/search?q="

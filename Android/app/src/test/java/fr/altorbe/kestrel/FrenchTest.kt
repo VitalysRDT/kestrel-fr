@@ -182,3 +182,30 @@ class TimeContextTest {
         assertNull(TimeContext.arrival("Le trajet commence à 10 h et dure deux heures. Heure de fin ?"))
     }
 }
+
+class PixelWeatherTest {
+    @Test fun routeWeatherBeforeSearch() {
+        for (suffix in listOf("et lis-la","et lis la","puis lis-la","et lit la.")) {
+            assertEquals(Command.Weather("Paris"),French.parse("Cherche la météo à Paris $suffix"))
+        }
+        for (city in listOf("Lille","lila","l’île","l'île")) {
+            val parsed = French.parse("Cherche la météo à Paris et $city.")
+            assertEquals(Command.Weather("Paris",null,true),Weather.forInput(parsed,true))
+            assertEquals(parsed,Weather.forInput(parsed,false))
+            assertEquals(Command.Weather("Paris",city,true),French.parse("Cherche la météo à Paris et $city"))
+        }
+        assertEquals(Command.Weather("Lille"),French.parse("Cherche la météo à Lille"))
+        assertEquals(Command.Weather("Paris","Lille"),French.parse("Cherche la météo à Paris et à Lille"))
+        assertEquals(Command.Weather("Paris","Lille"),French.parse("Cherche la météo à Paris et Lille et lis-les"))
+        assertTrue(French.parse("Cherche la météo à Paris sur Google") is Command.Search)
+        assertTrue(French.parse("Cherche un train entre Paris et Lille") is Command.Search)
+        assertTrue(French.parse("Cherche la météo à Paris demain") !is Command.Weather)
+    }
+    @Test fun onlyReadVerifiedHours() {
+        val data = listOf("Remonter","Paris","Mise à jour : 19:00","Enregistrer","Nuageux","7°","Ressenti 6°",
+            "Prévisions par heure","7°","Nuageux","25 %","Maintenant","6°","Pluie","80 %","20:00")
+        assertEquals("À Paris, nuageux, 7 degrés. À 20 heures, pluie, 6 degrés.",Weather.describe("Paris",data))
+        assertNull(Weather.describe("Lille",data))
+        assertNull(Weather.describe("Paris",data.dropLast(1)))
+    }
+}

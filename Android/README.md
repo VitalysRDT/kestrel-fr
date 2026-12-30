@@ -17,6 +17,7 @@ Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRD
 
 | Fonction | Utilisation |
 |---|---|
+| Météo Pixel | « Cherche la météo à Paris et lis-la ». Avec la navigation activée, Kestrel cherche le lieu dans Météo Pixel en français et lit les conditions et les prochaines heures. Pour deux villes, précise « à Paris et à Lille ». À l’oral, « Paris et Lille » peut être entendu comme « Paris et lis-la » et privilégie la lecture de Paris. Pour le Web, précise « sur Google ». |
 | Dictée | Appuie sur le micro et prononce une phrase. Il faut que le moteur de reconnaissance local prenne en charge fr-FR. |
 | Voix | Le haut-parleur active ou coupe la lecture. La voix française hors connexion de meilleure qualité disponible est privilégiée. |
 | Lancement | « Ouvre Firefox ». En cas d’ambiguïté, choisis une application. |

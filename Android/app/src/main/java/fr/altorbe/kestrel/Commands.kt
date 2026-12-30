@@ -9,6 +9,7 @@ fun key(text: String): String = Normalizer.normalize(text.lowercase(Locale.FRENC
 
 sealed interface Command {
     data class Thread(val name:String) : Command
+    data class Weather(val city:String, val other:String?=null, val ambiguous:Boolean=false):Command
     data class Open(val app: String, val next: Nav? = null) : Command
     data class Search(val text: String, val site: Site) : Command
     data class Message(val recipient: String, val body: String, val email: Boolean, val chat: Chat? = null) : Command
@@ -97,6 +98,7 @@ object French {
             val seconds = (numbers[value] ?: value.toIntOrNull() ?: 0).toLong() * when (unit.first()) { 'h' -> 3600; 'm' -> 60; else -> 1 }
             return if (seconds in 1..86400) Command.Timer(seconds.toInt()) else Command.Info("Choisis une durée entre une seconde et 24 heures.")
         }
+        fr.altorbe.kestrel.Weather.parse(text)?.let { return it }
         search.matchEntire(text)?.destructured?.let { (prefix, query, suffix) ->
             val site = when (key(prefix.ifBlank { suffix })) {
                 "youtube" -> Command.Site.YOUTUBE
