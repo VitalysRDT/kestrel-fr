@@ -9,6 +9,7 @@ fun key(text: String): String = Normalizer.normalize(text.lowercase(Locale.FRENC
 
 sealed interface Command {
     data class Thread(val name:String) : Command
+    data class Walk(val origin:String,val destination:String):Command
     data class Weather(val city:String, val other:String?=null, val ambiguous:Boolean=false):Command
     data class Open(val app: String, val next: Nav? = null) : Command
     data class Search(val text: String, val site: Site) : Command
@@ -87,6 +88,7 @@ object French {
         }
         if (normal.startsWith("fais ") || normal.startsWith("demande a l ia "))
             return Command.Ask(raw, plan = true)
+        Walking.parse(text)?.let { return it }
         OpenThread.parse(text)?.let { return it }
         Chat.parse(raw)?.let { return it }
         message.matchEntire(raw)?.destructured?.let { (kind, to, body) ->

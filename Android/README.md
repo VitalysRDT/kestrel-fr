@@ -17,6 +17,7 @@ Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRD
 
 | Fonction | Utilisation |
 |---|---|
+| Itinéraire à pied | « Ouvre Maps, cherche le Louvre, puis affiche l’itinéraire à pied depuis la tour Eiffel et lis-moi la durée ». Avec la navigation activée, Kestrel ouvre directement l’aperçu dans Google Maps en français et vérifie les deux lieux et le mode à pied avant de lire la durée. Le guidage ne démarre pas. |
 | Météo Pixel | « Cherche la météo à Paris et lis-la ». Avec la navigation activée, Kestrel cherche le lieu dans Météo Pixel en français et lit les conditions et les prochaines heures. Pour deux villes, précise « à Paris et à Lille ». À l’oral, « Paris et Lille » peut être entendu comme « Paris et lis-la » et privilégie la lecture de Paris. Pour le Web, précise « sur Google ». |
 | Dictée | Appuie sur le micro et prononce une phrase. Il faut que le moteur de reconnaissance local prenne en charge fr-FR. |
 | Voix | Le haut-parleur active ou coupe la lecture. La voix française hors connexion de meilleure qualité disponible est privilégiée. |

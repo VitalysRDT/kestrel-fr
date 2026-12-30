@@ -209,3 +209,32 @@ class PixelWeatherTest {
         assertNull(Weather.describe("Paris",data.dropLast(1)))
     }
 }
+
+class MapsWalkTest {
+    private val route = Command.Walk("la tour Eiffel","le Louvre")
+    @Test fun destinationBeforeOrigin() {
+        for (phrase in listOf(
+            "Ouvre Maps, cherche le Louvre, puis affiche l’itinéraire à pied depuis la tour Eiffel et lis-moi la durée",
+            "Ouvre Maps cherche le Louvre puis affiche l'itinéraire à pied depuis la tour Eiffel et lis moi la durée.",
+            "Ouvre Max, cherche le Louvre, puis affiche l'itinéraire à pied depuis la tour Eiffel et Limoges à la durée.",
+            "Ouvre ma app, cherche le Louvre, puis affiche l’itinéraire à pied depuis la tour Eiffel et lis-moi la durée.",
+            "Ouvre Google Maps puis recherche le Louvre ensuite montre-moi le trajet à pied depuis la tour Eiffel"
+        )) {
+            assertEquals(route,French.parse(phrase))
+            assertNull(Routes.parse(phrase))
+        }
+        assertEquals(Command.Walk("la gare","la mairie"), French.parse("Ouvre Maps, cherche la mairie, puis affiche le trajet à pied depuis la gare"))
+        assertEquals(Command.Search("le Louvre",Command.Site.MAPS),French.parse("Ouvre Maps, cherche le Louvre"))
+        assertNull(French.planned("Ouvre Maps, cherche le Louvre, puis affiche le trajet à pied depuis la tour Eiffel","Fais un trajet"))
+    }
+    @Test fun selectedWalkingEstimateOnly() {
+        val ends = listOf("Lieu de départ, Tour Eiffel" to false,"Destination, Musée du Louvre" to false)
+        val modes = listOf("En voiture : 14 minutes" to false,"À pied : 46 minutes" to true,"À vélo : 12 minutes" to false)
+        assertEquals("À pied, le trajet entre Tour Eiffel et Musée du Louvre est estimé à 46 minutes.",Walking.report(route,ends+modes))
+        assertNull(Walking.report(route,ends+modes.map { it.first to !it.second }))
+        assertNull(Walking.report(route,ends.drop(1)+modes))
+        assertNull(Walking.report(Command.Walk("Louvre","Tour Eiffel"),ends+modes))
+        assertNull(Walking.report(route,ends+modes+("À pied : 33 minutes" to true)))
+        assertTrue(Walking.report(route,ends+("À pied : 1 heure 5 minutes" to true))!!.endsWith("1 heure et 5 minutes."))
+    }
+}

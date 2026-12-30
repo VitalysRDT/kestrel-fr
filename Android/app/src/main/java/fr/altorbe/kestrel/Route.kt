@@ -18,7 +18,13 @@ object Routes {
     fun parse(input: String): List<Step>? {
         val parts = split.split(input.trim())
         if (parts.size < 2) return null
-        if (French.parse(input) is Command.Thread) return null
+        when (French.parse(input)) {
+            is Command.Thread, is Command.Walk, is Command.Search, is Command.Info -> return null
+            else -> Unit
+        }
+        // A compound Maps request must never be treated as two application names.
+        if (Regex("""^(?:ouvre|lance|ouvrir) .{1,24} (?:cherche|recherche|trouve) """).containsMatchIn(key(parts.first())))
+            return emptyList()
         val initial = French.parse(parts.first())
         if (initial !is Command.Open && initial != Command.Simple.SETTINGS) return null
         if (parts.size > 10) return emptyList()

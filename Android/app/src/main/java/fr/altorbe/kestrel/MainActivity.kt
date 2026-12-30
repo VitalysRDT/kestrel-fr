@@ -734,6 +734,11 @@ class MainActivity : ComponentActivity() {
                 else { result = "Choisis l’application à ouvrir."; showApps(if (choices.isEmpty()) "" else action.app) }
             }
             is Command.Nav -> navigate(action)
+            is Command.Walk -> {
+                val service = Hands.active ?: run { showConsent = true; return }
+                result = "Calcul du trajet à pied dans Maps…"
+                task { answer(service.walkingDirections(action)) }
+            }
             is Command.Weather -> {
                 val service = Hands.active ?: run { showConsent=true; return }
                 result = "Recherche dans Météo…"
