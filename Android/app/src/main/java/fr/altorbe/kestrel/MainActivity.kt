@@ -563,6 +563,19 @@ class MainActivity : ComponentActivity() {
             Command.Simple.SETTINGS -> launch(Intent(Settings.ACTION_SETTINGS), "Réglages ouverts.")
             Command.Simple.APPS -> showApps()
             is Command.Info -> answer(action.text, false)
+            is Command.Thread -> {
+                last = "WhatsApp"
+                val service = Hands.active ?: run { showConsent=true; return }
+                result = "Recherche de la conversation WhatsApp…"
+                task {
+                    val opened = try { withTimeoutOrNull(12000) { service.openWhatsApp(action.name) } }
+                        catch (e:CancellationException) { throw e }
+                        catch (_:Exception) { null }
+                    if (opened!=null && service===Hands.active && service.sameConversation(opened))
+                        answer("Conversation ouverte.")
+                    else answer("Aucune conversation confirmée. Vérifie le nom exact du contact dans WhatsApp.")
+                }
+            }
             is Command.Open -> {
                 val keys = French.appKeys(action.app)
                 val found = keys.asSequence().map { k -> apps.filter { key(it.label) == k } }

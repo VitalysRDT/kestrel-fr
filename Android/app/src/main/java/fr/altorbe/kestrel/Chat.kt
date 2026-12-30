@@ -38,3 +38,20 @@ object Navigation {
         return short.takeIf { it != label && it in tabs }
     }
 }
+
+// This local intent never needs the model or the contents of a conversation.
+internal object OpenThread {
+    private const val app = """whats\s?app"""
+    private val request = Regex(
+        """^(?:(?:ouvre|lance) $app[, ]+(?:et |puis |ensuite )?)?(?:ouvre|ouvrir|affiche|afficher|va dans|accède à|accede a|montre[- ]moi) (?:sur $app )?(?:la |le |une? |ma )?(?:conversation|discussion|chat|fil de discussion)(?: (?:sur )?$app)? (?:avec |de |d[’']|du )?(.+?)$""",
+        RegexOption.IGNORE_CASE)
+    private val end = Regex("""(?: (?:sur|dans|via) $app|,? s[’' ]il (?:te|vous) pla[iî]t)$""", RegexOption.IGNORE_CASE)
+    fun parse(text:String): Command? {
+        val raw = request.matchEntire(text)?.groupValues?.get(1) ?: return null
+        val name = raw.replace(end,"").replace(end,"").trim().trimEnd(',')
+        if (name.length !in 2..90 || name.contains(':') ||
+            Regex("""\b(puis|ensuite|messenger|signal|telegram|envoie)\b""",RegexOption.IGNORE_CASE).containsMatchIn(name))
+            return Command.Info("Précise le nom du contact WhatsApp à ouvrir.")
+        return Command.Thread(name)
+    }
+}

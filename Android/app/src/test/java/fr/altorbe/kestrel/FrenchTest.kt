@@ -124,3 +124,17 @@ class WhatsAppVoiceTest {
             French.parse("Envoie un message WhatsApp à moi pour dire Test Kestrel"))
     }
 }
+
+class OpenThreadTest {
+    @Test fun standaloneChatIsLocal() {
+        for (text in listOf("Ouvre la conversation avec Léa Martin","ouvre la discussion de Léa Martin sur WhatsApp",
+            "Peux-tu ouvrir la conversation WhatsApp avec Léa Martin ?",
+            "Ouvre WhatsApp puis ouvre la conversation avec Léa Martin")) {
+            assertEquals(Command.Thread("Léa Martin"),French.parse(text))
+            assertNull(Routes.parse(text))
+            assertNull(French.planned(text,text))
+        }
+        assertFalse(French.parse("Ouvre la conversation avec Léa Martin sur Messenger") is Command.Thread)
+        assertFalse(French.parse("Explique la conversation avec Léa Martin") is Command.Thread)
+    }
+}

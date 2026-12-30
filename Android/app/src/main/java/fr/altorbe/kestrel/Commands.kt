@@ -8,6 +8,7 @@ fun key(text: String): String = Normalizer.normalize(text.lowercase(Locale.FRENC
     .replace(Regex("\\p{Mn}"), "").replace(Regex("[^a-z0-9]+"), " ").trim()
 
 sealed interface Command {
+    data class Thread(val name:String) : Command
     data class Open(val app: String, val next: Nav? = null) : Command
     data class Search(val text: String, val site: Site) : Command
     data class Message(val recipient: String, val body: String, val email: Boolean, val chat: Chat? = null) : Command
@@ -85,6 +86,7 @@ object French {
         }
         if (normal.startsWith("fais ") || normal.startsWith("demande a l ia "))
             return Command.Ask(raw, plan = true)
+        OpenThread.parse(text)?.let { return it }
         Chat.parse(raw)?.let { return it }
         message.matchEntire(raw)?.destructured?.let { (kind, to, body) ->
             return Chat.addressed(to.trim(), body.trim(), kind.endsWith("mail", true))

@@ -18,6 +18,7 @@ object Routes {
     fun parse(input: String): List<Step>? {
         val parts = split.split(input.trim())
         if (parts.size < 2) return null
+        if (French.parse(input) is Command.Thread) return null
         val initial = French.parse(parts.first())
         if (initial !is Command.Open && initial != Command.Simple.SETTINGS) return null
         if (parts.size > 10) return emptyList()

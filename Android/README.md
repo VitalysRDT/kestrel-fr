@@ -19,6 +19,8 @@ Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRD
 
 ## WhatsApp en mains libres
 
+Pour ouvrir une discussion sans préparer de message, dis « Ouvre la conversation avec Léa Martin ». Kestrel utilise le sélecteur WhatsApp et vérifie le titre localement, quel que soit le fournisseur IA sélectionné. Cela peut marquer des messages comme lus.
+
 Active « Conversation mains libres », démarre le micro et dis « Envoie un message WhatsApp à Léa pour dire je serai là à midi ». Kestrel recherche un nom complet identique, ouvre la conversation et contrôle son titre. « À moi » désigne ton chat personnel. Un nom ambigu, un écran non reconnu ou un brouillon existant bloque l’envoi. En cas d’homonymes utilise des noms distincts.
 
 Écoute le nom et le message, puis dis « Je confirme » suivi des deux chiffres annoncés, dans l’ordre. Une seule réponse est acceptée. Une erreur de reconnaissance, un refus, le silence ou le changement de discussion annulent la demande. Le code expire au bout de 20 secondes et ne vérifie pas l’identité de la voix. La lecture peut être entendue autour de toi. Depuis une commande écrite, choisis « Rechercher et confirmer à la voix ».
