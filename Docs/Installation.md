@@ -1,6 +1,6 @@
 # Installer Kestrel FR
 
-Chaque push de branche ou de tag lance la préparation d’une release GitHub. Les tags automatiques build-* sont exclus pour éviter les boucles. La publication exige la réussite de toutes les étapes et des ressources GitHub Actions disponibles. Privilégiez la dernière release de la branche main sur https://github.com/VitalysRDT/kestrel-fr/releases/latest. Les autres branches et les tags produisent des préversions distinctes. Le fichier SHA256SUMS.txt accompagne les téléchargements.
+Le Mac de maintenance compile et publie les releases après les pushs du mainteneur. Une compilation doit réussir et les quatre paquets doivent être vérifiés avant publication. Privilégiez la dernière release de la branche main sur https://github.com/VitalysRDT/kestrel-fr/releases/latest. Les autres branches et les tags produisent des préversions distinctes. Le fichier SHA256SUMS.txt accompagne les téléchargements.
 
 ## Android 12 ou version ultérieure
 
@@ -22,6 +22,4 @@ Les clients Apple peuvent transmettre l’écran entier à l’IA sélectionnée
 
 ## Publication par push
 
-Le workflow Releases Kestrel FR s’exécute sur le dépôt public. Les tests Android et les contrôles de compilation Apple précèdent la publication. Chaque release correspond à un numéro d’exécution et aux dix premiers caractères du commit. La relance du même workflow réutilise la release existante. Seule la branche main accède aux secrets de signature de l’environnement android-main. Les autres branches utilisent un paquet Android de test et une clé éphémère.
-
-En cas d’indisponibilité de GitHub Actions, le mainteneur peut recompiler localement le commit vérifié avec les mêmes numéros de build. Depuis le dossier contenant les quatre fichiers signés ou préparés, Tools/publish-fr.sh publie la release avec les variables GH_REPO, GITHUB_REF, GITHUB_SHA et GITHUB_RUN_NUMBER du push concerné. N’incluez jamais de clé, de profil personnel ou de code de jumelage.
+Le service macOS récupère les pushs du dépôt, exécute les tests, signe localement l’APK et publie les paquets dans une même release. GitHub Actions n’intervient pas. Le Mac reprend les tâches en attente au réveil. Les tags automatiques build-* sont exclus. Consultez le [guide du service de publication](../Tools/local-release/README.md) pour les détails et les limites.
