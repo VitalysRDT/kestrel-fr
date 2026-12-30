@@ -19,7 +19,7 @@ sealed interface Command {
     data class Info(val text: String) : Command
     enum class Nav : Command { DOWN, UP, BACK, HOME, READ, SUMMARY, LIBRARY, SUBSCRIPTIONS, FAVORITES, HISTORY }
     enum class Simple : Command { STOP, PAUSE, RESUME, TIME, DATE, HELP, SETTINGS, APPS, SCREEN, UNKNOWN }
-    enum class Site { WEB, YOUTUBE, MAPS }
+    enum class Site { AUTO, WEB, YOUTUBE, MAPS, REDDIT }
 }
 
 object French {
@@ -27,7 +27,7 @@ object French {
     private val options = setOf(RegexOption.IGNORE_CASE)
     private val opening = Regex("""^(?:ouvre|lance|affiche|démarre|demarre|ouvrir|lancer|open|va dans)\s+(?:l[’']application\s+|l[’']appli\s+)?(.+)$""", options)
     private val sequence = Regex("""\s*,?\s+(?:et puis|ensuite|puis|et)\s+""", options)
-    private val search = Regex("""^(?:cherche|recherche|trouve|rechercher)(?:\s+(?:sur|dans)\s+(youtube|google maps|maps|google|internet))?\s+(.+?)(?:\s+sur\s+(youtube|google maps|maps|google|internet))?$""", options)
+    private val search = Regex("""^(?:cherche|recherche|trouve|rechercher)(?:\s+(?:sur|dans)\s+(reddit|youtube|google maps|maps|google|internet))?\s+(.+?)(?:\s+sur\s+(reddit|youtube|google maps|maps|google|internet))?$""", options)
     private val message = Regex("""^(?:(?:envoie|rédige|prépare|ecris|écris)\s+(?:un\s+)?)?(sms|message|mail|e-mail)\s+[àa]\s+([^:]{1,100}?)(?:\s*[:,]\s*|\s+(?:pour lui dire|pour dire|qui dit|disant)\s+)(.+)$""", options)
     private val duration = Regex("""(?:mets |lance |demarre |cree )?(?:un )?(?:minuteur|timer) (?:de |pour )?(\d+|une?|deux|trois|quatre|cinq|dix|quinze|vingt|trente) (s|seconde[s]?|min|minute[s]?|heure[s]?|h)""")
     private val numbers = mapOf("un" to 1, "une" to 1, "deux" to 2, "trois" to 3, "quatre" to 4,
@@ -88,6 +88,7 @@ object French {
         }
         if (normal.startsWith("fais ") || normal.startsWith("demande a l ia "))
             return Command.Ask(raw, plan = true)
+        AppSearch.combined(text)?.let { return it }
         Walking.parse(text)?.let { return it }
         OpenThread.parse(text)?.let { return it }
         Chat.parse(raw)?.let { return it }
@@ -103,6 +104,8 @@ object French {
         fr.altorbe.kestrel.Weather.parse(text)?.let { return it }
         search.matchEntire(text)?.destructured?.let { (prefix, query, suffix) ->
             val site = when (key(prefix.ifBlank { suffix })) {
+                "" -> Command.Site.AUTO
+                "reddit" -> Command.Site.REDDIT
                 "youtube" -> Command.Site.YOUTUBE
                 "maps", "google maps" -> Command.Site.MAPS
                 else -> Command.Site.WEB

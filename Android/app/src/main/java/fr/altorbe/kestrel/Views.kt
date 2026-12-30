@@ -231,6 +231,7 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Header("Réglages",a)
         Permissions(a)
+        SearchCorrections(a)
         if (a.engine==Engine.CHATGPT) Section("Contexte visuel") {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text("Écran complet avec ChatGPT",Modifier.weight(1f))
@@ -476,4 +477,28 @@ private fun frenchTone(id:String) = when(id) {
         Text(if(a.awaitingSpeech) "Arrêter la lecture" else "Écouter un aperçu")
     }
     if (synth.engine.isNotEmpty()) Text("Dernière lecture · "+synth.engine,color=Muted)
+}
+
+@Composable private fun SearchCorrections(a:MainActivity) {
+    var expanded by remember { mutableStateOf(false) }
+    var heard by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf("") }
+    TextButton(onClick={expanded=!expanded}) {
+        Text(if (expanded) "Fermer les corrections" else "Corriger mes recherches vocales")
+    }
+    if (expanded) Section("Recherches vocales") {
+        Text("Après « cherche », remplace une expression complète mal comprise. Les corrections restent sur ce téléphone et ne modifient ni les messages ni les saisies au clavier.",color=Muted)
+        OutlinedTextField(heard,{heard=it.take(160)},label={Text("Expression entendue")},singleLine=true)
+        OutlinedTextField(query,{query=it.take(160)},label={Text("Recherche souhaitée")},singleLine=true)
+        Button(enabled=key(heard).isNotBlank() && query.isNotBlank(),onClick={
+            a.saveCorrection(heard,query)
+            heard=""; query=""
+        }) { Text("Enregistrer la correction") }
+        a.corrections.forEach { (name,value) ->
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Text("$name → $value",Modifier.weight(1f))
+                IconButton(onClick={a.removeCorrection(name)}) { Icon(Icons.Rounded.Delete,"Supprimer la correction") }
+            }
+        }
+    }
 }

@@ -240,6 +240,7 @@ class MainActivity : ComponentActivity() {
                 if (active) audioService(false) else stopAudio()
             }
         }
+        corrections=searchPrefs.all.mapNotNull { (k,v) -> (v as? String)?.let { k to it } }.toMap()
         voice.configure(voice.preferAdvanced)
         localThinking = settings.getBoolean("nano_reason",false)
         localScreen = settings.getBoolean("nano_screen",false)
@@ -668,6 +669,19 @@ class MainActivity : ComponentActivity() {
         }
         throw AIProblem("Limite de vérification atteinte. Précise ta demande.")
     }
+    private val searchPrefs by lazy { getSharedPreferences("spoken_search",MODE_PRIVATE) }
+    var corrections by mutableStateOf<Map<String,String>>(emptyMap())
+        private set
+    fun saveCorrection(heard:String, query:String) {
+        val name=key(heard)
+        if (name.isBlank() || query.isBlank()) return
+        corrections=corrections + (name to query.trim())
+        searchPrefs.edit().putString(name,query.trim()).apply()
+    }
+    fun removeCorrection(name:String) {
+        corrections=corrections-name
+        searchPrefs.edit().remove(name).apply()
+    }
     fun submit(text: String, fromVoice:Boolean = false) {
         val raw = if (fromVoice) Spoken.command(text) else text.trim()
         if (raw.isEmpty()) return
@@ -680,7 +694,13 @@ class MainActivity : ComponentActivity() {
             sequence(steps)
             return
         }
-        val local = French.parse(raw)
+        val parsed = French.parse(raw)
+        val active = if (parsed is Command.Search && parsed.site==Command.Site.AUTO && !foreground)
+            Hands.active?.foreground() else null
+        val local = if (parsed is Command.Search && parsed.site==Command.Site.AUTO && !foreground && active==null)
+            Command.Info("Fenêtre non confirmée. Précise « sur Reddit » ou « sur Google ».")
+        else AppSearch.resolve(parsed,fromVoice,active,
+            if (parsed is Command.Open && fromVoice) apps.map { it.label to it.component.packageName } else emptyList(),corrections)
         val visualOpen = dynamic && local is Command.Open && French.appKeys(local.app).none { name -> apps.any { key(it.label)==name } }
         val action = if (photo != null || visualOpen || (liveScreen &&
                 key(raw) in setOf("que vois tu","analyse l ecran","analyse cet ecran","regarde mon ecran","resume cet ecran","resume l ecran","resume cette page")))
@@ -751,7 +771,21 @@ class MainActivity : ComponentActivity() {
                 }
             }
             is Command.Search -> {
+                if (action.site==Command.Site.AUTO) {
+                    execute(AppSearch.resolve(action,false,Hands.active?.foreground(),emptyList(),emptyMap()))
+                    return
+                }
+                if (action.site==Command.Site.REDDIT) {
+                    val uri=Uri.parse("https://www.reddit.com/search/").buildUpon()
+                        .appendQueryParameter("q",action.text).build()
+                    val intent=Intent(Intent.ACTION_VIEW,uri).setPackage(AppSearch.REDDIT)
+                    if (launch(intent,"Recherche Reddit · "+action.text))
+                        last="Recherche dans Reddit"
+                    else answer("Reddit indisponible. Aucune recherche envoyée à Google.")
+                    return
+                }
                 val base = when (action.site) {
+                    Command.Site.REDDIT,Command.Site.AUTO -> return
                     Command.Site.WEB -> "https://www.google.com/search?q="
                     Command.Site.YOUTUBE -> "https://www.youtube.com/results?search_query="
                     Command.Site.MAPS -> "https://www.google.com/maps/search/?api=1&query="

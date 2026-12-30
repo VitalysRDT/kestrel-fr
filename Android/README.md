@@ -28,6 +28,8 @@ Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRD
 | Dictée | Appuie sur le micro et prononce une phrase. Il faut que le moteur de reconnaissance local prenne en charge fr-FR. |
 | Voix | Le haut-parleur active ou coupe la lecture. La voix générative sélectionnée est privilégiée. Android assure le secours. |
 | Lancement | « Ouvre Firefox ». En cas d’ambiguïté, choisis une application. |
+| Recherche dans l’application | Depuis Reddit, YouTube ou Maps, « cherche Nantes » utilise l’application active si le service de navigation est activé. « Cherche Nantes sur Reddit » fonctionne aussi depuis Kestrel. « Cherche Nantes sur Google » demande explicitement une recherche web. |
+| Correction de la dictée | Dans Réglages → Corriger mes recherches vocales, indique la requête mal reconnue et sa correction. La correspondance porte sur la requête entière, avec ou sans article initial. Ces règles locales ne changent pas les messages ni les commandes au clavier. |
 | Recherche | « Cherche un café sur Google Maps », « Cherche les marées sur YouTube ». |
 | Navigation facultative | « Retour », « Accueil », « Remonte », « Descends », « Lis l’écran ». La commande vise la fenêtre qui revient au premier plan. |
 | Séquence | « Ouvre Horloge puis affiche le chronomètre puis affiche les minuteurs puis ouvre la calculatrice puis reviens dans Kestrel ». Jusqu’à dix étapes explicites séparées par « puis » ou « ensuite ». Les applications sont résolues avant le départ. Une fenêtre inattendue interrompt la suite. |

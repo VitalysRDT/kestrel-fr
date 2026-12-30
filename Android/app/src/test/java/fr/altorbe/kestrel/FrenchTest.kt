@@ -238,3 +238,30 @@ class MapsWalkTest {
         assertTrue(Walking.report(route,ends+("À pied : 1 heure 5 minutes" to true))!!.endsWith("1 heure et 5 minutes."))
     }
 }
+
+class AppSearchTest {
+    private val apps=listOf("Reddit" to AppSearch.REDDIT)
+    private val dictionary=mapOf("collection saphir" to "Collection Safir")
+    private fun resolve(text:String, pkg:String?=AppSearch.REDDIT, voice:Boolean=true)=
+        AppSearch.resolve(French.parse(text),voice,pkg,apps,dictionary)
+    @Test fun appNames() {
+        assertEquals(Command.Open("Reddit"),resolve("Ouvre Edit."))
+        assertEquals(Command.Open("Edit"),resolve("Ouvre Edit.",voice=false))
+        assertEquals(Command.Open("Edit"),AppSearch.resolve(Command.Open("Edit"),true,null,apps+("Edit" to "example.edit"),dictionary))
+    }
+    @Test fun foregroundOnlyWhenImplicit() {
+        assertEquals(Command.Search("Nantes",Command.Site.REDDIT),resolve("Cherche Nantes"))
+        assertEquals(Command.Search("Nantes",Command.Site.WEB),resolve("Cherche Nantes sur Google"))
+        assertEquals(Command.Search("Nantes",Command.Site.REDDIT),resolve("Cherche sur Reddit Nantes",null))
+        assertEquals(Command.Search("Nantes",Command.Site.REDDIT),resolve("Ouvre Reddit puis cherche Nantes",null))
+        assertEquals(Command.Search("Nantes",Command.Site.YOUTUBE),resolve("Cherche Nantes sur YouTube"))
+        assertEquals(Command.Search("Nantes",Command.Site.WEB),resolve("Cherche Nantes",null))
+        assertEquals(Command.Search("Nantes",Command.Site.MAPS),resolve("Cherche Nantes","com.google.android.apps.maps"))
+    }
+    @Test fun dictionaryScope() {
+        assertEquals(Command.Search("Collection Safir",Command.Site.REDDIT),resolve("Cherche la collection Saphir."))
+        assertEquals(Command.Search("collection Saphir",Command.Site.REDDIT),resolve("Cherche collection Saphir",voice=false))
+        assertEquals(Command.Search("collection Saphir bleu",Command.Site.REDDIT),resolve("Cherche collection Saphir bleu"))
+        assertEquals(Command.Message("Paul","collection Saphir",false),resolve("SMS à Paul : collection Saphir"))
+    }
+}
