@@ -13,7 +13,7 @@ Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRD
 | Lancement | « Ouvre Firefox ». En cas d’ambiguïté, choisis une application. |
 | Recherche | « Cherche un café sur Google Maps », « Cherche les marées sur YouTube ». |
 | Navigation facultative | « Retour », « Accueil », « Remonte », « Descends », « Lis l’écran ». La commande vise la fenêtre qui revient au premier plan. |
-| Séquence | « Ouvre Firefox puis descends ». La seconde étape exige que le paquet visible corresponde à la cible. |
+| Séquence | « Ouvre Horloge puis affiche le chronomètre puis affiche les minuteurs puis ouvre la calculatrice puis reviens dans Kestrel ». Jusqu’à dix étapes explicites séparées par « puis » ou « ensuite ». Les applications sont résolues avant le départ. Une fenêtre inattendue interrompt la suite. |
 | Brouillon | « SMS à Léa : à demain ». Le brouillon expire après 30 secondes. Les noms doivent être choisis dans la messagerie. Aucun accès aux contacts. |
 | Interruption | Bouton carré pendant une demande ou notification d’arrêt si autorisée. Une action déjà transmise à Android ne peut pas être annulée par Kestrel. |
 
@@ -26,7 +26,7 @@ Dans les réglages, ouvre **Intelligence artificielle**. Le mode choisi est indi
 - **API OpenAI, Claude, Gemini ou OpenRouter** nécessitent une clé personnelle et l’identifiant du modèle choisi. La facturation est distincte des abonnements grand public.
 - **Commandes locales** conserve le lancement d’applications, les recherches et les minuteurs sans utiliser de modèle.
 
-Une fois l’IA choisie, pose ta question librement. Les trois derniers échanges textuels servent de contexte. Touche « Nouvelle conversation » pour repartir à zéro. Active « Conversation vocale » pour reprendre la dictée au premier plan après une réponse vocale. « Fais une recherche sur Nantes » demande un plan limité aux opérations autorisées. Les réponses aux questions et aux images ne sont pas exécutées comme des commandes.
+Une fois l’IA choisie, pose ta question librement. Les trois derniers échanges textuels servent de contexte. Touche « Nouvelle conversation » pour repartir à zéro. Les réponses vocales continuent quand une autre application passe au premier plan. « Fais une recherche sur Nantes » demande un plan limité aux opérations autorisées. Les réponses aux questions et aux images ne sont pas exécutées comme des commandes.
 
 Pour une image, utilise le sélecteur, la fonction Partager d’Android ou « Analyser l’écran ». Pour la capture, sélectionne uniquement l’application utile dans la boîte Android. Reviens dans Kestrel pour vérifier l’image en touchant sa miniature. Elle reste sur le téléphone jusqu’à l’envoi. Avec Gemini Nano, l’inférence elle-même reste locale.
 
@@ -41,7 +41,9 @@ Le protocole utilise les trames authentifiées de Bridge/mac.mjs, avec une clé 
 
 ## Permissions et limites
 
-Le microphone écoute une phrase à la fois. La conversation vocale enchaîne les tours au premier plan. La navigation facultative requiert un service d’accessibilité qui peut lire les éléments de la fenêtre active. Il ne traite pas les événements en continu. Il peut activer un onglet explicitement nommé et reconnu sans ambiguïté (Bibliothèque, Abonnements, Favoris, Historique). Il ne saisit pas de texte. Les clics arbitraires et les achats autonomes ne sont pas pris en charge. N’emploie pas la lecture sur un écran sensible. Les filtres sur les mots de passe et les groupes de chiffres restent imparfaits. Certaines applications ne fournissent aucun libellé utilisable. Android peut restreindre cette autorisation pour les APK hors magasin. L’application reste utilisable sans ce service.
+Le microphone écoute une phrase à la fois. Dans Réglages, active **Conversation mains libres** puis touche le micro depuis l’accueil. Accepte les notifications et le micro. La session démarre uniquement à ta demande. La dictée locale reprend entre les réponses et les tâches. En dehors de Kestrel, commence par « Kestrel » pour donner une nouvelle commande. Une question adressée à Kestrel peut être envoyée au fournisseur sélectionné. Dis « arrêt » pendant l’écoute ou touche Arrêter dans la notification. Le verrouillage, cinq minutes sans demande ou la fermeture de l’application arrêtent la session. Le test du micro dans Navigation est limité à douze secondes et ne lance aucune action.
+
+La navigation facultative requiert un service d’accessibilité qui peut lire les éléments de la fenêtre active. Il ne traite pas les événements en continu. Il peut activer un onglet explicitement nommé et reconnu sans ambiguïté (Bibliothèque, Abonnements, Favoris, Historique et onglets de Google Horloge). Il ne saisit pas de texte. Les clics arbitraires et les achats autonomes ne sont pas pris en charge. N’emploie pas la lecture sur un écran sensible. Les filtres sur les mots de passe et les groupes de chiffres restent imparfaits. Certaines applications ne fournissent aucun libellé utilisable. Android peut restreindre cette autorisation pour les APK hors magasin. L’application reste utilisable sans ce service.
 
 « Résume cet écran » lit les libellés accessibles via Gemini Nano uniquement. Un partage ponctuel de l’écran utilise une autorisation système séparée et ne déclenche aucun envoi automatique. Les demandes et les images validées vont au modèle sélectionné. Kestrel ne conserve pas de conversation sur disque. Les applications appelées et le fournisseur ont leurs propres règles. La commande de minuteur dépend de l’application Horloge.
 

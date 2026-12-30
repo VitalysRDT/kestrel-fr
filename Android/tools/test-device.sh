@@ -18,4 +18,7 @@ adb reverse --no-rebind tcp:18915 tcp:18915
 two=yes
 sleep 1
 kill -0 "$server"
-adb shell am instrument -w -e fixture yes fr.altorbe.kestrel.debug.test/androidx.test.runner.AndroidJUnitRunner
+report=$(mktemp)
+trap 'cleanup; rm -f "$report"' EXIT
+adb shell am instrument -w -e fixture yes fr.altorbe.kestrel.debug.test/androidx.test.runner.AndroidJUnitRunner | tee "$report"
+grep -Eq '^OK \([1-9][0-9]* tests?\)' "$report"

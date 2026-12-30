@@ -55,7 +55,7 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
         if (a.showConsent) AlertDialog(
             onDismissRequest = { a.showConsent = false },
             title = { Text("Navigation facultative") },
-            text = { Text("Le service d’accessibilité peut lire le contenu de la fenêtre active. Sur ta demande, il fait défiler, revient en arrière lit les libellés, les résume localement ou sélectionne un onglet de navigation demandé (Historique, Favoris, Bibliothèque, Abonnements). Le texte reste sur ce téléphone. Aucune saisie ni surveillance continue. Tu peux le désactiver à tout moment dans Android. Les autres commandes fonctionnent sans lui.") },
+            text = { Text("Le service d’accessibilité peut lire le contenu de la fenêtre active. Sur ta demande, il fait défiler, enchaîne les étapes demandées, revient en arrière, lit les libellés, les résume localement ou sélectionne un onglet de navigation demandé (Historique, Favoris, Bibliothèque, Abonnements et onglets de Google Horloge). Le texte reste sur ce téléphone. Aucune saisie ni surveillance continue. Tu peux le désactiver à tout moment dans Android. Les autres commandes fonctionnent sans lui.") },
             confirmButton = { TextButton(onClick = { a.showConsent = false; a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) { Text("Ouvrir les réglages") } },
             dismissButton = { TextButton(onClick = { a.showConsent = false }) { Text("Plus tard") } })
         a.pending?.let { d ->
@@ -148,7 +148,7 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
                             placeholder={ Text("Écrire ici…") },
                             leadingIcon={IconButton(onClick=a::choosePhoto) { Icon(Icons.Rounded.AddPhotoAlternate,"Joindre une image") }},
                             keyboardOptions=KeyboardOptions(imeAction=ImeAction.Send),keyboardActions=KeyboardActions(onSend={ send() }))
-                        val stop = a.listening || a.busy || a.awaitingSpeech || a.capturing
+                        val stop = a.handsFree || a.listening || a.busy || a.awaitingSpeech || a.capturing
                         val typed = a.draft.isNotBlank()
                         FilledIconButton(onClick={if(stop) a.stopAll() else if(typed) send() else a.startVoice()},
                             modifier=Modifier.size(60.dp),colors=IconButtonDefaults.filledIconButtonColors(containerColor=if(stop) Color(0xffB92A42) else Blue)) {
@@ -203,9 +203,9 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
                 Text("Lire les réponses",Modifier.weight(1f)); Switch(a.speaking,a::setAudio)
             }
             Row(verticalAlignment=Alignment.CenterVertically) {
-                Text("Conversation vocale",Modifier.weight(1f)); Switch(a.conversation,a::talkMode)
+                Text("Conversation mains libres",Modifier.weight(1f)); Switch(a.conversation,a::talkMode)
             }
-            Text("Dictée française locale. En mode conversation, après une question dictée, le micro reprend à la fin de la réponse tant que Kestrel est visible. Touche le carré pour arrêter.",color=Muted)
+            Text("Active ce mode puis touche le micro. Dans une autre application, commence chaque demande par « Kestrel ». La dictée locale reprend après chaque réponse. Tes demandes peuvent être transmises à l’IA choisie. Dis « arrêt » pendant l’écoute ou utilise la notification. Fin au verrouillage ou après 5 minutes sans demande.",color=Muted)
         }
         if (a.engine==Engine.MAC) Section("IA via ton Mac") {
             Text("Les questions, les consignes « Fais… » et les images que tu joins sont transmises au fournisseur choisi via Kestrel. Les commandes locales restent sur le téléphone.",color=Muted)
@@ -226,7 +226,8 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
             if(a.bridgeNote.isNotEmpty()) Text(a.bridgeNote,color=Blue)
         }
         Section("Navigation") {
-            Text("« Lis l’écran », « descends », « retour » ou « ouvre Notes puis descends », « ouvre YouTube puis appuie sur Abonnements ». Avec Gemini Nano, essaie « résume cet écran ». La lecture des libellés visibles est locale et peut divulguer leur contenu à voix haute.", color=Muted)
+            TextButton(onClick={a.startVoice(test=true)}) { Text("Tester le micro sans exécuter de commande (12 s)") }
+            Text("« Ouvre Horloge puis affiche le chronomètre puis reviens dans Kestrel », « Lis l’écran », « descends », « retour » ou « ouvre Notes puis descends », « ouvre YouTube puis appuie sur Abonnements ». Avec Gemini Nano, essaie « résume cet écran ». La lecture des libellés visibles est locale et peut divulguer leur contenu à voix haute.", color=Muted)
             OutlinedButton(onClick={a.showConsent=true}) { Text(if(a.access) "Gérer l’accès activé" else "Configurer l’accessibilité") }
             Text("Ajoute la tuile Kestrel FR aux réglages rapides pour ouvrir l’assistant depuis une autre application.",color=Muted)
             if(!a.notificationsEnabled()) TextButton(onClick=a::notificationPermission) { Text("Autoriser la notification d’arrêt") }

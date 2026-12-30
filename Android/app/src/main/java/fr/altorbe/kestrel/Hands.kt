@@ -17,6 +17,23 @@ class Hands : AccessibilityService() {
         return super.onUnbind(intent)
     }
     fun foreground(): String? = rootInActiveWindow?.packageName?.toString()
+    suspend fun clockTab(tab: String): Boolean {
+        fun find(): AccessibilityNodeInfo? {
+            if (getSystemService(KeyguardManager::class.java).isDeviceLocked) return null
+            val root = rootInActiveWindow ?: return null
+            if (!root.refresh() || root.packageName?.toString()!=Routes.CLOCK) return null
+            return root.findAccessibilityNodeInfosByViewId(Routes.CLOCK + ":id/tab_menu_" + tab)
+                .singleOrNull()?.takeIf { it.refresh() && it.isVisibleToUser && it.isEnabled && (it.isSelected || it.isClickable) &&
+                    it.packageName?.toString()==Routes.CLOCK && !it.isEditable && !it.isPassword }
+        }
+        val item = find() ?: return false
+        if (!item.isSelected && !item.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return false
+        repeat(8) {
+            kotlinx.coroutines.delay(120)
+            if (find()?.isSelected == true) return true
+        }
+        return false
+    }
     fun run(nav: Command.Nav, expected: String): String {
         if (getSystemService(KeyguardManager::class.java).isDeviceLocked) return "Téléphone verrouillé."
         val root = rootInActiveWindow ?: return "Écran inaccessible."

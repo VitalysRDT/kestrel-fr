@@ -129,9 +129,9 @@ class MainActivity : ComponentActivity() {
     var speaking by mutableStateOf(false)
     var conversation by mutableStateOf(false)
     var awaitingSpeech by mutableStateOf(false)
-    private var dictated = false
     fun talkMode(enabled: Boolean) {
         conversation = enabled
+        settings.edit().putBoolean("handsFree",enabled).apply()
         if (!enabled) stopAll()
         if (enabled && !speaking) setAudio(true)
     }
@@ -174,7 +174,7 @@ class MainActivity : ComponentActivity() {
         draft = "Décris cette image en français."
     }
     private val mic = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-        if (it) startVoice() else result = "Micro refusé. Le clavier reste disponible."
+        if (it) startVoice(diagnostic) else result = "Micro refusé. Le clavier reste disponible."
     }
     private val notify = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val picker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri -> preview(uri) }
@@ -218,8 +218,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         owner = WeakReference(this)
         enableEdgeToEdge()
-        voice = Voice(this)
+        voice = Voice(this) { active ->
+            awaitingSpeech = active
+            if (!handsFree) {
+                if (active) audioService(false) else stopAudio()
+            }
+        }
         speaking = settings.getBoolean("voice", true)
+        conversation = speaking && settings.getBoolean("handsFree",false)
         model = vault.model
         engine = Engine.entries.firstOrNull { it.name == settings.getString("engine",null) }
             ?: if (model.isNotEmpty()) Engine.MAC else Engine.OFF
@@ -256,8 +262,7 @@ class MainActivity : ComponentActivity() {
     }
     override fun onStop() {
         foreground = false
-        if (listening || awaitingSpeech) stopAll()
-        dictated = false
+        if (listening && !handsFree) stopAll()
         pending = null
         super.onStop()
     }
@@ -272,7 +277,7 @@ class MainActivity : ComponentActivity() {
     fun setAudio(value: Boolean) {
         speaking = value
         settings.edit().putBoolean("voice", value).apply()
-        if (!value) { conversation = false; stopAll() }
+        if (!value) { talkMode(false) }
         else if (!voice.say("Bonjour, je suis Kestrel. Comment puis-je t’aider ?"))
             bridgeNote = "Installe une voix française hors connexion dans les réglages Android."
     }
@@ -289,38 +294,98 @@ class MainActivity : ComponentActivity() {
         runCatching { getSystemService(NotificationManager::class.java).notify(11, note) }
     }
     private fun clearNotification() = getSystemService(NotificationManager::class.java).cancel(11)
-    fun stopAll() {
+    private fun clearAction() {
         if (capturing) { capturing=false; stopService(Intent(this,OneShot::class.java)) }
         timeout?.cancel(); work?.cancel(); client?.cancel(); client = null; direct.cancel()
         voice.stop(); clearNotification()
-        busy = false; listening = false; paused = false; pending = null; awaitingSpeech = false; dictated = false
+        busy = false; listening = false; paused = false; pending = null; awaitingSpeech = false
         result = "Commande arrêtée."
     }
-    fun startVoice() {
-        if (listening || busy || awaitingSpeech) { stopAll(); return }
+    var handsFree by mutableStateOf(false)
+        private set
+    private var loop: Job? = null
+    private var diagnostic = false
+    private var idleSince = 0L
+    fun audioNeeded(mic: Boolean) = if (mic) handsFree else voice.playing || handsFree
+    fun audioFailed() {
+        stopAll()
+        result = "Micro indisponible. Relance la session depuis Kestrel."
+    }
+    private fun audioService(mic: Boolean) {
+        try {
+            val intent = Intent(this,AudioSession::class.java).putExtra("mic",mic)
+            if (foreground) startService(intent) else startForegroundService(intent)
+        } catch (_: RuntimeException) { if (mic) audioFailed() }
+    }
+    // Do not cancel a pending foreground start before Android delivers onStartCommand.
+    private fun stopAudio() { AudioSession.running?.stopSelf() }
+    fun stopAll() {
+        loop?.cancel(); loop = null; handsFree = false; diagnostic = false
+        stopAudio()
+        clearAction()
+    }
+    fun startVoice(test: Boolean = false) {
+        if (listening || busy || handsFree || voice.playing) { stopAll(); return }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            diagnostic = test
             mic.launch(Manifest.permission.RECORD_AUDIO); return
         }
         if (photo != null) { result = "Vérifie le texte avant de transmettre l’image."; return }
-        stopAll(); listening = true; last = ""; result = "Je t’écoute…"; draft = ""
+        stopAll()
+        if (conversation || test) {
+            if (!notificationsEnabled()) { result = "Autorise la notification d’arrêt, puis relance le micro."; notificationPermission(); return }
+            diagnostic = test
+            page = "home"
+            handsFree = true
+            idleSince = SystemClock.elapsedRealtime()
+            audioService(true)
+        } else listenOnce()
+    }
+    fun onMicReady() {
+        if (!handsFree || loop != null) return
+        loop = scope.launch {
+            while (handsFree) {
+                val elapsed = SystemClock.elapsedRealtime() - idleSince
+                if (getSystemService(KeyguardManager::class.java).isDeviceLocked ||
+                    !notificationsEnabled() || elapsed > (if (diagnostic) 12000L else 300000L)) {
+                    val test = diagnostic
+                    stopAll()
+                    result = if (test) "Test terminé. Aucune commande exécutée." else "Session mains libres terminée."
+                    return@launch
+                }
+                if (!busy && !listening && !voice.playing && pending == null && !capturing && !askCapture && !showConsent && page=="home") {
+                    listenOnce()
+                    delay(800)
+                }
+                delay(250)
+            }
+        }
+    }
+    private fun listenOnce() {
+        listening = true
+        if (!handsFree) last = ""
+        if (diagnostic) result = "Test local du micro · 12 secondes, sans exécution"
+        else if (!handsFree || last.isBlank()) result = "Je t’écoute…"
+        draft = ""
         timeout = scope.launch { delay(25000); if (listening) stopAll() }
         runCatching {
-            voice.listen({ draft = it }) { text, error ->
+            voice.listen({ if (!diagnostic) draft = it }) { text, error ->
                 timeout?.cancel(); listening = false
-                if (error != null) result = error else submit(text.orEmpty(), fromVoice=true)
+                if (handsFree && getSystemService(KeyguardManager::class.java).isDeviceLocked) { stopAll(); return@listen }
+                if (error != null) {
+                    if (handsFree && error == Voice.SILENCE) return@listen
+                    stopAll(); result = error
+                } else if (diagnostic) {
+                    if (French.parse(text.orEmpty())==Command.Simple.STOP) stopAll()
+                } else {
+                    submit(text.orEmpty(), fromVoice=true)
+                }
             }
         }.onFailure { stopAll(); result = "La dictée locale n’est pas disponible." }
     }
     private fun answer(text: String, aloud: Boolean = true) {
         result = text; lastReply = text
-        if (speaking && aloud) {
-            if (conversation && dictated && foreground && page == "home") {
-                awaitingSpeech = voice.say(text) {
-                    awaitingSpeech = false
-                    if (conversation && dictated && foreground && page == "home" && !busy && draft.isBlank() && pending==null) startVoice()
-                }
-            } else voice.say(text)
-        }
+        if (speaking && aloud) voice.say(text)
     }
     fun showApps(name: String = "") { filter = name; page = "apps" }
     fun selectModel(id: String) { if (id != model) resetContext(); model = id; vault.model = id }
@@ -371,11 +436,20 @@ class MainActivity : ComponentActivity() {
         if (raw.isEmpty()) return
         if (raw.length > 2000) { result = "Limite de 2 000 caractères par demande."; return }
         if (photo != null && French.parse(raw) == Command.Simple.STOP) { removePhoto(); stopAll(); draft = ""; return }
+        if (fromVoice && handsFree && !foreground && !key(raw).startsWith("kestrel ") && French.parse(raw) != Command.Simple.STOP) { draft = ""; return }
+        if (fromVoice) idleSince = SystemClock.elapsedRealtime()
+        if (photo == null) Routes.parse(raw)?.let { steps ->
+            clearAction(); draft = ""; page = "home"; last = "Séquence"
+            sequence(steps)
+            return
+        }
         val action = if (photo != null) Command.Ask(raw) else French.parse(raw)
         val resolved = if (action == Command.Simple.UNKNOWN && engine != Engine.OFF) Command.Ask(raw) else action
-        stopAll(); draft = ""; page = "home"
+        if (resolved == Command.Simple.STOP || resolved == Command.Simple.PAUSE || resolved is Command.Message ||
+            resolved == Command.Simple.SCREEN) stopAll() else clearAction()
+        draft = ""; page = "home"
         last = if (action is Command.Message) "Brouillon" else raw.take(160)
-        dictated = fromVoice && resolved is Command.Ask && !resolved.plan
+
         execute(resolved)
     }
     private fun execute(action: Command) {
@@ -477,13 +551,77 @@ class MainActivity : ComponentActivity() {
         launch(intent, "Brouillon ouvert. Vérifie le destinataire avant l’envoi.")
     }
     private fun launch(intent: Intent, success: String): Boolean = try {
-        startActivity(intent); result = success; true
+        if (!foreground && Hands.active != null) Hands.active?.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        else startActivity(intent)
+        result = success; true
     } catch (_: Exception) { result = "Aucune application compatible disponible."; false }
     fun open(app: Launcher, next: Command.Nav? = null) {
-        stopAll(); page = "home"; last = "Ouvrir " + app.label
+        clearAction(); page = "home"; last = "Ouvrir " + app.label
         if (next != null && Hands.active == null) { showConsent = true; return }
         if (launch(Intent.makeMainActivity(app.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED), "Ouverture de " + app.label) && next != null)
             navigate(next, app.component.packageName)
+    }
+    private fun sequence(steps: List<Step>) {
+        val service = Hands.active ?: run { showConsent = true; return }
+        val screens = mutableMapOf<Step.Start, ComponentName>()
+        var target = ""
+        if (steps.isEmpty()) { answer("Séquence non prise en charge. Aucune action effectuée."); return }
+        for (step in steps) when (step) {
+            is Step.Start -> {
+                val component = if (step.app == "parametres") Intent(Settings.ACTION_SETTINGS).resolveActivity(packageManager)
+                else French.appKeys(step.app).asSequence().map { name -> apps.filter { key(it.label)==name } }
+                    .firstOrNull { it.isNotEmpty() }?.singleOrNull()?.component
+                if (component == null || component.packageName == packageName) {
+                    answer("Application absente ou ambiguë. Vérifie le nom « ${step.app} »."); return
+                }
+                screens[step] = component
+                target = component.packageName
+            }
+            is Step.Clock -> if (target != Routes.CLOCK) { answer("Cet onglet nécessite Horloge de Google."); return }
+            else -> Unit
+        }
+        task {
+            var expected = packageName
+            for ((i, step) in steps.withIndex()) {
+                fun valid() = Hands.active === service && !getSystemService(KeyguardManager::class.java).isDeviceLocked
+                fun failed() = answer("Arrêt à l’étape ${i+1} sur ${steps.size}. Vérifie l’écran et les commandes.")
+                if (!valid() || service.foreground()!=expected) { failed(); return@task }
+                result = "Étape ${i+1} sur ${steps.size}"
+                when (step) {
+                    is Step.Start, Step.Return -> {
+                        val intent = if (step is Step.Start) {
+                            val component = screens.getValue(step)
+                            expected = component.packageName
+                            if (step.app == "parametres") Intent(Settings.ACTION_SETTINGS).setComponent(component)
+                            else Intent.makeMainActivity(component)
+                        } else {
+                            expected = packageName
+                            Intent(this@MainActivity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        }
+                        if (!runCatching { service.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) {
+                            failed(); return@task
+                        }
+                        delay(500)
+                        var tries = 12
+                        while (valid() && service.foreground()!=expected && tries-- > 0) delay(150)
+                        if (!valid() || service.foreground()!=expected) { failed(); return@task }
+                    }
+                    is Step.Clock -> if (!service.clockTab(step.tab)) { failed(); return@task }
+                    is Step.Move -> {
+                        if (step.nav in listOf(Command.Nav.READ,Command.Nav.SUMMARY)) {
+                            navigate(step.nav,expected); return@task
+                        }
+                        if (service.run(step.nav,expected) !in setOf("Défilement effectué.","Onglet sélectionné.")) {
+                            failed(); return@task
+                        }
+                    }
+                }
+                delay(500)
+            }
+            if (!getSystemService(KeyguardManager::class.java).isDeviceLocked && service.foreground()==expected)
+                answer("${steps.size} étapes terminées.")
+            else answer("Dernière fenêtre non confirmée.")
+        }
     }
     private fun navigate(nav: Command.Nav, expected: String? = null) {
         if (nav == Command.Nav.SUMMARY && engine != Engine.NANO) {
@@ -491,7 +629,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         val service = Hands.active ?: run { showConsent = true; return }
-        if (expected == null && !moveTaskToBack(true)) { result = "Retour à l’écran précédent impossible."; return }
+        if (expected == null && foreground && !moveTaskToBack(true)) { result = "Retour à l’écran précédent impossible."; return }
         task {
             delay(650)
             var actual = service.foreground()

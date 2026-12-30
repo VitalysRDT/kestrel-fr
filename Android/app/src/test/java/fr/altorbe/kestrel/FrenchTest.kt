@@ -56,3 +56,19 @@ class FrenchTest {
         assertEquals(Command.Ask("Explique la marée"),French.parse("Question : Explique la marée"))
     }
 }
+
+class RoutesTest {
+    @Test fun multi() {
+        assertEquals(listOf(Step.Start("l’horloge"),Step.Clock("stopwatch"),Step.Clock("timer"),
+            Step.Start("la calculatrice"), Step.Return),Routes.parse("Kestrel, ouvre l’horloge puis affiche le chronomètre ensuite va dans les minuteurs puis ouvre la calculatrice puis reviens dans Kestrel."))
+        assertEquals(listOf(Step.Start("parametres"), Step.Move(Command.Nav.DOWN), Step.Move(Command.Nav.UP)),
+            Routes.parse("Ouvre les paramètres puis descends puis remonte"))
+    }
+    @Test fun noPartialExecution() {
+        for (input in listOf("Ouvre Horloge puis supprime une alarme", "Ouvre Notes puis appuie sur confirmer",
+                "Ouvre Notes puis lis la page puis ouvre Maps", "Ouvre Notes" + " puis descends".repeat(10)))
+            assertEquals(emptyList<Step>(),Routes.parse(input))
+        assertNull(Routes.parse("Message à Paul : ouvre Maps puis descends"))
+        assertNull(Routes.parse("Explique le soleil puis la lune"))
+    }
+}

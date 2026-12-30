@@ -12,14 +12,18 @@ import android.os.Handler
 import android.os.Looper
 import java.util.Locale
 
-class Voice(private val context: Context) {
+class Voice(private val context: Context, private val playback: (Boolean) -> Unit) {
     private var speech: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private var ready = false
     private var run = 0
     private val handler = Handler(Looper.getMainLooper())
     private var currentId: String? = null
-    private var onRead: (() -> Unit)? = null
+    val playing get() = currentId != null
+    companion object { const val SILENCE = "Aucune phrase détectée." }
+    private fun finishAudio() {
+        if (playing) { currentId = null; playback(false) }
+    }
     init {
         tts = TextToSpeech(context) { status ->
             val engine = tts ?: return@TextToSpeech
@@ -31,26 +35,23 @@ class Voice(private val context: Context) {
                 engine.setSpeechRate(0.98f)
                 engine.setOnUtteranceProgressListener(object: UtteranceProgressListener() {
                     override fun onStart(id: String?) = Unit
-                    override fun onError(id: String?) { handler.post { if (id==currentId) onRead = null } }
+                    override fun onError(id: String?) { handler.post { if (id==currentId) finishAudio() } }
                     override fun onDone(id: String?) {
                         handler.postDelayed({
-                            if (id == currentId) {
-                                val done = onRead
-                                onRead = null
-                                done?.invoke()
-                            }
+                            if (id == currentId) finishAudio()
                         }, 450)
                     }
                 })
             }
         }
     }
-    fun say(text: String, onEnd: (() -> Unit)? = null): Boolean {
+    fun say(text: String): Boolean {
         currentId = java.util.UUID.randomUUID().toString()
-        onRead = onEnd
-        return ready && tts?.speak(text.take(2000), TextToSpeech.QUEUE_FLUSH, null, currentId) == TextToSpeech.SUCCESS
+        val ok = ready && tts?.speak(text.take(2000), TextToSpeech.QUEUE_FLUSH, null, currentId) == TextToSpeech.SUCCESS
+        if (ok) playback(true) else finishAudio()
+        return ok
     }
-    fun stop() { currentId=null; onRead=null; run++; speech?.destroy(); speech = null; tts?.stop() }
+    fun stop() { finishAudio(); run++; speech?.destroy(); speech = null; tts?.stop() }
     fun release() { stop(); tts?.shutdown(); tts = null }
     fun listen(partial: (String) -> Unit, end: (String?,String?) -> Unit) {
         stop()
@@ -76,6 +77,7 @@ class Voice(private val context: Context) {
             override fun onError(error: Int) = finish(null, when (error) {
                 SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> "Télécharge la dictée hors connexion en français (France) dans les réglages Android."
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Autorise le micro pour dicter."
+                SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> SILENCE
                 SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Le micro est déjà utilisé."
                 else -> "Je n’ai pas entendu de phrase. Réessaie ou écris ta demande."
             })
