@@ -20,7 +20,10 @@ class Voice(private val context: Context, private val playback: (Boolean) -> Uni
     private val handler = Handler(Looper.getMainLooper())
     private var currentId: String? = null
     val playing get() = currentId != null
-    companion object { const val SILENCE = "Aucune phrase détectée." }
+    companion object {
+        const val SILENCE = "Aucune phrase détectée."
+        const val TRANSIENT = "La dictée a été interrompue. Réessaie."
+    }
     private fun finishAudio() {
         if (playing) { currentId = null; playback(false) }
     }
@@ -78,13 +81,13 @@ class Voice(private val context: Context, private val playback: (Boolean) -> Uni
                 SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> "Télécharge la dictée hors connexion en français (France) dans les réglages Android."
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Autorise le micro pour dicter."
                 SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> SILENCE
-                SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Le micro est déjà utilisé."
+                SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_AUDIO, SpeechRecognizer.ERROR_CLIENT, SpeechRecognizer.ERROR_SERVER_DISCONNECTED -> TRANSIENT
                 else -> "Je n’ai pas entendu de phrase. Réessaie ou écris ta demande."
             })
             private fun words(b: Bundle?) = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
             override fun onResults(results: Bundle?) {
                 val text = words(results)
-                finish(text, if (text.isNullOrBlank()) "Aucune phrase détectée." else null)
+                finish(text, if (text.isNullOrBlank()) SILENCE else null)
             }
             override fun onPartialResults(partialResults: Bundle?) {
                 if (ticket == run) words(partialResults)?.let { if (French.parse(it) == Command.Simple.STOP) finish("arrête", null) else partial(it) }
@@ -95,6 +98,8 @@ class Voice(private val context: Context, private val playback: (Boolean) -> Uni
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            if (android.os.Build.VERSION.SDK_INT >= 33)
+                putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, arrayListOf("Kestrel", "Assistant", "WhatsApp", "Messenger", "ouvre la calculatrice"))
         })
     }
 }

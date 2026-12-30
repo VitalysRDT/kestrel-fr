@@ -305,6 +305,7 @@ class MainActivity : ComponentActivity() {
         private set
     private var loop: Job? = null
     private var diagnostic = false
+    private var retries = 0
     private var idleSince = 0L
     fun audioNeeded(mic: Boolean) = if (mic) handsFree else voice.playing || handsFree
     fun audioFailed() {
@@ -334,6 +335,7 @@ class MainActivity : ComponentActivity() {
         stopAll()
         if (conversation || test) {
             if (!notificationsEnabled()) { result = "Autorise la notification d’arrêt, puis relance le micro."; notificationPermission(); return }
+            retries = 0
             diagnostic = test
             page = "home"
             handsFree = true
@@ -367,17 +369,27 @@ class MainActivity : ComponentActivity() {
         if (diagnostic) result = "Test local du micro · 12 secondes, sans exécution"
         else if (!handsFree || last.isBlank()) result = "Je t’écoute…"
         draft = ""
-        timeout = scope.launch { delay(25000); if (listening) stopAll() }
+        timeout = scope.launch {
+            delay(25000)
+            if (listening && handsFree) { voice.stop(); listening = false }
+            else if (listening) stopAll()
+        }
         runCatching {
             voice.listen({ if (!diagnostic) draft = it }) { text, error ->
                 timeout?.cancel(); listening = false
                 if (handsFree && getSystemService(KeyguardManager::class.java).isDeviceLocked) { stopAll(); return@listen }
                 if (error != null) {
-                    if (handsFree && error == Voice.SILENCE) return@listen
+                    if (handsFree && error == Voice.SILENCE) { retries = 0; return@listen }
+                    if (handsFree && error == Voice.TRANSIENT && retries++ < 4) {
+                        listening = true
+                        timeout = scope.launch { delay(650L * retries); listening = false }
+                        return@listen
+                    }
                     stopAll(); result = error
                 } else if (diagnostic) {
                     if (French.parse(text.orEmpty())==Command.Simple.STOP) stopAll()
                 } else {
+                    retries = 0
                     submit(text.orEmpty(), fromVoice=true)
                 }
             }
@@ -432,11 +444,10 @@ class MainActivity : ComponentActivity() {
         }
     }
     fun submit(text: String, fromVoice:Boolean = false) {
-        val raw = text.trim()
+        val raw = if (fromVoice) Spoken.command(text) else text.trim()
         if (raw.isEmpty()) return
         if (raw.length > 2000) { result = "Limite de 2 000 caractères par demande."; return }
         if (photo != null && French.parse(raw) == Command.Simple.STOP) { removePhoto(); stopAll(); draft = ""; return }
-        if (fromVoice && handsFree && !foreground && !key(raw).startsWith("kestrel ") && French.parse(raw) != Command.Simple.STOP) { draft = ""; return }
         if (fromVoice) idleSince = SystemClock.elapsedRealtime()
         if (photo == null) Routes.parse(raw)?.let { steps ->
             clearAction(); draft = ""; page = "home"; last = "Séquence"
@@ -471,6 +482,7 @@ class MainActivity : ComponentActivity() {
                     .firstOrNull { it.isNotEmpty() }.orEmpty()
                 val choices = found.ifEmpty { apps.filter { app -> keys.any { k -> key(app.label).startsWith(k + " ") } } }
                 if (choices.size == 1) open(choices.single(), action.next)
+                else if (!foreground) answer("Application introuvable ou ambiguë. Précise son nom.")
                 else { result = "Choisis l’application à ouvrir."; showApps(if (choices.isEmpty()) "" else action.app) }
             }
             is Command.Nav -> navigate(action)
@@ -582,20 +594,20 @@ class MainActivity : ComponentActivity() {
     }
     fun hasSms() = checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
     fun chooseNumber(d: Command.Message) {
-        if (d.email || !consume(d)) return
+        if (d.chat != null || d.email || !consume(d)) return
         choosingFor = d
         runCatching {
             phonePicker.launch(Intent(Intent.ACTION_PICK).setType(android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_TYPE))
         }.onFailure { choosingFor = null; result = "Sélecteur inaccessible. Indique un numéro." }
     }
     fun requestSms(d: Command.Message) {
-        if (d.email || !consume(d)) return
+        if (d.chat != null || d.email || !consume(d)) return
         permissionFor = d
         smsPermission.launch(Manifest.permission.SEND_SMS)
     }
     fun sendApproved(d: Command.Message) {
         val number = smsNumber(d.recipient) ?: return
-        if (d.email || !hasSms() || !consume(d)) return
+        if (d.chat != null || d.email || !hasSms() || !consume(d)) return
         result = try {
             val manager = getSystemService(android.telephony.SmsManager::class.java)
             val parts = manager.divideMessage(d.body)
@@ -604,7 +616,30 @@ class MainActivity : ComponentActivity() {
             "Envoi demandé à Android. Vérifie le statut dans Messages."
         } catch (_: RuntimeException) { "Échec de la demande d’envoi. Vérifie la carte SIM et les autorisations." }
     }
+    fun forwardChat(d: Command.Message, openThread: Boolean) {
+        val chat = d.chat ?: return
+        if (!consume(d)) return
+        val service = Hands.active
+        if (openThread) {
+            if (service == null) { showConsent=true; return }
+            val app = packageManager.getLaunchIntentForPackage(chat.pkg)
+            if (app == null || !launch(app,"Vérification de la conversation…")) return
+            task {
+                delay(800)
+                result = if (fresh() && service===Hands.active) service.sendInOpenChat(d) else "Autorisation expirée."
+            }
+        } else {
+            val share = Intent(Intent.ACTION_SEND).setType("text/plain").setPackage(chat.pkg)
+                .putExtra(Intent.EXTRA_TEXT,d.body)
+            if (launch(share,"Choisis le destinataire dans ${chat.title}.") && service != null)
+                task { result = service.filterRecipients(chat,d.recipient) }
+        }
+    }
     private fun showMessage(d: Command.Message) {
+        if (d.chat != null && packageManager.getLaunchIntentForPackage(d.chat.pkg)==null) {
+            result = "${d.chat.title} n’est pas installé. Aucun envoi."
+            return
+        }
         last = "Brouillon"
         result = "Vérifie ton brouillon."
         pending = d
@@ -612,7 +647,7 @@ class MainActivity : ComponentActivity() {
         timeout = scope.launch { delay(30000); pending = null; result = "Brouillon expiré." }
     }
     fun approve(d: Command.Message) {
-        if (!consume(d)) return
+        if (d.chat!=null || !consume(d)) return
         val scheme = if (d.email) "mailto" else "smsto"
         val valid = if (d.email) android.util.Patterns.EMAIL_ADDRESS.matcher(d.recipient).matches()
                     else d.recipient.matches(Regex("""\+?[0-9][0-9 .()\-]{2,23}"""))
@@ -682,6 +717,7 @@ class MainActivity : ComponentActivity() {
                             return@task
                         }
                     }
+                    is Step.Tab -> if (!service.selectTab(expected,step.name)) { failed(); return@task }
                     is Step.Clock -> if (!service.clockTab(step.tab)) { failed(); return@task }
                     is Step.Move -> {
                         if (step.nav in listOf(Command.Nav.READ,Command.Nav.SUMMARY)) {

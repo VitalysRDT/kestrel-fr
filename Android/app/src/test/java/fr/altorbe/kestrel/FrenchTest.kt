@@ -84,3 +84,20 @@ class MessageTest {
         assertEquals("+33600000000", smsNumber("+33 6 00 00 00 00"))
     }
 }
+
+class ChatTest {
+    @Test fun noWakeWord() {
+        for (text in listOf("Ouvre la calculatrice","Kestrel, ouvre la calculatrice","Assistant ouvre la calculatrice"))
+            assertEquals(Command.Open("la calculatrice"),French.parse(Spoken.command(text)))
+        assertEquals("Arrêt",Spoken.command("Arrêt"))
+    }
+    @Test fun chooseChannel() {
+        val d = Command.Message("Léa","Salut !",false,Chat.WA)
+        assertEquals(d,French.parse("Envoie un message WhatsApp à Léa : Salut !"))
+        assertEquals(d,French.parse("Message à Léa sur WhatsApp : Salut !"))
+        assertEquals(Step.Review(d),Routes.parse("Ouvre WhatsApp puis envoie un message à Léa : Salut !")!!.last())
+        assertEquals(d.copy(chat=Chat.META), French.parse("Envoie un message sur Messenger à Léa : Salut !"))
+        assertNull(French.planned("WhatsApp à Léa : Salut !","Fais un message WhatsApp"))
+        assertNull(Navigation.tab("appuie sur Envoyer"))
+    }
+}

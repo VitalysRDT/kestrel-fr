@@ -55,18 +55,21 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
         if (a.showConsent) AlertDialog(
             onDismissRequest = { a.showConsent = false },
             title = { Text("Navigation facultative") },
-            text = { Text("Le service d’accessibilité peut lire le contenu de la fenêtre active. Sur ta demande, il fait défiler, enchaîne les étapes demandées, revient en arrière, lit les libellés, les résume localement ou sélectionne un onglet de navigation demandé (Historique, Favoris, Bibliothèque, Abonnements et onglets de Google Horloge). Le texte reste sur ce téléphone. Aucune saisie ni surveillance continue. Tu peux le désactiver à tout moment dans Android. Les autres commandes fonctionnent sans lui.") },
+            text = { Text("Le service d’accessibilité peut lire le contenu de la fenêtre active. Sur ta demande, il fait défiler, enchaîne les étapes demandées, revient en arrière, lit les libellés, les résume localement ou sélectionne un onglet de navigation demandé (Historique, Favoris, Bibliothèque, Abonnements et onglets de Google Horloge). Le texte reste sur ce téléphone. Après ton accord, Kestrel peut rechercher le destinataire et saisir le texte confirmé dans la messagerie. Aucune surveillance continue. Tu peux le désactiver à tout moment dans Android. Les autres commandes fonctionnent sans lui.") },
             confirmButton = { TextButton(onClick = { a.showConsent = false; a.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) { Text("Ouvrir les réglages") } },
             dismissButton = { TextButton(onClick = { a.showConsent = false }) { Text("Plus tard") } })
         a.pending?.let { d ->
-            val number = if (d.email) null else smsNumber(d.recipient)
+            val number = if (d.email || d.chat != null) null else smsNumber(d.recipient)
             val direct = number != null && a.hasSms()
             AlertDialog(onDismissRequest = a::stopAll,
-                title = { Text(when { d.email -> "Préparer un mail ?"; direct -> "Envoyer ce SMS ?"; else -> "Préparer un SMS ?" }) },
+                title = { Text(when { d.chat != null -> "Message · " + d.chat.title; d.email -> "Préparer un mail ?"; direct -> "Envoyer ce SMS ?"; else -> "Préparer un SMS ?" }) },
                 text = { Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text("À " + (number ?: d.recipient), fontWeight = FontWeight.Bold)
                     Text(d.body, Modifier.padding(vertical = 14.dp))
-                    if (!d.email) {
+                    if (d.chat != null) {
+                        Text("Choisis un contact dans la messagerie pour vérifier le destinataire et envoyer toi-même. Si la bonne discussion est déjà ouverte, tu peux autoriser Kestrel à envoyer ce seul message après vérification du nom exact et du texte.",style=MaterialTheme.typography.bodySmall)
+                        TextButton(onClick={a.forwardChat(d,false)}) { Text("Choisir dans ${d.chat.title}") }
+                    } else if (!d.email) {
                         Text(if (direct) "L’envoi peut être facturé par ton opérateur. Confirme ce message uniquement."
                             else if (number == null) "Sélectionne le numéro du destinataire avant de confirmer."
                             else "L’autorisation Android active l’envoi direct. Chaque SMS exige ensuite ta confirmation.",
@@ -77,6 +80,7 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
                 } },
                 confirmButton = {
                     when {
+                        d.chat!=null -> Button(onClick={a.forwardChat(d,true)}) { Text("Envoyer dans la discussion ouverte") }
                         d.email -> Button(onClick={a.approve(d)}) { Text("Ouvrir le brouillon") }
                         number == null -> Button(onClick={a.chooseNumber(d)}) { Text("Choisir le numéro") }
                         !direct -> Button(onClick={a.requestSms(d)}) { Text("Autoriser les SMS") }
@@ -223,7 +227,7 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text("Conversation mains libres",Modifier.weight(1f)); Switch(a.conversation,a::talkMode)
             }
-            Text("Active ce mode puis touche le micro. Dans une autre application, commence chaque demande par « Kestrel ». La dictée locale reprend après chaque réponse. Tes demandes peuvent être transmises à l’IA choisie. Dis « arrêt » pendant l’écoute ou utilise la notification. Fin au verrouillage ou après 5 minutes sans demande.",color=Muted)
+            Text("Active ce mode puis touche le micro. Parle directement, même dans une autre application. Aucun mot d’activation requis. La dictée locale reprend après chaque réponse. Tes demandes peuvent être transmises à l’IA choisie. Dis « arrêt » pendant l’écoute ou utilise la notification. Fin au verrouillage ou après 5 minutes sans demande.",color=Muted)
         }
         if (a.engine==Engine.MAC) Section("IA via ton Mac") {
             Text("Les questions, les consignes « Fais… » et les images que tu joins sont transmises au fournisseur choisi via Kestrel. Les commandes locales restent sur le téléphone.",color=Muted)

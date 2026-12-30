@@ -10,7 +10,7 @@ fun key(text: String): String = Normalizer.normalize(text.lowercase(Locale.FRENC
 sealed interface Command {
     data class Open(val app: String, val next: Nav? = null) : Command
     data class Search(val text: String, val site: Site) : Command
-    data class Message(val recipient: String, val body: String, val email: Boolean) : Command
+    data class Message(val recipient: String, val body: String, val email: Boolean, val chat: Chat? = null) : Command
     data class Timer(val seconds: Int) : Command
     data class Ask(val text: String, val plan: Boolean = false) : Command
     data class Info(val text: String) : Command
@@ -85,8 +85,9 @@ object French {
         }
         if (normal.startsWith("fais ") || normal.startsWith("demande a l ia "))
             return Command.Ask(raw, plan = true)
+        Chat.parse(raw)?.let { return it }
         message.matchEntire(raw)?.destructured?.let { (kind, to, body) ->
-            return Command.Message(to.trim(), body.trim(), kind.endsWith("mail", true))
+            return Chat.addressed(to.trim(), body.trim(), kind.endsWith("mail", true))
         }
         if (normal.startsWith("envoie ") || normal.startsWith("sms ") || normal.startsWith("message a ") || normal.startsWith("mail a "))
             return Command.Info("Indique le destinataire et le texte. Exemple : « Message à Léa : j’arrive. »")

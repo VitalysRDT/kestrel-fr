@@ -3,6 +3,7 @@ package fr.altorbe.kestrel
 // Only direct user input reaches this parser. Validate the entire sequence before launching.
 sealed interface Step {
     data class Start(val app: String): Step
+    data class Tab(val name: String): Step
     data class Move(val nav: Command.Nav): Step
     data class Clock(val tab: String): Step
     data class Review(val draft: Command.Message): Step
@@ -25,11 +26,18 @@ object Routes {
             val label = key(part)
             val tab = tabs[label.replaceFirst(Regex("^(?:ouvre|affiche|appuie sur|va dans|selectionne) (?:l onglet |le |les |l )?"),"")]
             val cmd = French.parse(part)
+            val namedTab = Navigation.tab(part)
+            val current = steps.filterIsInstance<Step.Start>().lastOrNull()
+            val chat = current?.let { French.appKeys(it.app).firstNotNullOfOrNull(Chat::named) }
             steps += when {
                 i > 0 && label in setOf("reviens dans kestrel","retour a kestrel","reviens sur kestrel","ouvre kestrel") ->
                     if (i == parts.lastIndex) Step.Return else return emptyList()
-                cmd is Command.Message && !cmd.email && i == parts.lastIndex -> Step.Review(cmd)
+                cmd is Command.Message && !cmd.email && i == parts.lastIndex -> {
+                    val implicit = if ("sms" in label.split(" ").take(3)) null else chat
+                    Step.Review(cmd.copy(chat=cmd.chat ?: implicit))
+                }
                 i > 0 && tab != null -> Step.Clock(tab)
+                i > 0 && namedTab != null && cmd != Command.Simple.SETTINGS -> Step.Tab(namedTab)
                 cmd == Command.Simple.SETTINGS -> Step.Start("parametres")
                 cmd is Command.Open && cmd.next == null -> Step.Start(cmd.app)
                 cmd is Command.Nav && cmd !in listOf(Command.Nav.BACK,Command.Nav.HOME) &&
