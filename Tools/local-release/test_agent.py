@@ -101,7 +101,9 @@ class LocalRelease(unittest.TestCase):
              patch.object(agent,"command") as gh:
             with self.assertRaises(RuntimeError):
                 agent.publish(job,self.root)
-            self.assertEqual(["upload"],[c.args[2] for c in gh.call_args_list])
+            expected=["Kestrel-FR-Android.apk"]+agent.APPLE+["SHA256SUMS.txt"]
+            self.assertEqual([("upload",agent.tag_for(job),name,"--clobber") for name in expected],
+                             [c.args[2:6] for c in gh.call_args_list])
 
 
 if __name__=="__main__": unittest.main()

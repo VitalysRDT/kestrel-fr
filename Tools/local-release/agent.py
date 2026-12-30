@@ -301,7 +301,8 @@ def publish(job,folder):
             good={a["name"] for a in record["assets"] if a["state"]=="uploaded" and
                   a["name"] in hashes and a.get("digest")==hashes[a["name"]]}
             missing=[name for name in files if name not in good]
-            if missing: gh("upload",tag,*missing,"--clobber")
+            # Avoid competing large uploads on the Mac’s upstream link (HTTP 408).
+            for name in missing: gh("upload",tag,name,"--clobber")
             for seconds in (0, 2, 4, 8):
                 time.sleep(seconds)
                 if same(api("releases/"+str(record["id"]))): break

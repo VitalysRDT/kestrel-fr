@@ -11,8 +11,44 @@ import android.speech.tts.UtteranceProgressListener
 import android.os.Handler
 import android.os.Looper
 import java.util.Locale
+import kotlinx.coroutines.*
+import com.google.mlkit.genai.common.FeatureStatus
+import androidx.compose.runtime.*
 
 class Voice(private val context: Context, private val playback: (Boolean) -> Unit) {
+    private val advanced = FrenchSpeech()
+    private val scope = CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
+    private var session:Job? = null
+    private var setup:Job? = null
+    private var fallback = false
+    private val prefs = context.getSharedPreferences("local",Context.MODE_PRIVATE)
+    var preferAdvanced by mutableStateOf(prefs.getBoolean("advancedSpeech",true))
+        private set
+    var status by mutableStateOf("Vérification de la dictée locale…")
+        private set
+    var activeEngine by mutableStateOf("")
+        private set
+
+    fun configure(enabled:Boolean, download:Boolean=false) {
+        preferAdvanced = enabled
+        if (prefs.getBoolean("advancedSpeech",true)!=enabled) prefs.edit().putBoolean("advancedSpeech",enabled).apply()
+        setup?.cancel()
+        fallback = false
+        if (!enabled) { status = "Dictée Android standard · français"; return }
+        status = if (download) "Préparation du modèle français…" else "Vérification du modèle…"
+        setup = scope.launch {
+            try {
+                status = when (advanced.prepare(download)) {
+                    FeatureStatus.AVAILABLE -> "Reconnaissance avancée disponible · français (France)"
+                    FeatureStatus.DOWNLOADABLE -> "Téléchargement nécessaire. Dictée standard en attendant."
+                    FeatureStatus.DOWNLOADING -> "Téléchargement en cours. Dictée standard en attendant."
+                    else -> "Mode avancé indisponible sur cet appareil. Dictée Android standard."
+                }
+            } catch (e:CancellationException) { throw e }
+            catch (_:Exception) { status = "Modèle indisponible. Dictée Android standard." }
+        }
+    }
+
     private var speech: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private var ready = false
@@ -57,10 +93,42 @@ class Voice(private val context: Context, private val playback: (Boolean) -> Uni
         if (ok) playback(true) else finishAudio()
         return ok
     }
-    fun stop() { finishAudio(); run++; speech?.destroy(); speech = null; tts?.stop() }
-    fun release() { stop(); tts?.shutdown(); tts = null }
+    fun stop() { finishAudio(); run++; session?.cancel(); session=null; speech?.destroy(); speech = null; tts?.stop() }
+    fun release() { stop(); scope.cancel(); advanced.close(); tts?.shutdown(); tts = null }
     fun listen(partial: (String) -> Unit, end: (String?,String?) -> Unit) {
         stop()
+        activeEngine = "Android"
+        if (!preferAdvanced || fallback) { standard(partial,end); return }
+        val ticket = run
+        session = scope.launch {
+            var heard = false
+            try {
+                val state = withTimeoutOrNull(2200) {
+                    setup?.join()
+                    advanced.prepare(false)
+                }
+                if (ticket!=run) return@launch
+                if (state!=FeatureStatus.AVAILABLE) { standard(partial,end); return@launch }
+                activeEngine = "Gemini local"
+                val text = advanced.recognize {
+                    if (ticket==run) { if (it.isNotBlank()) heard=true; partial(it) }
+                }
+                if (ticket!=run) return@launch
+                session = null
+                end(text,if(text==null) SILENCE else null)
+            } catch (e:CancellationException) { throw e }
+            catch (_:Exception) {
+                if (ticket!=run) return@launch
+                fallback = true
+                status = "Dictée avancée interrompue. Android standard actif, réessaie dans les réglages."
+                session = null
+                if (heard) end(null, TRANSIENT)
+                else runCatching { standard(partial,end) }.onFailure { end(null, TRANSIENT) }
+            }
+        }
+    }
+    private fun standard(partial:(String)->Unit,end:(String?,String?)->Unit) {
+        activeEngine = "Android"
         if (!SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
             end(null, "Dictée locale indisponible. Installe le français hors connexion ou utilise le clavier.")
             return

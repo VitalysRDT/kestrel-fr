@@ -173,3 +173,12 @@ class LiveVisionTest {
         assertFalse(VisualPolicy.textRequested("Recherche Nantes","Paris"))
     }
 }
+
+class TimeContextTest {
+    @Test fun elapsed() {
+        assertEquals("00:15",TimeContext.arrival("Le bus part à 23 h 30 pour 45 minutes. Quand arrive-t-il ?"))
+        assertEquals("11:25",TimeContext.arrival("Le trajet commence à 9:15, dure 2 h avec un arrêt de 10 minutes. Quelle heure de fin ?"))
+        assertNull(TimeContext.arrival("Le train part à 12 h et arrive à 15 h."))
+        assertNull(TimeContext.arrival("Le trajet commence à 10 h et dure deux heures. Heure de fin ?"))
+    }
+}

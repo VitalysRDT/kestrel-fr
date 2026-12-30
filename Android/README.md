@@ -2,6 +2,15 @@
 
 Alpha • Kotlin et Jetpack Compose • Android 12 minimum • paquet fr.altorbe.kestrel.
 
+## Google Pixel 11 Pro XL
+
+1. Dans **Réglages → Reconnaissance vocale**, active **Gemini · dictée avancée**. Si Android demande des ressources, touche **Préparer ou réessayer**. Le modèle français fonctionne sur le téléphone. Si le service est indisponible, la reconnaissance standard Android prend le relais.
+2. Dans **Intelligence artificielle**, sélectionne **Gemini Nano**. Le nom du modèle, sa capacité et la disponibilité du raisonnement viennent du téléphone. Sur le Pixel 11 Pro XL de test, AICore signale `nano-v4-full` et 32 768 jetons. Aucun changement automatique vers un fournisseur distant.
+3. Active **Raisonnement approfondi** pour les questions difficiles, ou commence une demande par « Réfléchis ». Pour les horaires simples, Kestrel peut additionner localement les durées. Vérifie les résultats importants.
+4. Active **Écran complet en local** pour joindre une capture à la demande. En mode raisonnement, mentionne explicitement l’écran. Le mode de capture ChatGPT a un réglage indépendant.
+
+Sur le Pixel testé, AICore demande une application visible. Kestrel revient donc au premier plan pendant le calcul local puis retourne à la fenêtre d’origine. La copie et la compression des captures en pleine résolution ont lieu hors du fil d’interface. L’animation de l’accueil est suspendue pendant l’écoute et les tâches, en mode économie d’énergie ou en cas d’échauffement détecté. Le matériel, la disponibilité des modèles et les restrictions en arrière-plan varient suivant les versions Android.
+
 ## Installation
 
 Télécharge l’APK depuis la [publication GitHub](https://github.com/VitalysRDT/kestrel-fr/releases/latest). Compare sa somme SHA-256 avec le fichier SHA256SUMS.txt. L’application ne nécessite ni root ni ordinateur pour les commandes locales. Tu peux utiliser le clavier dès le lancement et ajouter la tuile Kestrel FR dans les réglages rapides d’Android.

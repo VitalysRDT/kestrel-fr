@@ -63,14 +63,14 @@ internal suspend fun Hands.frame(pkg:String): ByteArray {
     checkScreen(pkg)
     val pixels = withTimeoutOrNull(4500) {
         suspendCancellableCoroutine<Bitmap?> { continuation ->
-            takeScreenshot(Display.DEFAULT_DISPLAY,mainExecutor,object:AccessibilityService.TakeScreenshotCallback {
+            takeScreenshot(Display.DEFAULT_DISPLAY,Dispatchers.Default.asExecutor(),object:AccessibilityService.TakeScreenshotCallback {
                 override fun onFailure(errorCode:Int) { continuation.resume(null) }
                 override fun onSuccess(screenshot:AccessibilityService.ScreenshotResult) {
-                    val copy = screenshot.hardwareBuffer.use { buffer ->
+                    val copy = runCatching { screenshot.hardwareBuffer.use { buffer ->
                         if (!continuation.isActive) return
                         val src = Bitmap.wrapHardwareBuffer(buffer,screenshot.colorSpace) ?: return@use null
                         try { src.copy(Bitmap.Config.ARGB_8888,false) } finally { src.recycle() }
-                    }
+                    } }.getOrNull()
                     continuation.resume(copy)
                 }
             })
@@ -79,7 +79,7 @@ internal suspend fun Hands.frame(pkg:String): ByteArray {
     try {
         checkScreen(pkg)
         val data = withContext(Dispatchers.Default) {
-            ByteArrayOutputStream().use {
+            ByteArrayOutputStream(512*1024).use {
                 if (!pixels.compress(Bitmap.CompressFormat.JPEG,93,it)) throw AIProblem("Image indisponible.")
                 it.toByteArray()
             }

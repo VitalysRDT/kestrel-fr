@@ -103,8 +103,11 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
 
 @Composable private fun Home(a: MainActivity) {
     val keyboard = LocalSoftwareKeyboardController.current
-    val moving = rememberInfiniteTransition(label = "vol")
-    val dy by moving.animateFloat(-5f,5f,infiniteRepeatable(tween(2500,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="altitude")
+    val power = remember { a.getSystemService(android.os.PowerManager::class.java) }
+    val resting = a.listening || a.busy || a.handsFree || a.awaitingSpeech || power.isPowerSaveMode ||
+        power.currentThermalStatus >= android.os.PowerManager.THERMAL_STATUS_MODERATE
+    val dy by if (resting) remember { mutableFloatStateOf(0f) } else
+        rememberInfiniteTransition(label = "vol").animateFloat(-5f,5f,infiniteRepeatable(tween(2500,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="altitude")
     var largeImage by remember { mutableStateOf(false) }
     val idle = a.result.isEmpty() && a.photo == null
     if (largeImage) a.photo?.let { image ->
@@ -136,7 +139,7 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
                 Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal=22.dp).padding(top=23.dp,bottom=17.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Box(Modifier.size(9.dp).background(if(a.listening) Color.Red else Color(0xff158765),CircleShape))
-                        Text(if(a.listening) "Écoute en cours" else if(a.awaitingSpeech) "Réponse vocale" else if(a.busy) "En cours" else if(a.engine==Engine.CHATGPT && a.screenEnabled) "ChatGPT · écran complet" else a.engine.title,Modifier.padding(start=8.dp).weight(1f).clickable { a.page="settings" },color=Muted,fontSize=13.sp)
+                        Text(if(a.listening) "Écoute · "+a.voice.activeEngine else if(a.awaitingSpeech) "Réponse vocale" else if(a.busy) "En cours" else if(a.engine==Engine.CHATGPT && a.screenEnabled) "ChatGPT · écran complet" else if(a.engine==Engine.NANO && a.localScreen) "Gemini Nano · écran local" else a.engine.title,Modifier.padding(start=8.dp).weight(1f).clickable { a.page="settings" },color=Muted,fontSize=13.sp)
                         IconButton(onClick={a.setAudio(!a.speaking)},modifier=Modifier.size(38.dp)) {
                             Icon(if(a.speaking) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,"Lecture audio",tint=Blue)
                         }
@@ -236,6 +239,18 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
             Text("Une image sans masquage par demande mains libres et après les actions à vérifier. Messages et notifications visibles inclus.",color=Muted)
         }
         AiOptions(a)
+        Section("Reconnaissance vocale") {
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Text("Gemini · dictée avancée",Modifier.weight(1f))
+                Switch(a.voice.preferAdvanced,{ a.stopAll(); a.voice.configure(it) })
+            }
+            Text(a.voice.status,color=Muted)
+            if (a.voice.activeEngine.isNotEmpty()) Text("Dernière écoute · "+a.voice.activeEngine,color=Muted)
+            Text("Le son reste sur ce téléphone. La dictée Android prend le relais si le modèle local est indisponible.",color=Muted)
+            if (a.voice.preferAdvanced) OutlinedButton(onClick={ a.stopAll(); a.voice.configure(true,true) }) {
+                Text("Préparer ou réessayer")
+            }
+        }
         Section("Voix française") {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text("Lire les réponses",Modifier.weight(1f)); Switch(a.speaking,a::setAudio)
@@ -295,6 +310,16 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
             LaunchedEffect(Unit) { a.nanoCheck() }
             Text("Le modèle fonctionne sur le téléphone. Un téléchargement initial peut être nécessaire. Aucune bascule automatique vers le cloud.",color=Muted)
             Text(a.nanoStatus)
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Text("Raisonnement approfondi",Modifier.weight(1f))
+                Switch(a.localThinking,{ a.configureLocal(it,a.localScreen) })
+            }
+            Text("Pour une question difficile, commence par « Réfléchis » ou active ce mode. Les réponses peuvent prendre plus de temps.",color=Muted)
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Text("Écran complet en local",Modifier.weight(1f))
+                Switch(a.localScreen,{ a.configureLocal(a.localThinking,it) })
+            }
+            Text("Kestrel revient au premier plan pendant le calcul local, puis retrouve ton application. Si le raisonnement est actif, mentionne l’écran pour inclure une image. Aucune image envoyée à ChatGPT en mode local.",color=Muted)
             OutlinedButton(enabled=!a.busy,onClick=a::prepareNano) { Text("Préparer le modèle local") }
         } else {
             Text("Les demandes non reconnues localement et les images jointes seront transmises au service choisi. Les trois derniers échanges de texte restent en mémoire pour les questions de suivi.",color=Muted)

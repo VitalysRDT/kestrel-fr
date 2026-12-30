@@ -6,6 +6,18 @@
 
 <img align="right" width="212" src="Docs/Images/android-fr.png" alt="Accueil de Kestrel FR sur Android, avec commandes au clavier et au micro">
 
+## Google Pixel 11 Pro XL · français et IA locale
+
+[**Télécharger l’APK signé**](https://github.com/VitalysRDT/kestrel-fr/releases/latest/download/Kestrel-FR-Android.apk) · [Configurer le Pixel](Android/README.md#google-pixel-11-pro-xl)
+
+Sur le Pixel 11 Pro XL testé, Android fournit **Gemini Nano 4 Full** avec une fenêtre de 32 768 jetons. Kestrel peut utiliser la reconnaissance vocale avancée de Google en français, répondre sur le téléphone et analyser l’écran avec le modèle local. Le mode ChatGPT reste disponible séparément.
+
+- **Dictée** — Le moteur avancé est préféré sur les appareils compatibles. Le moteur Android standard reste disponible.
+- **Raisonnement** — Choisis Gemini Nano et commence par « Réfléchis » pour les demandes complexes. Le mode approfondi peut être plus lent.
+- **Pilotage visuel** — Essaie « Touche la rubrique du stockage puis indique la taille de l’application ». Les contrôles disponibles dépendent de l’interface Android.
+
+Les modèles sont fournis par Android et peuvent nécessiter un téléchargement initial. La disponibilité varie selon l’appareil et la configuration. [Modèles locaux Google](https://developers.google.com/ml-kit/genai/prompt/android) · [Dictée avancée](https://developers.google.com/ml-kit/genai/speech-recognition/android)
+
 ## Essayer sur Android
 
 Cette alpha fonctionne sur Android 12 ou plus récent. Une fois l’APK installé, écris « Quelle heure est-il ? » ou touche le micro. Pour une première commande, aucun compte IA n’est nécessaire.
@@ -13,7 +25,7 @@ Cette alpha fonctionne sur Android 12 ou plus récent. Une fois l’APK install�
 - **Ouvrir une application** avec « Ouvre Spotify » ou en choisissant son nom dans la grille.
 - **Chercher** avec « Cherche la côte bretonne sur YouTube » ou « Cherche Nantes sur Google Maps ».
 - **Gérer le temps** avec « Mets un minuteur de cinq minutes ».
-- **Préparer un message** avec « Message à Léa : j’arrive dans dix minutes ». Vérifie le destinataire dans la messagerie. L’envoi est manuel.
+- **Préparer un message** avec « Message à Léa : j’arrive dans dix minutes ». Vérifie le destinataire et confirme chaque envoi.
 - **Naviguer** avec « Descends », « Retour » ou « Ouvre Notes puis lis l’écran ». Ces commandes demandent le service d’accessibilité facultatif. La lecture est locale.
 - **Interroger ChatGPT sans Mac** en touchant « Utiliser ChatGPT sans Mac » puis « Continuer avec ChatGPT ». Le traitement nécessite Internet et un compte éligible.
 - **Utiliser Gemini Nano sur l’appareil** quand AICore est compatible. Le traitement des requêtes reste alors sur le téléphone. Aucune bascule automatique vers le cloud.
@@ -36,7 +48,7 @@ Pour les paquets Apple en français, consulte le [guide d’installation](Docs/I
 
 ## Ce qui sort de l’appareil
 
-**Sur Android**, le pont est facultatif. Avec une IA distante, les demandes non reconnues localement, le contexte de la conversation et les images validées sont transmis au fournisseur sélectionné directement ou via le Mac. Une recherche ouvre le service demandé. Les libellés de l’accessibilité peuvent être résumés par Gemini Nano uniquement sur le téléphone.
+**Sur Android**, le pont est facultatif. Avec une IA distante, les demandes, leur contexte et les images jointes sont transmis au fournisseur sélectionné. Le mode Écran complet avec ChatGPT inclut aussi les captures sans masquage ni aperçu à chaque demande mains libres et lors des vérifications. Une recherche ouvre le service demandé. Les libellés de l’accessibilité peuvent être résumés par Gemini Nano uniquement sur le téléphone.
 
 **Sur Mac et iOS**, le moteur amont peut partager des captures de l’écran entier, notifications comprises, avec le fournisseur choisi. Il peut exécuter des actions importantes sans nouvelle confirmation. Reste présent durant une session. Les restrictions du client Android ne s’appliquent pas aux clients Apple.
 
