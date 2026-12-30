@@ -7,7 +7,7 @@ src="$root/build/TestFlight/src"
 dest="$root/build/packages/Kestrel-FR-iOS-VPN.ipa"
 mkdir -p "$root/build/packages"
 xcodebuild -project "$src/MobileDive.xcodeproj" -scheme MobileDive -configuration Release \
-    -destination 'generic/platform=iOS' -derivedDataPath "$root/build/ipa" \
+    -destination 'generic/platform=iOS' -derivedDataPath "$root/build/ipa-full" \
     CODE_SIGNING_ALLOWED=NO AppIdentifierPrefix=KESTRELIPA. build >build/full.log 2>&1 || {
         grep -F 'error:' build/full.log | tail -20
         exit 1
@@ -16,7 +16,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 app="$tmp/Payload/Kestrel.app"
 mkdir -p "$tmp/Payload"
-ditto --noextattr --norsrc build/ipa/Build/Products/Release-iphoneos/MobileDive.app "$app"
+ditto --noextattr --norsrc build/ipa-full/Build/Products/Release-iphoneos/MobileDive.app "$app"
 route="$app/PlugIns/MobileDiveRoute.appex"
 control="$app/PlugIns/DiveControls.appex"
 python3 - "$tmp" "$src" <<'PY'

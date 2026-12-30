@@ -6,6 +6,8 @@ import fcntl
 import hashlib
 import json
 import os
+import plistlib
+import zipfile
 from pathlib import Path
 import re
 import shutil
@@ -159,6 +161,14 @@ def setup_source(sha):
         raise RuntimeError("Mauvais commit")
     for name in ("build","Mac/.build","Mac/build","Android/app/build","build/packages"):
         if (SRC/name).is_symlink(): raise RuntimeError("Lien de compilation refusé")
+    # Le build 4 et les versions antérieures partageaient le même DerivedData.
+    # Le nettoyage vise uniquement notre copie de compilation, jamais une app installée.
+    for variant in ("ipa","ipa-full"):
+        product=SRC/f"build/{variant}/Build/Products/Release-iphoneos/MobileDive.app"
+        if product.is_dir():
+            if product.resolve()!=SRC.resolve()/product.relative_to(SRC):
+                raise RuntimeError("Produit Xcode hors du cache")
+            shutil.rmtree(product)
     out=SRC/"build/packages"
     if out.exists(): shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -170,6 +180,23 @@ def environment(n,main):
                KESTREL_PREVIEW="false" if main else "true",
                FLIGHT_FETCH_LOCKED="1",JOBS="4",GIT_TERMINAL_PROMPT="0")
     return env
+
+def verify_ios(file,n,full):
+    expected={"DiveControls.appex"}
+    if full: expected.add("MobileDiveRoute.appex")
+    with zipfile.ZipFile(file) as z:
+        names=z.namelist()
+        apps={path.split("/")[3] for path in names
+              if path.startswith("Payload/Kestrel.app/PlugIns/") and path.count("/")>=4}
+        if apps!=expected or z.testzip() is not None:
+            raise RuntimeError(f"Extensions iOS incorrectes dans {file.name}")
+        for name in names:
+            if name.endswith((".mobileprovision",".p12",".p8",".mobiledevicepairing")):
+                raise RuntimeError("Contenu privé refusé")
+        for sub in [""]+["PlugIns/"+part+"/" for part in expected]:
+            info=plistlib.loads(z.read("Payload/Kestrel.app/"+sub+"Info.plist"))
+            if str(info["CFBundleVersion"])!=str(n+58):
+                raise RuntimeError("Numéro iOS incorrect")
 
 def build(job,folder):
     n,sha,main=job["num"],job["sha"],job["ref"]==MAIN
@@ -191,6 +218,8 @@ def build(job,folder):
         tasks=[pool.submit(run,kind,"bash","Tools/package-fr.sh",kind) for kind in ("mac","ios")]
         tasks.append(pool.submit(run,"android","Android/gradlew","-p","Android","--no-daemon","testDebugUnitTest","assembleRelease"))
         for task in tasks: task.result()
+    verify_ios(out/APPLE[1],n,False)
+    verify_ios(out/APPLE[2],n,True)
     unsigned=SRC/"Android/app/build/outputs/apk/release/app-release-unsigned.apk"
     if not unsigned.is_file() or unsigned.is_symlink(): raise RuntimeError("APK manquant")
     package="fr.altorbe.kestrel" if main else "fr.altorbe.kestrel.preview"

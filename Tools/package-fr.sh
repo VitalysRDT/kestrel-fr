@@ -28,6 +28,7 @@ case "${1:-}" in
 import plistlib,sys,zipfile
 with zipfile.ZipFile(sys.argv[1]) as z:
     assert not any(name.endswith(('.mobileprovision','.p12','.p8','.mobiledevicepairing')) for name in z.namelist())
+    assert not any("MobileDiveRoute.appex" in name for name in z.namelist()), "Extension VPN dans la variante standard"
     for sub,suffix in [('', ''),('PlugIns/DiveControls.appex/', '.Controls')]:
         info=plistlib.loads(z.read('Payload/Kestrel.app/'+sub+'Info.plist'))
         assert info['CFBundleIdentifier']=='fr.altorbe.kestreloriginal'+suffix

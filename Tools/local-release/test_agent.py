@@ -1,6 +1,8 @@
 """Tests locaux de la file, du filtrage et de la reprise, sans connexion réseau."""
 import tempfile
 import unittest
+import zipfile
+import plistlib
 from pathlib import Path
 from unittest.mock import patch
 
@@ -35,6 +37,16 @@ class LocalRelease(unittest.TestCase):
         agent.observe(self.db,updates,{})
         self.assertEqual([4,5,6],[job["num"] for job in self.jobs()])
         self.assertEqual([push(i)["after"] for i in (2,3,4)],[j["sha"] for j in self.jobs()])
+
+    def test_distinct_ipa_variants(self):
+        for full in (False,True):
+            name=self.root/("full.ipa" if full else "standard.ipa")
+            with zipfile.ZipFile(name,"w") as z:
+                for part in ["","PlugIns/DiveControls.appex/"]+(["PlugIns/MobileDiveRoute.appex/"] if full else []):
+                    z.writestr("Payload/Kestrel.app/"+part+"Info.plist",plistlib.dumps({"CFBundleVersion":"62"}))
+            agent.verify_ios(name,4,full)
+            with self.assertRaises(RuntimeError): agent.verify_ios(name,4,not full)
+            with self.assertRaises(RuntimeError): agent.verify_ios(name,5,full)
 
     def test_ignore_untrusted_triggers(self):
         agent.observe(self.db,[push(2,actor=-1),push(3,ref="refs/pull/3/head"),push(4,kind="branch_deletion"),

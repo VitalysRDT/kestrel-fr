@@ -28,7 +28,7 @@ env={k:os.environ[k] for k in ('HOME','JAVA_HOME','ANDROID_HOME','PATH')}
 env.update(LANG='en_US.UTF-8',GH_PROMPT_DISABLED='1',GIT_TERMINAL_PROMPT='0')
 with open(plist,'wb') as f:
     plistlib.dump(dict(Label=label,ProgramArguments=['/usr/bin/python3',state+'/agent.py','run'],
-        WorkingDirectory=state,RunAtLoad=True,StartInterval=60,ProcessType='Background',
+        WorkingDirectory=state,RunAtLoad=True,StartInterval=60,Nice=5,
         EnvironmentVariables=env,StandardOutPath=logs+'/agent.log',
         StandardErrorPath=logs+'/errors.log',Umask=0o077),f)
 PY
