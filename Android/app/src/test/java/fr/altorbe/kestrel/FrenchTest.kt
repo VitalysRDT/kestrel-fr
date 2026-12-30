@@ -265,3 +265,25 @@ class AppSearchTest {
         assertEquals(Command.Message("Paul","collection Saphir",false),resolve("SMS à Paul : collection Saphir"))
     }
 }
+
+class SpeechGateTest {
+    @Test fun quietAndSingleClicksDoNotStartTheStream() {
+        val gate=SpeechGate()
+        repeat(80) { gate.feed(30.0) }
+        gate.feed(3000.0)
+        gate.feed(10.0)
+        assertFalse(gate.started)
+        repeat(3) { gate.feed(1000.0) }
+        assertTrue(gate.started)
+        repeat(18) { assertFalse(gate.feed(10.0)) }
+        gate.feed(550.0)
+        repeat(22) { assertFalse(gate.feed(0.0)) }
+        assertTrue(gate.feed(0.0))
+    }
+    @Test fun contextIsScopedAndSanitized() {
+        val maps=SpeechContext.forApp("com.google.android.apps.maps","Maps")
+        assertTrue("itinéraire" in maps.terms)
+        assertFalse("subreddit" in maps.terms)
+        assertFalse(SpeechContext.forApp("other","<test>\n").terms.any { '<' in it || '\n' in it })
+    }
+}

@@ -11,6 +11,14 @@ Alpha • Kotlin et Jetpack Compose • Android 12 minimum • paquet fr.altorbe
 
 Sur le Pixel testé, AICore demande une application visible. Kestrel revient donc au premier plan pendant le calcul local puis retourne à la fenêtre d’origine. La copie et la compression des captures en pleine résolution ont lieu hors du fil d’interface. L’animation de l’accueil est suspendue pendant l’écoute et les tâches, en mode économie d’énergie ou en cas d’échauffement détecté. Le matériel, la disponibilité des modèles et les restrictions en arrière-plan varient suivant les versions Android.
 
+## GPT Live Transcribe
+
+Dans Réglages, touche **Ajouter ma clé API**, saisis ta clé personnelle OpenAI puis **Enregistrer et activer**. La facturation API est distincte de la connexion ChatGPT. **Tester sans exécuter** transcrit une phrase sans lancer de commande. Le bouton **Supprimer la clé de transcription** désactive la fonction et retire la clé locale.
+
+Le micro déclenche le flux à la détection de parole. Kestrel envoie à OpenAI le son, le nom de l’application active si disponible et quelques termes associés. Les mots-clés sont des indices. Les corrections personnelles de recherche restent appliquées sur l’appareil après réception du texte. Les résultats partiels ne sont jamais exécutés. Les confirmations vocales WhatsApp et le test local du micro restent locaux.
+
+En l’absence de réseau validé, la dictée utilise Gemini local, puis Android si nécessaire. Si la connexion échoue pendant une phrase, répète-la. La dictée passe en secours pendant une minute avant de réessayer. Ce choix ne change pas le fournisseur de réponses. Un fournisseur distant exige toujours Internet.
+
 ## Voix de l’assistant
 
 Dans **Réglages → Voix de l’assistant**, active **Synthèse générative locale**, choisis une voix, puis touche **Écouter un aperçu**. La voix préférée est `star16` (français de France, féminine médium grave). Le sélecteur n’affiche que les voix annoncées par le téléphone. Un téléchargement peut être nécessaire. Les huit voix ont été détectées sur le Pixel 11 Pro XL de test.
@@ -87,7 +95,7 @@ Le protocole utilise les trames authentifiées de Bridge/mac.mjs, avec une clé 
 
 ## Permissions et limites
 
-Le microphone écoute une phrase à la fois. Dans Réglages, active **Conversation mains libres** puis touche le micro depuis l’accueil. Accepte les notifications et le micro. La session démarre uniquement à ta demande. La dictée locale reprend entre les réponses et les tâches. Parle directement, même en arrière-plan. Aucun mot d’activation n’est obligatoire. Les phrases environnantes peuvent être interprétées comme des commandes ou envoyées au fournisseur choisi. Dis « arrêt » pendant l’écoute ou touche Arrêter dans la notification. Le verrouillage, cinq minutes sans demande ou la fermeture de l’application arrêtent la session. Le test du micro dans Navigation est limité à douze secondes et ne lance aucune action.
+Le microphone écoute une phrase à la fois. Dans Réglages, active **Conversation mains libres** puis touche le micro depuis l’accueil. Accepte les notifications et le micro. La session démarre uniquement à ta demande. La dictée reprend entre les réponses et les tâches. Parle directement, même en arrière-plan. Aucun mot d’activation n’est obligatoire. Les phrases environnantes peuvent être interprétées comme des commandes ou envoyées au fournisseur choisi. Dis « arrêt » pendant l’écoute ou touche Arrêter dans la notification. Le verrouillage, cinq minutes sans demande ou la fermeture de l’application arrêtent la session. Le test du micro dans Navigation est limité à douze secondes et ne lance aucune action.
 
 La navigation facultative requiert un service d’accessibilité qui peut lire les éléments de la fenêtre active. Il ne traite pas les événements en continu. Il peut activer un onglet explicitement nommé et reconnu sans ambiguïté (Bibliothèque, Abonnements, Favoris, Historique et onglets de Google Horloge). Il reconnaît aussi les barres de navigation compatibles, par exemple « Ouvre WhatsApp puis affiche les communautés puis affiche les discussions ». Les clics arbitraires et les achats autonomes ne sont pas pris en charge. N’emploie pas la lecture sur un écran sensible. Les filtres sur les mots de passe et les groupes de chiffres restent imparfaits. Certaines applications ne fournissent aucun libellé utilisable. Android peut restreindre cette autorisation pour les APK hors magasin. L’application reste utilisable sans ce service.
 

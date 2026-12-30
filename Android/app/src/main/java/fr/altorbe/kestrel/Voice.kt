@@ -16,6 +16,15 @@ import com.google.mlkit.genai.common.FeatureStatus
 import androidx.compose.runtime.*
 
 class Voice(private val context: Context, private val playback: (Boolean) -> Unit) {
+    private val live=LiveTranscription(context)
+    private val vault=Vault(context)
+    private var cooldown=0L
+    var liveEnabled by mutableStateOf(false)
+        private set
+    var hasKey by mutableStateOf(false)
+        private set
+    var liveNote by mutableStateOf("")
+        private set
     private val advanced = FrenchSpeech()
     private val scope = CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
     private var session:Job? = null
@@ -74,7 +83,31 @@ class Voice(private val context: Context, private val playback: (Boolean) -> Uni
     private fun finishAudio() {
         if (playing) { currentId = null; playback(false) }
     }
+    fun enableLive(value:Boolean,secret:String?=null) {
+        stop()
+        if (secret!=null) {
+            if (!secret.startsWith("sk-") || secret.any { it.isWhitespace() } || secret.length<20) {
+                liveNote="Format de clé API incorrect."
+                return
+            }
+            vault.storeSecret("speech_live",secret)
+            hasKey=true
+        }
+        liveEnabled=value && hasKey
+        prefs.edit().putBoolean("live_transcription",liveEnabled).apply()
+        if (liveEnabled && !preferAdvanced) configure(true)
+        cooldown=0L
+        liveNote=if (liveEnabled) "GPT Live Transcribe activé. Prêt pour le test." else "Dictée locale active."
+    }
+    fun removeLiveKey() {
+        enableLive(false)
+        vault.storeSecret("speech_live",null)
+        hasKey=false
+        liveNote="Clé de transcription supprimée."
+    }
     init {
+        hasKey=vault.secret("speech_live")!=null
+        liveEnabled=hasKey && prefs.getBoolean("live_transcription",false)
         tts = TextToSpeech(context) { status ->
             val engine = tts ?: return@TextToSpeech
             if (status == TextToSpeech.SUCCESS) {
@@ -132,8 +165,42 @@ class Voice(private val context: Context, private val playback: (Boolean) -> Uni
         if (playing) { synthesis.stop(); tts?.stop(); finishAudio() }
     }
     fun release() { stop(); scope.cancel(); synthesis.close(); advanced.close(); tts?.shutdown(); tts = null }
-    fun listen(partial: (String) -> Unit, end: (String?,String?) -> Unit) {
+    fun listen(partial:(String)->Unit, info:(()->SpeechContext)?=null, end:(String?,String?)->Unit) {
         stop()
+        if (info!=null && liveEnabled) {
+            val now=android.os.SystemClock.elapsedRealtime()
+            val token=vault.secret("speech_live")
+            if (token!=null && now>=cooldown && runCatching { live.online() }.getOrDefault(false)) {
+                activeEngine="GPT Live"
+                val ticket=run
+                session=scope.launch {
+                    val result=try {
+                        live.listen(token,{
+                            val app=info()
+                            liveNote="GPT Live · "+app.app.ifBlank { "Application inconnue" }
+                            app
+                        }) { if (ticket==run) partial(it) }
+                    } catch (e:CancellationException) { throw e }
+                    catch (e:Exception) {
+                        if (ticket!=run) return@launch
+                        cooldown=android.os.SystemClock.elapsedRealtime()+60000
+                        liveNote=((e as? LiveFailure)?.reason ?: "Transcription distante indisponible.")+" Secours local pendant une minute."
+                        session=null
+                        end(null,TRANSIENT)
+                        return@launch
+                    }
+                    if (ticket==run) {
+                        session=null
+                        end(result,if(result.isNullOrBlank()) SILENCE else null)
+                    }
+                }
+                return
+            }
+            if (now>=cooldown) liveNote="Hors ligne · dictée locale"
+        }
+        localListen(partial,end)
+    }
+    private fun localListen(partial:(String)->Unit,end:(String?,String?)->Unit) {
         activeEngine = "Android"
         if (!preferAdvanced || fallback) { standard(partial,end); return }
         val ticket = run

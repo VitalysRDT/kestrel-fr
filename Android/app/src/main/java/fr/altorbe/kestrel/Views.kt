@@ -230,6 +230,7 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
     Column(Modifier.safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal=18.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Header("Réglages",a)
+        LiveSettings(a)
         Permissions(a)
         SearchCorrections(a)
         if (a.engine==Engine.CHATGPT) Section("Contexte visuel") {
@@ -247,7 +248,7 @@ private val theme = lightColorScheme(primary = Blue, background = Paper, surface
             }
             Text(a.voice.status,color=Muted)
             if (a.voice.activeEngine.isNotEmpty()) Text("Dernière écoute · "+a.voice.activeEngine,color=Muted)
-            Text("Le son reste sur ce téléphone. La dictée Android prend le relais si le modèle local est indisponible.",color=Muted)
+            Text("En mode local, le son reste sur ce téléphone. La dictée Android prend le relais si le modèle local est indisponible.",color=Muted)
             if (a.voice.preferAdvanced) OutlinedButton(onClick={ a.stopAll(); a.voice.configure(true,true) }) {
                 Text("Préparer ou réessayer")
             }
@@ -499,6 +500,49 @@ private fun frenchTone(id:String) = when(id) {
                 Text("$name → $value",Modifier.weight(1f))
                 IconButton(onClick={a.removeCorrection(name)}) { Icon(Icons.Rounded.Delete,"Supprimer la correction") }
             }
+        }
+    }
+}
+
+@Composable private fun LiveSettings(a:MainActivity) {
+    val voice=a.voice
+    var editing by remember { mutableStateOf(false) }
+    var secret by remember { mutableStateOf("") }
+    Section("GPT Live Transcribe") {
+        Text("OpenAI reçoit les passages audio détectés, le nom de l’application active et des mots-clés associés. Les voix alentour peuvent être captées. API facturée séparément. Secours local hors ligne.",color=Muted)
+        if (voice.hasKey) {
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Text("Transcription en ligne",Modifier.weight(1f))
+                Switch(voice.liveEnabled,{a.stopAll();voice.enableLive(it)})
+            }
+        }
+        if (editing) {
+            DisposableEffect(Unit) {
+                val flag=android.view.WindowManager.LayoutParams.FLAG_SECURE
+                val protected=a.window.attributes.flags and flag!=0
+                a.window.addFlags(flag)
+                onDispose { if (!protected) a.window.clearFlags(flag) }
+            }
+            OutlinedTextField(value=secret,onValueChange={secret=it.trim()},modifier=Modifier.fillMaxWidth(),
+                label={ Text("Clé API OpenAI") },singleLine=true,visualTransformation=PasswordVisualTransformation(),
+                keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password,autoCorrectEnabled=false))
+            Button(enabled=secret.isNotBlank(),onClick={
+                a.stopAll()
+                voice.enableLive(true,secret)
+                secret=""
+                editing=false
+            }) { Text("Enregistrer et activer") }
+            TextButton(onClick={secret="";editing=false}) { Text("Annuler") }
+        } else {
+            TextButton(onClick={a.stopAll();editing=true}) { Text(if(voice.hasKey) "Changer la clé" else "Ajouter ma clé API") }
+            if (voice.hasKey) TextButton(onClick={ a.stopAll(); voice.removeLiveKey() }) { Text("Supprimer la clé de transcription") }
+        }
+        if (voice.liveNote.isNotBlank()) Text(voice.liveNote,color=Muted)
+        if (!editing && voice.hasKey) {
+            Button(onClick={if(a.listening) a.stopAll() else a.testTranscription()}) {
+                Text(if(a.listening) "Arrêter" else "Tester sans exécuter")
+            }
+            if(a.liveTestResult.isNotBlank()) Text(a.liveTestResult)
         }
     }
 }

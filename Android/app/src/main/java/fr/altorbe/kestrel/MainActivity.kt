@@ -463,6 +463,29 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+    private fun speechContext():SpeechContext {
+        val current = Hands.active?.foreground() ?: if(foreground) packageName else null
+        val label = if (current==packageName) "Kestrel FR" else apps.firstOrNull { it.component.packageName==current }?.label
+        return SpeechContext.forApp(current,label)
+    }
+
+    var liveTestResult by mutableStateOf("")
+        private set
+    fun testTranscription() {
+        stopAll()
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED) {
+            liveTestResult="Autorise le micro dans les réglages."
+            return
+        }
+        listening=true
+        liveTestResult="Dis une phrase. Aucune commande ne sera exécutée."
+        timeout=scope.launch { delay(25000); if (listening) { stopAll(); liveTestResult="Délai écoulé." } }
+        voice.listen({},::speechContext) { text,error ->
+            timeout?.cancel()
+            listening=false
+            liveTestResult=voice.activeEngine+" · "+(if(error==Voice.TRANSIENT) voice.liveNote else error ?: text.orEmpty())
+        }
+    }
     private fun listenOnce() {
         listening = true
         if (!handsFree) last = ""
@@ -475,7 +498,7 @@ class MainActivity : ComponentActivity() {
             else if (listening) stopAll()
         }
         runCatching {
-            voice.listen({ if (!diagnostic) draft = it }) { text, error ->
+            voice.listen({ if (!diagnostic) draft = it },if (diagnostic) null else ::speechContext) { text, error ->
                 timeout?.cancel(); listening = false
                 if (handsFree && getSystemService(KeyguardManager::class.java).isDeviceLocked) { stopAll(); return@listen }
                 if (error != null) {
@@ -485,7 +508,7 @@ class MainActivity : ComponentActivity() {
                         timeout = scope.launch { delay(650L * retries); listening = false }
                         return@listen
                     }
-                    stopAll(); result = error
+                    stopAll(); result = if (voice.activeEngine=="GPT Live" && error==Voice.TRANSIENT) voice.liveNote else error
                 } else if (diagnostic) {
                     if (French.parse(text.orEmpty())==Command.Simple.STOP) stopAll()
                 } else {
