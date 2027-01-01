@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 # Full, interaction-driven suite: bash Tests/Flight/run.sh
+# Compile the suite, with no simulator: bash Tests/Flight/run.sh --build
 # Fast stills: bash Tests/Flight/run.sh --preview guest ready paired listening reply
 mode=tests
 if [[ "${1:-}" == "--preview" ]]; then
@@ -18,11 +19,12 @@ if [[ "${1:-}" == "--preview" ]]; then
     done
     mkdir -p build/TestFlight/bright/qa
     d=$(mktemp -d "$PWD/build/TestFlight/bright/qa/stills.XXXXXXXX")
-elif [[ $# == 0 ]]; then
+elif [[ $# == 0 || "$*" == "--build" ]]; then
+    [[ $# == 0 ]] || mode=build
     mkdir -p build/TestFlight
     d=$(mktemp -d "$PWD/build/TestFlight/ui.XXXXXXXX")
 else
-    echo 'Usage: bash Tests/Flight/run.sh [--preview [state ...]]' >&2
+    echo 'Usage: bash Tests/Flight/run.sh [--build | --preview [state ...]]' >&2
     exit 2
 fi
 echo "Flight UI logs and screenshots in $d"
@@ -30,7 +32,8 @@ echo "Flight UI logs and screenshots in $d"
 # account client, WebRTC, developer services or the native input library.
 mkdir "$d/App" "$d/Checks"
 cp Tests/Flight/Check.swift "$d/Checks/"
-cp iOS/App/{App,Brain,RouterSetup,RouterModels,YourAIPage,AdvancedPage,RouterPage,TapReceipt,LiveView,Page,SettingsPage,Expiry,Planner/PeopleNames,Updates/{NewRelease,UpdateNews},HelpPage,BetterVoice,SharePress,StartAction,CellularHandoff,FlightGuide,FlightOpening,FlightFault,FaultView,FlightSupport,FlightStyle,KestrelBird,KestrelSky,ControlRecovery,DiveLog,OwnerAsk,ScreenPose,StartGate,ThermalEnvelope,Planner/Provider,Planner/ProviderPage}.swift Tests/Flight/LiveDouble.swift "$d/App/"
+cp iOS/App/{App,Brain,RouterSetup,RouterModels,YourAIPage,AdvancedPage,RouterPage,TapReceipt,LiveView,Page,SettingsPage,Expiry,HandoffBanner,Planner/PeopleNames,Updates/{NewRelease,UpdateNews},HelpPage,BetterVoice,SharePress,StartAction,CellularHandoff,FlightGuide,FlightOpening,FlightFault,FaultView,FlightSupport,FlightStyle,KestrelBird,KestrelSky,ControlRecovery,DiveLog,OwnerAsk,ScreenPose,StartGate,ThermalEnvelope,Planner/Provider,Planner/ProviderPage,Planner/PlanStep,Planner/Skills,LaunchName,Channel,FlightPolicy,PhoneMove,ScreenPatch}.swift Tests/Flight/LiveDouble.swift "$d/App/"
+sed '/^enum HandoffClient/,/^}$/d' iOS/App/Planner/TaskHandoff.swift > "$d/App/TaskHandoff.swift"
 cp iOS/App/{CallControl.swift,TypingLayout.swift,KeyboardLayouts.json,Voice*.swift,*.metal} "$d/App/"
 sed -n '/^enum SoloPhase /p' iOS/App/Consent.swift > "$d/App/Phase.swift"
 grep -q 'enum SoloPhase' "$d/App/Phase.swift"
@@ -87,6 +90,11 @@ schemes:
       targets: [Checks]
 YAML
 xcodegen generate >/dev/null
+if [[ "$mode" == build ]]; then
+    xcodebuild -scheme FlightTests -project FlightTests.xcodeproj -configuration Debug -destination 'generic/platform=iOS Simulator' \
+        -derivedDataPath "$d/Derived" CODE_SIGNING_ALLOWED=NO build-for-testing >build.log 2>&1 || { grep -E 'error:|BUILD FAILED' build.log | tail -12 | cut -c1-210; exit 1; }
+    echo "The UI tests compile"; exit
+fi
 # FLIGHT_SIM_ID is opt-in for --preview only. Never address a "booted"
 # alias, an attached iPhone, or the release app.
 if [[ "$mode" == preview && -n "${FLIGHT_SIM_ID:-}" ]]; then

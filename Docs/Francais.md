@@ -8,6 +8,13 @@ Cette branche utilise le français de France pour les deux passes de reconnaissa
 
 Les commandes « arrête », « attends » et « reprends » interrompent, suspendent ou poursuivent la tâche. « Ouvre Safari », « fais défiler vers le bas » et, sur Mac, « nouvel onglet » disposent aussi de raccourcis locaux. Une demande composée telle que « Ouvre Safari et cherche les horaires des trains pour Nantes demain matin » reste destinée au planificateur.
 
+## iPhone et iPad · build 62
+
+Le détecteur Silero filtre les bruits avant la dictée. OpenCode Go est disponible dans le choix de l’IA avec une clé personnelle.
+
+- **« Explore Safari »** lance la découverte de l’application. Reste présent pendant la session. Dans les réglages, ouvre **Compétences acquises** et balaie une ligne vers la gauche pour la supprimer.
+- **« Continue sur mon Mac »** demande le transfert de la tâche. Le transfert et la synchronisation des compétences nécessitent un ordinateur associé avec une version compatible du pont et les fonctions correspondantes activées. Le client Mac de cette branche reste sur sa version précédente.
+
 ## Réponses vocales
 
 Dans les réglages, activer **Lire les réponses**. La voix française Siwis est proposée à trois débits, Naturelle, Posée et Rapide. Le changement de débit fait entendre une phrase de démonstration hors appel. Si le moteur neuronal est indisponible, Kestrel utilise une voix française du système. L’interface et certains diagnostics restent en anglais.

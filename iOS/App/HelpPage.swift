@@ -26,7 +26,7 @@ struct HelpPage: View {
                 HelpTopic(title: "Téléchargement initial",
                     words: "Si \(DeviceForm.os) a besoin des fichiers Apple, Kestrel télécharge et installe 20,5 Mo. Gardez l’app ouverte jusqu’à la fin. La voix française est incluse ou téléchargée à la première utilisation.")
                 HelpTopic(title: "Votre IA",
-                    words: "Utilisez Claude Code, Codex ou Antigravity sur votre Mac ou PC, votre abonnement ChatGPT ou une clé API OpenAI, Claude, Gemini ou OpenRouter. Vous pouvez changer d’IA dans les réglages.")
+                    words: "Utilisez Claude Code, Codex ou Antigravity sur votre Mac ou PC, votre abonnement ChatGPT ou une clé API OpenAI, Claude, Gemini, OpenRouter ou OpenCode Go. Vous pouvez changer d’IA dans les réglages.")
                 HelpTopic(title: "Votre VPN habituel",
                     words: "\(DeviceForm.os) ne gère qu’un VPN à la fois. Kestrel Local remplace donc le vôtre pendant l’appel. Reconnectez-le ensuite si nécessaire. Si votre VPN peut rediriger 10.7.0.1 vers cet \(DeviceForm.name), Kestrel l’utilise sans le déconnecter. Cette option existe dans Clash, sing-box et Surge. Consultez le dépannage.")
                 HelpTopic(title: "Données cellulaires",

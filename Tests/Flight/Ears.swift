@@ -7,7 +7,7 @@ import Foundation
 struct FlightFault: Error { static func service(_ words: String, by: String) -> Self { print(words); return Self() } }
 
 @main struct EarsCheck {
-    static let said = ["turn on dark mode", "how much storage do i have left", "open maps"]
+    static let said = ["active le mode sombre", "quelle heure estil à paris", "ouvre les réglages"]
     static func main() async throws {
         let files = CommandLine.arguments.dropFirst().map { URL(fileURLWithPath: $0) }
         let voices = try files.map { url -> [Double] in
@@ -53,7 +53,7 @@ struct FlightFault: Error { static func service(_ words: String, by: String) -> 
         var missed = 0, lines = [String]()
         for (index, end) in ends.enumerated() {
             let mine = list.filter { $0.0 > (index == 0 ? 0 : ends[index - 1] + 4.9) && $0.0 < end + 4.9 }
-            let text = mine.map(\.1).joined(separator: " / "), plain = text.lowercased().filter { $0.isLetter || $0 == " " }
+            let text = mine.map(\.1).joined(separator: " / "), plain = text.lowercased().filter { $0.isLetter || $0 == " " }.trimmingCharacters(in: .whitespaces)
             // Over a loud fan a word may be misread, but it has to arrive in time.
             let fine = mine.count == 1 && (plain == said[index] || noise > 2000) && mine[0].0 - end < 2
             if !fine { missed += 1 }

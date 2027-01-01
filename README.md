@@ -1,6 +1,6 @@
 # Kestrel FR
 
-**Un assistant vocal en français pour Android, iPhone, iPad et Mac.** Cette adaptation communautaire d’[afreedy/kestrel-ios](https://github.com/afreedy/kestrel-ios) est développée par Vitalys RDT / Altorbe. Elle est basée sur la version [1.0-alpha.5](https://github.com/afreedy/kestrel-ios/tree/1d98500917889631c32df3e76a6df6c830bd9c5c). Le client Android en Kotlin et Jetpack Compose est nouveau.
+**Un assistant vocal en français pour Android, iPhone, iPad et Mac.** Cette adaptation communautaire d’[afreedy/kestrel-ios](https://github.com/afreedy/kestrel-ios) est développée par Vitalys RDT / Altorbe. Elle est basée sur la version [1.0-alpha.5](https://github.com/afreedy/kestrel-ios/tree/1d98500917889631c32df3e76a6df6c830bd9c5c). Le client iOS intègre les changements jusqu’à la [1.0-alpha.9, build 62](https://github.com/afreedy/kestrel-ios/tree/d5d033fa49c01c97113156179abbb479a1ce37ec). Le client Android en Kotlin et Jetpack Compose est nouveau.
 
 [**Télécharger la dernière release**](https://github.com/VitalysRDT/kestrel-fr/releases/latest) · [Installation](Docs/Installation.md) · [Android](Android/README.md) · [Voix Apple](Docs/Francais.md) · [Confidentialité](PRIVACY.md) · [Sécurité](SECURITY.md)
 

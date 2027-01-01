@@ -176,6 +176,7 @@ private struct ProviderDetail: View {
                         .disabled(secret.isEmpty || working).accessibilityIdentifier("provider.save")
                 } footer: {
                     if kind == .mac { Text("Dans les réglages de Kestrel sur votre ordinateur, choisissez « Afficher le code » sous « iPhone et iPad ». Scannez-le avec cet \(DeviceForm.name), ou copiez le lien et collez-le ici.") }
+                    if kind == .openCodeGo { Text("Dans la console OpenCode, ouvrez votre abonnement Go et copiez sa clé API.") }
                 }
             }
             Section("Modèle") {
@@ -262,6 +263,53 @@ struct MacMemoryPage: View {
         let found = await ProviderDesk.memory()
         facts = found.facts
         note = found.note ?? ""
+    }
+}
+
+/// What Kestrel learned to do, with a way to forget any of it.
+struct SkillsPage: View {
+    @State private var skills = SkillDesk.phone.skills
+    @State private var note = SkillDesk.phone.summary
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(skills) { skill in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(skill.shown)
+                        Text(skill.about).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                .onDelete { places in
+                    for id in places.map({ skills[$0].id }) { SkillDesk.phone.forget(id) }
+                    skills = SkillDesk.phone.skills
+                }
+                if skills.isEmpty { Text("Les compétences apparaîtront ici après votre première tâche.").foregroundStyle(.secondary) }
+            } footer: { Text("\(note) Balayez une compétence vers la gauche pour la supprimer sur tous vos appareils.") }
+            .accessibilityIdentifier("skills.list")
+            Section {
+                Text(shared)
+            } footer: { Text("Pendant un appel, dites « Explore » suivi du nom d’une app pour que Kestrel la découvre.") }
+        }
+        .scrollContentBackground(.hidden).background { FlightPalette.paper.ignoresSafeArea() }
+        .navigationTitle("Compétences acquises").navigationBarTitleDisplayMode(.inline)
+        .task { await load() }
+        .refreshable { await load() }
+    }
+    private var shared: String {
+        switch SkillDesk.phone.state {
+        case .on: "Partage avec vos autres appareils via votre ordinateur."
+        case .off: "Le partage est désactivé. Activez-le dans les réglages de Kestrel sur votre ordinateur."
+        case .unpaired: "Associez un ordinateur pour partager ces compétences avec vos autres appareils."
+        case .unreachable, .unknown: "Ordinateur inaccessible. Les nouvelles compétences restent ici en attendant la prochaine synchronisation."
+        }
+    }
+    private func load() async {
+        SkillDesk.phone.sync()
+        await SkillDesk.phone.synced()
+        skills = SkillDesk.phone.skills
+        note = SkillDesk.phone.summary
     }
 }
 

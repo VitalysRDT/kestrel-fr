@@ -23,6 +23,12 @@ Les informations qui suivent concernent les clients amont.
 
 Kestrel for iPhone has no server of its own, no analytics and no accounts. What you share goes to the AI you choose.
 
+## Apprentissage et transfert sur iPhone et iPad
+
+À partir du build 62, Kestrel peut conserver localement des demandes, des étapes et leurs résultats pour apprendre à refaire une tâche. Après une tâche, il peut envoyer ces informations au modèle choisi pour les analyser. Cela peut entraîner des appels API supplémentaires. Les filtres de données sensibles sont imparfaits. Évite de dicter des secrets.
+
+Les compétences peuvent être synchronisées via un ordinateur associé compatible. Pour en supprimer une, balaie sa ligne vers la gauche dans **Réglages → Compétences acquises**. Un transfert vers le Mac peut inclure la demande, le travail effectué, les étapes restantes et du texte visible à l’écran.
+
 ## During a call
 
 | What | Where it goes |

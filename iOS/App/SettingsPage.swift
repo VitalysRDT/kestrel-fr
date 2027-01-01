@@ -59,6 +59,10 @@ struct SettingsPage: View {
                         FlightRow(title: "Mémoire partagée", note: "Retenir des informations sur tous vos appareils") { RowArrow() }
                     }
                     .buttonStyle(RowButton()).accessibilityIdentifier("settings.memory")
+                    NavigationLink { SkillsPage() } label: {
+                        FlightRow(title: "Compétences acquises", note: "Ce que Kestrel a appris en réalisant vos tâches") { RowArrow() }
+                    }
+                    .buttonStyle(RowButton()).accessibilityIdentifier("settings.skills")
                 }
                 Status(title: LocalizedStringKey(brain.account), state: signedIn ? "Connecté" : "Se connecter", good: signedIn,
                     id: "account") { go(canSignIn ? .signIn : paired ? .guide : .pair) }
