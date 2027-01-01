@@ -17,9 +17,11 @@ Le détecteur Silero filtre les bruits avant la dictée. OpenCode Go est disponi
 
 ## Réponses vocales
 
-Dans les réglages, activer **Lire les réponses**. La voix française Siwis est proposée à trois débits, Naturelle, Posée et Rapide. Le changement de débit fait entendre une phrase de démonstration hors appel. Si le moteur neuronal est indisponible, Kestrel utilise une voix française du système. L’interface et certains diagnostics restent en anglais.
+Sur iPhone et iPad à partir du build 63, ouvre **Réglages → Voix → Lire les réponses**. Si le modèle est absent, touche **Télécharger Pocket TTS** en Wi-Fi (1,49 Go). Les fichiers déjà reçus sont conservés en cas d’interruption. Le premier chargement peut prendre quelques dizaines de secondes.
 
-La synthèse utilise le modèle local Paradee 1.3 et la voix ff_siwis. Sur Mac, les fichiers manquants sont téléchargés depuis les versions référencées dans VoiceFiles.swift. La préparation iOS récupère ces fichiers depuis le cache local du Mac, vérifie leur empreinte et crée une ressource dans le projet généré. Sans cache complet, le téléphone télécharge les fichiers à la première utilisation. Aucun modèle n’est stocké dans Git.
+Dans **Voix française**, choisis Estelle, Azelma, Cosette, Éponine, Fantine, Javert, Jean ou Marius. Touche **Écouter un extrait** hors appel. Le choix est conservé. Les huit profils utilisent le modèle français 24 couches de Kyutai, converti pour Core ML par FluidInference. Estelle est sélectionnée à la première activation.
+
+Si la génération échoue avant le début de la lecture ou ne produit que du silence, Kestrel essaie Siwis. Cette voix légère reste disponible aux débits Naturelle, Posée et Rapide. Si les deux moteurs sont indisponibles pendant un appel, la synthèse système reste le dernier recours. Le Mac conserve Paradee 1.3 et Siwis.
 
 La synthèse et la dictée locales ne changent pas les données transmises au fournisseur choisi pour planifier la tâche. Voir [Confidentialité](../PRIVACY.md).
 

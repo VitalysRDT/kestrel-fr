@@ -23,6 +23,10 @@ Les informations qui suivent concernent les clients amont.
 
 Kestrel for iPhone has no server of its own, no analytics and no accounts. What you share goes to the AI you choose.
 
+## Voix françaises sur iPhone et iPad
+
+Pocket TTS et Siwis synthétisent les réponses et les extraits sur l’appareil. Si le modèle Pocket TTS est absent, le bouton de téléchargement contacte Hugging Face pour récupérer les fichiers de FluidInference. Le texte à prononcer ne fait pas partie de cette requête.
+
 ## Apprentissage et transfert sur iPhone et iPad
 
 À partir du build 62, Kestrel peut conserver localement des demandes, des étapes et leurs résultats pour apprendre à refaire une tâche. Après une tâche, il peut envoyer ces informations au modèle choisi pour les analyser. Cela peut entraîner des appels API supplémentaires. Les filtres de données sensibles sont imparfaits. Évite de dicter des secrets.

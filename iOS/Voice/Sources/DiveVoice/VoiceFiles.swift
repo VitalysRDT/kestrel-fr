@@ -8,13 +8,14 @@ public enum VoiceFiles {
     struct Item { let path: String; let size: Int; let sha256: String }
     public enum Problem: Error { case download, damaged }
     private static let sources = [
+        "pocket-tts": "https://huggingface.co/FluidInference/pocket-tts-coreml/resolve/c2e998e269e4d4b51f74061faddb8450cd8f9a9a/",
         "phonon-31m-en": "https://huggingface.co/FluidInference/pocket-tts-coreml/resolve/c2e998e269e4d4b51f74061faddb8450cd8f9a9a/phonon/phonon-31m-en/",
         "paradee-8m-coreml": "https://huggingface.co/FluidInference/paradee-8m-coreml/resolve/a1e13250e9ef86f8dbd0c411d8e4c7b49e452651/",
         "kokoro": "https://huggingface.co/FluidInference/kokoro-82m-coreml/resolve/2a6fab11d9a58509115c37b56a82a1b3357893b9/",
     ]
     /// English on its own. The others share a smaller voice that few need.
-    public enum Pack: Sendable { case english, others, french }
-    static func items(_ pack: Pack) -> [Item] { pack == .english ? phonon : pack == .french ? paradee.filter { $0.path.hasPrefix("paradee-8m-coreml/") } : paradee }
+    public enum Pack: Sendable { case english, others, french, pocketFrench }
+    static func items(_ pack: Pack) -> [Item] { pack == .pocketFrench ? pocketFrench : pack == .english ? phonon : pack == .french ? paradee.filter { $0.path.hasPrefix("paradee-8m-coreml/") } : paradee }
     static let phonon = [
         Item(path: "phonon-31m-en/arch.json", size: 811,
              sha256: "15f402005db3f2cf2274cfa6173c3661ee906111b2a7722d967af30e188e32d8"),
@@ -188,7 +189,7 @@ public enum VoiceFiles {
                 let watcher = Watcher(received)
                 let (file, response) = try await session.download(from: url, delegate: watcher)
                 defer { try? FileManager.default.removeItem(at: file) }
-                if (response as? HTTPURLResponse)?.statusCode == 200 { return try Data(contentsOf: file) }
+                if (response as? HTTPURLResponse)?.statusCode == 200 { return try Data(contentsOf: file, options: .mappedIfSafe) }
             } catch {
                 try Task.checkCancellation()
                 if attempt == 3 { throw Problem.download }

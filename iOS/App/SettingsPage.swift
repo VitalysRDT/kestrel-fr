@@ -290,25 +290,46 @@ private struct ContactNamesSwitch: View {
     }
 }
 
-/// Each one says a few words when picked.
 private struct SpeakerChoice: View {
     @Bindable private var voice = BetterVoice.shared
+    private var available: [(id: String, name: String, about: String)] {
+        BetterVoice.speakers.filter { voice.installed || !$0.id.hasPrefix("pocket_") }
+    }
     var body: some View {
-        if voice.state == .ready {
-            FlightRow(title: "Voix française", note: LocalizedStringKey(BetterVoice.speakers.first { $0.id == voice.speaker }?.about ?? "")) {
+        if voice.state == .ready || voice.installed {
+            let chosen = available.first { $0.id == voice.speaker }
+            FlightRow(title: "Voix française", note: LocalizedStringKey(chosen?.about ?? "")) {
                 Menu {
                     Picker("Voix française", selection: $voice.speaker) {
-                        ForEach(BetterVoice.speakers, id: \.id) { one in Text("\(one.name) · \(one.about)").tag(one.id) }
+                        ForEach(available, id: \.id) { one in Text("\(one.name) · \(one.about)").tag(one.id) }
                     }
                 } label: {
                     HStack(spacing: 5) {
-                        Text("Siwis")
+                        Text(chosen?.name ?? "Siwis")
                         Image(systemName: "chevron.up.chevron.down").font(.caption2).accessibilityHidden(true)
                     }
                     .foregroundStyle(FlightPalette.action)
                 }
                 .accessibilityIdentifier("flight.speaker")
             }
+            Button { voice.preview() } label: {
+                FlightRow(title: voice.previewing ? "Arrêter la préécoute" : "Écouter un extrait",
+                          note: voice.message.map { LocalizedStringKey($0) }) {
+                    Image(systemName: voice.previewing ? "stop.fill" : "play.fill").foregroundStyle(FlightPalette.action)
+                }
+            }
+            .buttonStyle(RowButton()).accessibilityIdentifier("flight.preview")
+            .onDisappear { voice.stopPreview() }
+        }
+        if !voice.installed {
+            Button { voice.downloadPocket() } label: {
+                FlightRow(title: voice.progress == nil ? "Télécharger Pocket TTS" : "Interrompre le téléchargement",
+                          note: voice.progress.map { LocalizedStringKey("\(Int($0 * 100)) %") } ?? "8 voix · 1,49 Go · Wi-Fi conseillé") {
+                    Image(systemName: voice.progress == nil ? "arrow.down.circle" : "pause.circle")
+                        .foregroundStyle(FlightPalette.action)
+                }
+            }
+            .buttonStyle(RowButton()).accessibilityIdentifier("flight.pocket.download")
         }
     }
 }

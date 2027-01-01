@@ -93,3 +93,8 @@ Silero VAD
 Copyright (c) 2020-present Silero Team, MIT license, in Licenses/Silero-VAD.txt in each app.
 https://github.com/snakers4/silero-vad
 SpeechSense.bin has the numbers of its version 6 for 16 kHz sound, as 32-bit floats.
+
+Pocket TTS · French 24L
+Kyutai, https://huggingface.co/kyutai/pocket-tts
+Core ML conversion and voice presets by FluidInference, https://huggingface.co/FluidInference/pocket-tts-coreml/tree/c2e998e269e4d4b51f74061faddb8450cd8f9a9a/v2.1/french_24l
+Selected files are downloaded unchanged. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
