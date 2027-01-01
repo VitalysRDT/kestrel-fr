@@ -25,6 +25,8 @@ Kestrel for iPhone has no server of its own, no analytics and no accounts. What 
 
 ## Voix françaises sur iPhone et iPad
 
+**Gemini 3.8 Flash TTS** est désactivé par défaut. Si tu l’actives, Kestrel transmet à OpenRouter le texte de chaque réponse à lire ou de l’extrait demandé, le nom de la voix et une consigne de prononciation. OpenRouter achemine la synthèse vers Google. Le texte peut contenir des informations privées. Cette requête de synthèse n’inclut ni enregistrement du micro ni capture d’écran. La clé est commune au fournisseur OpenRouter de Kestrel et enregistrée dans le trousseau iOS. Désactiver Gemini TTS arrête les nouvelles demandes de synthèse en ligne et conserve la clé.
+
 Pocket TTS et Siwis synthétisent les réponses et les extraits sur l’appareil. Si le modèle Pocket TTS est absent, le bouton de téléchargement contacte Hugging Face pour récupérer les fichiers de FluidInference. Le texte à prononcer ne fait pas partie de cette requête.
 
 ## Apprentissage et transfert sur iPhone et iPad

@@ -292,13 +292,52 @@ private struct ContactNamesSwitch: View {
 
 private struct SpeakerChoice: View {
     @Bindable private var voice = BetterVoice.shared
+    @State private var keyNeeded = false
+    @State private var secret = ""
+    @State private var keyError = false
     private var available: [(id: String, name: String, about: String)] {
         BetterVoice.speakers.filter { voice.installed || !$0.id.hasPrefix("pocket_") }
     }
     var body: some View {
+        Switch(title: "Gemini 3.8 Flash TTS", note: "OpenRouter · Texte des réponses et extraits envoyé à Google via OpenRouter. Usage facturé.", on: Binding(
+            get: { voice.online },
+            set: { enabled in
+                if enabled && RouterVault.read() == nil { keyNeeded = true }
+                else { voice.online = enabled }
+            }
+        ))
+        .accessibilityIdentifier("flight.gemini.tts")
+        .alert("Clé OpenRouter", isPresented: $keyNeeded) {
+            SecureField("sk-or-…", text: $secret).textInputAutocapitalization(.never).autocorrectionDisabled()
+            Button("Annuler", role: .cancel) { secret = "" }
+            Button("Enregistrer et activer") {
+                defer { secret = "" }
+                #if canImport(DiveVoice)
+                do { try RouterVault.write(secret); voice.online = true }
+                catch { keyError = true }
+                #endif
+            }
+        } message: {
+            Text("Clé partagée avec le fournisseur OpenRouter de Kestrel et conservée dans le trousseau de cet appareil.")
+        }
+        .alert("Impossible d’enregistrer la clé", isPresented: $keyError) {
+            Button("OK", role: .cancel) {}
+        } message: { Text("Vérifiez la clé OpenRouter et déverrouillez l’appareil.") }
+        if voice.online {
+            FlightRow(title: "Voix Gemini", note: "Français · 30 voix") {
+                Menu {
+                    Picker("Voix Gemini", selection: $voice.studio) {
+                        ForEach(VoiceGemini.voices, id: \.self) { name in Text(name).tag(name) }
+                    }
+                } label: {
+                    Label(voice.studio, systemImage: "chevron.up.chevron.down").foregroundStyle(FlightPalette.action)
+                }
+                .accessibilityIdentifier("flight.gemini.voice")
+            }
+        }
         if voice.state == .ready || voice.installed {
             let chosen = available.first { $0.id == voice.speaker }
-            FlightRow(title: "Voix française", note: LocalizedStringKey(chosen?.about ?? "")) {
+            FlightRow(title: voice.online ? "Voix de secours" : "Voix française", note: LocalizedStringKey(chosen?.about ?? "")) {
                 Menu {
                     Picker("Voix française", selection: $voice.speaker) {
                         ForEach(available, id: \.id) { one in Text("\(one.name) · \(one.about)").tag(one.id) }
@@ -312,9 +351,11 @@ private struct SpeakerChoice: View {
                 }
                 .accessibilityIdentifier("flight.speaker")
             }
+        }
+        if voice.online || voice.state == .ready || voice.installed {
             Button { voice.preview() } label: {
                 FlightRow(title: voice.previewing ? "Arrêter la préécoute" : "Écouter un extrait",
-                          note: voice.message.map { LocalizedStringKey($0) }) {
+                          note: voice.message.map { LocalizedStringKey($0) } ?? (voice.online ? "Extrait facturé par OpenRouter" : nil)) {
                     Image(systemName: voice.previewing ? "stop.fill" : "play.fill").foregroundStyle(FlightPalette.action)
                 }
             }

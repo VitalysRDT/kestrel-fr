@@ -15,7 +15,15 @@ Le détecteur Silero filtre les bruits avant la dictée. OpenCode Go est disponi
 - **« Explore Safari »** lance la découverte de l’application. Reste présent pendant la session. Dans les réglages, ouvre **Compétences acquises** et balaie une ligne vers la gauche pour la supprimer.
 - **« Continue sur mon Mac »** demande le transfert de la tâche. Le transfert et la synchronisation des compétences nécessitent un ordinateur associé avec une version compatible du pont et les fonctions correspondantes activées. Le client Mac de cette branche reste sur sa version précédente.
 
-## Réponses vocales
+## Gemini 3.8 Flash TTS sur iPhone et iPad · build 64
+
+Dans **Réglages → Voix**, active **Lire les réponses**, puis **Gemini 3.8 Flash TTS**. Kestrel utilise la clé OpenRouter du trousseau ou propose de l’enregistrer si elle est absente. Le choix de l’IA qui prépare les réponses reste indépendant.
+
+Choisis une des 30 voix dans **Voix Gemini** (Kore par défaut), puis touche **Écouter un extrait** hors appel. Les extraits et les réponses sont facturables sur le compte OpenRouter. Consulte [la fiche du modèle](https://openrouter.ai/google/gemini-3.8-flash-tts).
+
+Dans **Voix de secours**, choisis Pocket TTS ou Siwis. Si la requête échoue avant que le son commence, Kestrel essaie cette voix locale. Une réponse déjà commencée ne redémarre pas en cas de coupure. Désactive Gemini pour revenir à la synthèse locale.
+
+## Réponses vocales locales
 
 Sur iPhone et iPad à partir du build 63, ouvre **Réglages → Voix → Lire les réponses**. Si le modèle est absent, touche **Télécharger Pocket TTS** en Wi-Fi (1,49 Go). Les fichiers déjà reçus sont conservés en cas d’interruption. Le premier chargement peut prendre quelques dizaines de secondes.
 

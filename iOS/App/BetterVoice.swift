@@ -27,6 +27,20 @@ import DiveVoice
     private(set) var installed = false
     private(set) var progress: Double?
     private var transfer: Task<Void, Never>?
+    var online = UserDefaults.standard.bool(forKey: "flight.geminiSpeech") {
+        didSet {
+            UserDefaults.standard.set(online, forKey: "flight.geminiSpeech")
+            stopPreview()
+            message = nil
+        }
+    }
+    var studio = UserDefaults.standard.string(forKey: "flight.geminiVoice") ?? "Kore" {
+        didSet {
+            UserDefaults.standard.set(studio, forKey: "flight.geminiVoice")
+            stopPreview()
+            message = nil
+        }
+    }
     var usesPocket: Bool { speaker.hasPrefix("pocket_") }
     func stopPreview() {
         sample?.cancel()
@@ -97,7 +111,7 @@ import DiveVoice
         try await VoiceFiles.download(.french, to: folder, progress: progress)
     }
     func reads(_ language: String) -> Bool {
-        if language == "fr", usesPocket, installed { return true }
+        if language == "fr", online || (usesPocket && installed) { return true }
         return siwisOrOtherPack(language)
     }
     private func siwisOrOtherPack(_ language: String) -> Bool {
@@ -108,6 +122,7 @@ import DiveVoice
     func warm() {
         guard reads("fr") else { get(); return }
         stopPreview()
+        guard !online else { return }
         Task {
             if usesPocket && installed { try? await pocket.warm() }
             else { await ready() }
@@ -122,6 +137,46 @@ import DiveVoice
     }
     /// The sound as it is made. Nil when it can't, and the phone's own voice should.
     func sound(for text: String, language: String) async -> AsyncThrowingStream<[Float], Error>? {
+        guard online && language == "fr" else { return await localSound(for: text, language: language) }
+        let selected = studio
+        message = nil
+        return AsyncThrowingStream { feed in
+            let work = Task { @MainActor in
+                var started = false
+                do {
+                    try Task.checkCancellation()
+                    guard online, let key = RouterVault.read() else { throw VoiceGemini.Failure.key }
+                    for try await samples in VoiceGemini.stream(text: text, voice: selected, key: key) {
+                        try Task.checkCancellation()
+                        guard online else { throw CancellationError() }
+                        started = true
+                        feed.yield(samples)
+                    }
+                    feed.finish()
+                } catch {
+                    guard !Task.isCancelled else { feed.finish(); return }
+                    let reason = (error as? VoiceGemini.Failure)?.note ?? "Connexion à OpenRouter interrompue."
+                    guard !started else {
+                        message = reason
+                        feed.finish(throwing: error)
+                        return
+                    }
+                    message = reason + " Lecture locale."
+                    do {
+                        guard let backup = await localSound(for: text, language: language) else { throw error }
+                        for try await samples in backup {
+                            try Task.checkCancellation()
+                            feed.yield(samples)
+                        }
+                        feed.finish()
+                    } catch { feed.finish(throwing: error) }
+                }
+            }
+            feed.onTermination = { _ in work.cancel() }
+        }
+    }
+
+    private func localSound(for text: String, language: String) async -> AsyncThrowingStream<[Float], Error>? {
         if language == "fr", usesPocket, installed {
             let selected = speaker
             return AsyncThrowingStream { feed in
@@ -217,7 +272,8 @@ import DiveVoice
         }
     }
     var note: String {
-        switch state {
+        if online { return "Gemini 3.8 Flash TTS · OpenRouter" }
+        return switch state {
         case .loading(let part): "Chargement de la voix… \(Int(part * 100)) %"
         case .failed: "Voix système française en attendant Siwis."
         default: "Voix française locale"
